@@ -60,7 +60,7 @@ class AuthService {
       throw new Error('توکن یافت نشد');
     }
 
-    const response = await fetch(`${API_BASE_URL}/account/logout/`, {
+    const response = await fetch(`${API_BASE_URL}/accounts/logout`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

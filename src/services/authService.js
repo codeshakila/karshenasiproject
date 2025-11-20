@@ -1,10 +1,11 @@
 // src/services/authService.js
+
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
 class AuthService {
   async register(userData) {
     try {
-      const response = await fetch(`${API_BASE_URL}/account/register/`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -26,7 +27,7 @@ class AuthService {
 
   async login(credentials) {
     try {
-      const response = await fetch(`${API_BASE_URL}/account/login/`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -55,7 +56,7 @@ class AuthService {
         throw new Error('توکن یافت نشد');
       }
 
-      const response = await fetch(`${API_BASE_URL}/account/logout/`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/logout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -82,42 +83,40 @@ class AuthService {
     }
   }
 
-  async verifyOldPassword(username, oldPassword) {
+  // ✅ مرحله 1: درخواست کد بازیابی
+  async requestPasswordReset(username) {
     try {
-      const accessToken = localStorage.getItem('access_token');
-
-      const response = await fetch(
-        `${API_BASE_URL}/account/reset-password/?username=${encodeURIComponent(username)}&old_password=${encodeURIComponent(oldPassword)}`,
-        {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'احراز هویت ناموفق');
+        throw new Error(data.error || 'خطا در ارسال کد بازیابی');
       }
 
-      return data;
+      return data; // { message: '...', code: '123456' }
     } catch (error) {
       throw error;
     }
   }
 
-  async resetPassword(username, newPassword) {
+  // ✅ مرحله 2: تغییر رمز با کد
+  async resetPasswordWithCode(username, code, newPassword) {
     try {
-      const response = await fetch(`${API_BASE_URL}/account/reset-password/`, {
-        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           username: username,
+          code: code,
           new_password: newPassword,
         }),
       });
@@ -134,9 +133,13 @@ class AuthService {
     }
   }
 
+  // ❌ حذف شد - جایگزین با requestPasswordReset + resetPasswordWithCode
+  // async verifyOldPassword() {}
+  // async resetPassword() {}
+
   async activateAccount(code) {
     try {
-      const response = await fetch(`${API_BASE_URL}/account/activate-email/${code}/`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/activate-email/${code}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -162,7 +165,7 @@ class AuthService {
       const formData = new FormData();
       formData.append('profile_image', imageFile);
 
-      const response = await fetch(`${API_BASE_URL}/account/upload-profile-image/`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/upload-profile-image`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`,
@@ -181,6 +184,25 @@ class AuthService {
       throw error;
     }
   }
+
+  // ✅ درست (بدون slash انتهایی)
+async sendForgotPasswordCode(username) {
+  const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username }),
+  });
+  
+  const data = await response.json();
+  
+  // اگه status OK نبود، خطا بده
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'خطا در ارسال کد');
+  }
+  
+  return data;
+}
+
 
   getAuthHeader() {
     const token = localStorage.getItem('access_token');

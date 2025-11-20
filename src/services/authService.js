@@ -240,7 +240,7 @@ class AuthService {
       const formData = new FormData();
       formData.append('profile_image', imageFile);
 
-      const response = await fetch(`${API_BASE_URL}/accounts/upload-profile-image`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/upload-profile-image/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`,

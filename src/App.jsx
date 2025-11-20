@@ -11,6 +11,7 @@ import './styles/global.css';
 import './styles/auth.css';
 import './styles/layout.css';
 import './styles/profile.css';
+import Logout from './components/Auth/Logout';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/profile/client" element={<ClientProfile />} />
         <Route path="/profile/provider" element={<ProviderProfile />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/logout" element={<Logout />} />
       </Routes>
     </Router>
   );

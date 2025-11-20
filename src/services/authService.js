@@ -94,7 +94,7 @@ class AuthService {
   // مرحله 1: ارسال کد بازیابی به ایمیل/موبایل
   async sendForgotPasswordCode(username) {
     try {
-      const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/forget-password/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -117,7 +117,7 @@ class AuthService {
   // مرحله 2: تغییر رمز با کد بازیابی
   async resetPasswordWithCode(username, code, newPassword) {
     try {
-      const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/forget-password/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

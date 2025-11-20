@@ -180,7 +180,7 @@ class AuthService {
   // مرحله 2: تغییر رمز با رمز قدیمی
   async changePassword(username, newPassword) {
     try {
-      const response = await fetch(`${API_BASE_URL}/accounts/reset-password`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/reset-password/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -54,28 +54,29 @@ class AuthService {
   async logout() {
     try {
       const accessToken = localStorage.getItem('access_token');
-      const refreshToken = localStorage.getItem('refresh_token');
+    const refreshToken = localStorage.getItem('refresh_token');
 
-      if (!refreshToken) {
-        throw new Error('توکن یافت نشد');
-      }
+    if (!refreshToken) {
+      throw new Error('توکن یافت نشد');
+    }
 
-      const response = await fetch(`${API_BASE_URL}/accounts/logout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          refresh: refreshToken,
-          access: accessToken,
-        }),
-      });
+    const response = await fetch(`${API_BASE_URL}/account/logout/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({
+        refresh: refreshToken,
+        access: accessToken,
+      }),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || 'خطا در خروج');
-      }
+    if (!response.ok) {
+      throw new Error(data.error || 'خطا در خروج');
+    }
 
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');

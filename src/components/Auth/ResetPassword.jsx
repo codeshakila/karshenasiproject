@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+// src/components/Auth/ResetPassword.jsx
+
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
 
 const ResetPassword = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  
   const [formData, setFormData] = useState({
     username: '',
     oldPassword: '',
@@ -18,6 +20,13 @@ const ResetPassword = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  // بررسی لاگین بودن کاربر
+  useEffect(() => {
+    if (!authService.isAuthenticated()) {
+      navigate('/login');
+    }
+  }, [navigate]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -30,28 +39,32 @@ const ResetPassword = () => {
     setErrorMessage('');
   };
 
-  const validate = () => {
+  const validateStep1 = () => {
     const newErrors = {};
 
-    if (!verified) {
-      if (!formData.username.trim()) {
-        newErrors.username = 'نام کاربری الزامی است';
-      }
-      if (!formData.oldPassword) {
-        newErrors.oldPassword = 'رمز عبور فعلی الزامی است';
-      }
-    } else {
-      if (!formData.newPassword) {
-        newErrors.newPassword = 'رمز عبور جدید الزامی است';
-      } else if (formData.newPassword.length < 6) {
-        newErrors.newPassword = 'رمز عبور باید حداقل ۶ کاراکتر باشد';
-      }
+    if (!formData.username.trim()) {
+      newErrors.username = 'نام کاربری الزامی است';
+    }
+    if (!formData.oldPassword) {
+      newErrors.oldPassword = 'رمز عبور فعلی الزامی است';
+    }
 
-      if (!formData.confirmPassword) {
-        newErrors.confirmPassword = 'تکرار رمز عبور الزامی است';
-      } else if (formData.newPassword !== formData.confirmPassword) {
-        newErrors.confirmPassword = 'رمز عبور و تکرار آن یکسان نیستند';
-      }
+    return newErrors;
+  };
+
+  const validateStep2 = () => {
+    const newErrors = {};
+
+    if (!formData.newPassword) {
+      newErrors.newPassword = 'رمز عبور جدید الزامی است';
+    } else if (formData.newPassword.length < 6) {
+      newErrors.newPassword = 'رمز عبور باید حداقل ۶ کاراکتر باشد';
+    }
+
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = 'تکرار رمز عبور الزامی است';
+    } else if (formData.newPassword !== formData.confirmPassword) {
+      newErrors.confirmPassword = 'رمز عبور و تکرار آن یکسان نیستند';
     }
 
     return newErrors;
@@ -59,8 +72,8 @@ const ResetPassword = () => {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    
-    const newErrors = validate();
+
+    const newErrors = validateStep1();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -68,12 +81,18 @@ const ResetPassword = () => {
 
     setVerifying(true);
     setErrorMessage('');
+    setSuccessMessage('');
+
+    console.log('🔐 در حال بررسی رمز قدیمی...');
 
     try {
       await authService.verifyOldPassword(formData.username, formData.oldPassword);
+      
+      console.log('✅ رمز قدیمی صحیح است');
       setVerified(true);
       setSuccessMessage('احراز هویت موفق! اکنون رمز عبور جدید را وارد کنید.');
     } catch (error) {
+      console.error('❌ خطا در احراز هویت:', error);
       setErrorMessage(error.message || 'نام کاربری یا رمز عبور اشتباه است.');
     } finally {
       setVerifying(false);
@@ -82,8 +101,8 @@ const ResetPassword = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    const newErrors = validate();
+
+    const newErrors = validateStep2();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -91,15 +110,23 @@ const ResetPassword = () => {
 
     setLoading(true);
     setErrorMessage('');
+    setSuccessMessage('');
+
+    console.log('🔄 در حال تغییر رمز عبور...');
 
     try {
-      await authService.resetPassword(formData.username, formData.newPassword);
-      setSuccessMessage('رمز عبور با موفقیت تغییر یافت!');
+      await authService.changePassword(formData.username, formData.newPassword);
       
+      console.log('✅ رمز عبور با موفقیت تغییر یافت');
+      setSuccessMessage('رمز عبور با موفقیت تغییر یافت! در حال انتقال به صفحه ورود...');
+
       setTimeout(() => {
+        // خروج از حساب و هدایت به صفحه لاگین
+        localStorage.clear();
         navigate('/login');
       }, 2000);
     } catch (error) {
+      console.error('❌ خطا در تغییر رمز:', error);
       setErrorMessage(error.message || 'خطا در تغییر رمز عبور.');
     } finally {
       setLoading(false);
@@ -113,7 +140,10 @@ const ResetPassword = () => {
           <div className="logo">کجا برم؟</div>
           <h2 className="auth-title">تغییر رمز عبور</h2>
           <p className="auth-subtitle">
-            {!verified ? 'ابتدا هویت خود را تایید کنید' : 'رمز عبور جدید خود را وارد کنید'}
+            {!verified 
+              ? 'ابتدا هویت خود را با وارد کردن رمز فعلی تایید کنید'
+              : 'رمز عبور جدید خود را وارد کنید'
+            }
           </p>
         </div>
 
@@ -172,7 +202,7 @@ const ResetPassword = () => {
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="newPassword" className="form-label">رمز عبور جدید</label>
-                            <input
+              <input
                 type="password"
                 id="newPassword"
                 name="newPassword"
@@ -214,7 +244,7 @@ const ResetPassword = () => {
         )}
 
         <div className="auth-footer">
-          <a href="/login" className="auth-link">بازگشت به صفحه ورود</a>
+          <a href="/home" className="auth-link">بازگشت به صفحه اصلی</a>
         </div>
       </div>
     </div>

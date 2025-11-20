@@ -3,6 +3,10 @@
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
 class AuthService {
+  // ========================================
+  // 🔐 احراز هویت اولیه
+  // ========================================
+  
   async register(userData) {
     try {
       const response = await fetch(`${API_BASE_URL}/accounts/register`, {
@@ -83,8 +87,12 @@ class AuthService {
     }
   }
 
-  // ✅ مرحله 1: درخواست کد بازیابی
-  async requestPasswordReset(username) {
+  // ========================================
+  // 🔓 فراموشی رمز (بدون JWT - کاربر لاگین نیست)
+  // ========================================
+
+  // مرحله 1: ارسال کد بازیابی به ایمیل/موبایل
+  async sendForgotPasswordCode(username) {
     try {
       const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
         method: 'POST',
@@ -106,7 +114,7 @@ class AuthService {
     }
   }
 
-  // ✅ مرحله 2: تغییر رمز با کد
+  // مرحله 2: تغییر رمز با کد بازیابی
   async resetPasswordWithCode(username, code, newPassword) {
     try {
       const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
@@ -133,9 +141,71 @@ class AuthService {
     }
   }
 
-  // ❌ حذف شد - جایگزین با requestPasswordReset + resetPasswordWithCode
-  // async verifyOldPassword() {}
-  // async resetPassword() {}
+  // ========================================
+  // 🔒 تغییر رمز (با JWT - کاربر لاگین است)
+  // ========================================
+
+  // مرحله 1: بررسی رمز قدیمی
+  async verifyOldPassword(username, oldPassword) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+
+      if (!accessToken) {
+        throw new Error('توکن احراز هویت یافت نشد. لطفا وارد شوید.');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/accounts/reset-password?username=${encodeURIComponent(username)}&old_password=${encodeURIComponent(oldPassword)}`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'رمز عبور فعلی اشتباه است');
+      }
+
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  // مرحله 2: تغییر رمز با رمز قدیمی
+  async changePassword(username, newPassword) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/accounts/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: username,
+          new_password: newPassword,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'خطا در تغییر رمز عبور');
+      }
+
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  // ========================================
+  // 📧 فعال‌سازی حساب
+  // ========================================
 
   async activateAccount(code) {
     try {
@@ -157,6 +227,10 @@ class AuthService {
       throw error;
     }
   }
+
+  // ========================================
+  // 📷 آپلود تصویر پروفایل
+  // ========================================
 
   async uploadProfileImage(imageFile) {
     try {
@@ -185,24 +259,9 @@ class AuthService {
     }
   }
 
-  // ✅ درست (بدون slash انتهایی)
-async sendForgotPasswordCode(username) {
-  const response = await fetch(`${API_BASE_URL}/accounts/forget-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username }),
-  });
-  
-  const data = await response.json();
-  
-  // اگه status OK نبود، خطا بده
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'خطا در ارسال کد');
-  }
-  
-  return data;
-}
-
+  // ========================================
+  // 🛠 توابع کمکی
+  // ========================================
 
   getAuthHeader() {
     const token = localStorage.getItem('access_token');

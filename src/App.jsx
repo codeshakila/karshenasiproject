@@ -18,8 +18,8 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/activate/:code" element={<ActivateAccount />} />
         <Route path="/profile/client" element={<ClientProfile />} />
         <Route path="/profile/provider" element={<ProviderProfile />} />

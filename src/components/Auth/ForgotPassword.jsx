@@ -85,11 +85,6 @@ const ForgotPassword = () => {
       
       setSuccessMessage(response.message || 'کد بازیابی ارسال شد!');
       
-      if (response.code) {
-        console.log('🔑 کد بازیابی:', response.code);
-        alert(`کد بازیابی شما: ${response.code}\n(این فقط برای تست است - در production حذف شود)`);
-      }
-
       setTimeout(() => {
         setStep(2);
         setSuccessMessage('');

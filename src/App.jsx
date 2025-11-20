@@ -5,13 +5,15 @@ import SignUp from './components/Auth/SignUp';
 import ForgotPassword from './components/Auth/ForgotPassword';
 import ResetPassword from './components/Auth/ResetPassword';
 import ActivateAccount from './components/Auth/ActivateAccount';
-import ClientProfile from './components/Profile/ClientProfile';
-import ProviderProfile from './components/Profile/ProviderProfile';
+import ProviderProfile from './pages/ProviderProfile';
 import './styles/global.css';
 import './styles/auth.css';
 import './styles/layout.css';
 import './styles/profile.css';
 import Logout from './components/Auth/Logout';
+import CustomerProfile from './pages/CustomerProfile';
+
+
 
 function App() {
   return (
@@ -22,7 +24,7 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/activate/:code" element={<ActivateAccount />} />
-        <Route path="/profile/client" element={<ClientProfile />} />
+        <Route path="/profile/customer" element={<CustomerProfile />} />
         <Route path="/profile/provider" element={<ProviderProfile />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/logout" element={<Logout />} />

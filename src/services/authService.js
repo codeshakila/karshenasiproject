@@ -260,6 +260,74 @@ class AuthService {
     }
   }
 
+
+
+  // در انتهای کلاس AuthService در فایل src/services/authService.js
+
+// ========================================
+// 👤 پروفایل کاربری
+// ========================================
+
+async getProfile() {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+
+    if (!accessToken) {
+      throw new Error('توکن احراز هویت یافت نشد. لطفا وارد شوید.');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/accounts/profile`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'خطا در دریافت اطلاعات پروفایل');
+    }
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+async updateProfile(profileData) {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+
+    if (!accessToken) {
+      throw new Error('توکن احراز هویت یافت نشد. لطفا وارد شوید.');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/accounts/profile`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(profileData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'خطا در به‌روزرسانی پروفایل');
+    }
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+
+
+
   // ========================================
   // 🛠 توابع کمکی
   // ========================================

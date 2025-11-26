@@ -11,8 +11,16 @@ import './styles/auth.css';
 import './styles/layout.css';
 import './styles/profile.css';
 import Logout from './components/Auth/Logout';
-import CustomerProfile from './pages/CustomerProfile';
+import CustomerProfile from './components/Profile/CustomerProfile'
+import CreateLocation from './pages/CreateLocation';
+import authService from './services/authService';
+import MyLocations from './pages/MyLocations';
+import EditLocation from './pages/EditLocation';
 
+
+const PrivateRoute = ({ children }) => {
+  return authService.isAuthenticated() ? children : <Navigate to="/login" />;
+};
 
 
 function App() {
@@ -28,6 +36,27 @@ function App() {
         <Route path="/profile/provider" element={<ProviderProfile />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/logout" element={<Logout />} />
+
+        <Route
+          path="/create-location"
+          element={
+            <PrivateRoute>
+              <CreateLocation />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/my-locations"
+          element={
+            <PrivateRoute>
+              <MyLocations />
+            </PrivateRoute>
+          }
+        />
+
+        <Route path="/edit-location/:id" element={<PrivateRoute><EditLocation /></PrivateRoute>} />
+
       </Routes>
     </Router>
   );

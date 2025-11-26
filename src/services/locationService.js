@@ -2,11 +2,12 @@
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
 class LocationService {
+  // دریافت لیست لوکیشن‌ها با فیلترها
   async getRecreationalLocations(filters = {}) {
     try {
       const queryParams = new URLSearchParams(filters).toString();
       const response = await fetch(
-        `${API_BASE_URL}/api/locations/?${queryParams}`,
+        `${API_BASE_URL}/location/locations/?${queryParams}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,
@@ -15,90 +16,114 @@ class LocationService {
       );
 
       if (!response.ok) {
-        throw new Error('خطا در دریافت اطلاعات');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'خطا در دریافت اطلاعات');
       }
 
       const data = await response.json();
       return data;
     } catch (error) {
-      console.warn('استفاده از داده‌های Mock:', error);
+      console.error('خطا در دریافت لوکیشن‌ها:', error);
+      throw error;
+    }
+  }
+  
+
+  // ایجاد لوکیشن جدید
+  async createLocation(locationData) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
       
-      // داده‌های Mock برای مشهد
-      return [
-        {
-          id: 1,
-          name: 'پارک ملت',
-          latitude: 36.2974,
-          longitude: 59.6067,
-          category: 'park',
-          rating: 4.5,
-          address: 'مشهد، خیابان احمدآباد',
-          hours: '۶ صبح تا ۱۱ شب',
-          description: 'یکی از زیباترین پارک‌های مشهد',
+      if (!accessToken) {
+        throw new Error('برای ایجاد مکان باید وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/locations/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
         },
-        {
-          id: 2,
-          name: 'بازار رضا',
-          latitude: 36.2879,
-          longitude: 59.6158,
-          category: 'shopping',
-          rating: 4.3,
-          address: 'مشهد، حرم مطهر',
-          hours: '۸ صبح تا ۱۰ شب',
-          description: 'بازار سنتی و تاریخی',
-        },
-        {
-          id: 3,
-          name: 'رستوران سنتی شاندیز',
-          latitude: 36.3965,
-          longitude: 59.2923,
-          category: 'restaurant',
-          rating: 4.7,
-          address: 'شاندیز، بلوار اصلی',
-          hours: '۱۲ ظهر تا ۱۲ شب',
-          description: 'غذاهای اصیل ایرانی',
-        },
-        {
-          id: 4,
-          name: 'موزه آستان قدس',
-          latitude: 36.2884,
-          longitude: 59.6162,
-          category: 'museum',
-          rating: 4.6,
-          address: 'مشهد، حرم مطهر',
-          hours: '۸ صبح تا ۸ شب',
-          description: 'موزه تاریخی و فرهنگی',
-        },
-        {
-          id: 5,
-          name: 'آبشار توس',
-          latitude: 36.4555,
-          longitude: 59.5179,
-          category: 'nature',
-          rating: 4.4,
-          address: 'توس، روستای تختی',
-          hours: 'همه روز',
-          description: 'منظره زیبای طبیعی',
-        },
-        {
-          id: 6,
-          name: 'کافه تک درخت',
-          latitude: 36.3121,
-          longitude: 59.5443,
-          category: 'cafe',
-          rating: 4.2,
-          address: 'مشهد، بلوار وکیل آباد',
-          hours: '۱۰ صبح تا ۱۲ شب',
-          description: 'فضای دنج و آرام',
-        },
-      ];
+        body: JSON.stringify(locationData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.detail || 'خطا در ایجاد مکان');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('خطا در ایجاد مکان:', error);
+      throw error;
     }
   }
 
+  // به‌روزرسانی لوکیشن
+  async updateLocation(id, locationData) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('برای ویرایش مکان باید وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(locationData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.detail || 'خطا در به‌روزرسانی مکان');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('خطا در به‌روزرسانی مکان:', error);
+      throw error;
+    }
+  }
+
+  // حذف لوکیشن
+  async deleteLocation(id) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('برای حذف مکان باید وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || data.detail || 'خطا در حذف مکان');
+      }
+
+      return { message: 'مکان با موفقیت حذف شد' };
+    } catch (error) {
+      console.error('خطا در حذف مکان:', error);
+      throw error;
+    }
+  }
+
+  // جستجوی لوکیشن‌ها
   async searchLocations(query) {
     try {
       const response = await fetch(
-        `${API_BASE_URL}/api/locations/search/?q=${encodeURIComponent(query)}`,
+        `${API_BASE_URL}/location/locations/?search=${encodeURIComponent(query)}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,
@@ -107,7 +132,8 @@ class LocationService {
       );
 
       if (!response.ok) {
-        throw new Error('خطا در جستجو');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'خطا در جستجو');
       }
 
       return await response.json();
@@ -117,16 +143,18 @@ class LocationService {
     }
   }
 
+  // دریافت جزئیات یک لوکیشن
   async getLocationDetails(id) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/locations/${id}/`, {
+      const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('access_token')}`,
         },
       });
 
       if (!response.ok) {
-        throw new Error('خطا در دریافت جزئیات');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'خطا در دریافت جزئیات');
       }
 
       return await response.json();
@@ -135,6 +163,91 @@ class LocationService {
       throw error;
     }
   }
+
+  // فیلتر و مرتب‌سازی لوکیشن‌ها
+  async filterLocations(filters = {}) {
+    try {
+      const params = new URLSearchParams();
+      
+      // اضافه کردن فیلترها
+      if (filters.search) params.append('search', filters.search);
+      if (filters.status) params.append('status', filters.status);
+      if (filters.verified !== undefined) params.append('verified', filters.verified);
+      if (filters.ordering) params.append('ordering', filters.ordering);
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/locations/?${params.toString()}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'خطا در فیلتر کردن');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('خطا در فیلتر کردن:', error);
+      throw error;
+    }
+  }
+
+
+  // اضافه کردن به locationService.js
+async getMyLocations(filters = {}) {
+  try {
+    const queryParams = new URLSearchParams(filters).toString();
+    const response = await fetch(
+      `${API_BASE_URL}/api/locations/my-locations/?${queryParams}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('خطا در دریافت مکان‌های شخصی');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('خطا در دریافت مکان‌های شخصی:', error);
+    throw error;
+  }
+}
+
+
+async updateLocation(id, locationData) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+      },
+      body: JSON.stringify(locationData),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'خطا در به‌روزرسانی مکان');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('خطا در به‌روزرسانی مکان:', error);
+    throw error;
+  }
+}
+
+
+
+
 }
 
 export default new LocationService();

@@ -45,6 +45,7 @@ const SignUp = () => {
 
   const validate = () => {
     const newErrors = {};
+    console.log(userType);
 
     if (!formData.username.trim()) {
       newErrors.username = 'نام کاربری الزامی است';

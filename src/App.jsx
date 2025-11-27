@@ -16,6 +16,8 @@ import CreateLocation from './pages/CreateLocation';
 import authService from './services/authService';
 import MyLocations from './pages/MyLocations';
 import EditLocation from './pages/EditLocation';
+import LandingPage from './pages/LandingPage';
+
 
 
 const PrivateRoute = ({ children }) => {
@@ -27,6 +29,7 @@ function App() {
   return (
     <Router>
       <Routes>
+        <Route path="/landing" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -55,7 +58,7 @@ function App() {
           }
         />
 
-        <Route path="/edit-location/:id" element={<PrivateRoute><EditLocation /></PrivateRoute>} />
+        <Route path=" " element={<PrivateRoute><EditLocation /></PrivateRoute>} />
 
       </Routes>
     </Router>

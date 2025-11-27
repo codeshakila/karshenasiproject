@@ -1,19 +1,30 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+// src/components/Auth/SignUp.jsx
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import authService from '../../services/authService';
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const userType = searchParams.get('type'); // دریافت نوع کاربر از URL
+
   const [formData, setFormData] = useState({
     username: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    user_type: userType || 'customer' // مقدار پیش‌فرض customer
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+    if (userType) {
+      setFormData(prev => ({ ...prev, user_type: userType }));
+    }
+  }, [userType]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -64,7 +75,7 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -76,16 +87,18 @@ const SignUp = () => {
     setSuccessMessage('');
 
     try {
+      // ارسال اطلاعات همراه با user_type به بک‌اند
       const response = await authService.register({
         username: formData.username,
         email: formData.email,
-        password: formData.password
+        password: formData.password,
+        user_type: formData.user_type
       });
 
       setSuccessMessage('ثبت نام با موفقیت انجام شد! لطفا ایمیل خود را بررسی کنید.');
-      
+
       setTimeout(() => {
-        navigate('/login');
+        navigate(`/login?type=${formData.user_type}`);
       }, 3000);
     } catch (error) {
       setErrorMessage(error.message || 'خطا در ثبت نام. لطفا دوباره تلاش کنید.');
@@ -100,7 +113,9 @@ const SignUp = () => {
         <div className="auth-header">
           <div className="logo">کجا برم؟</div>
           <h2 className="auth-title">ثبت نام</h2>
-          <p className="auth-subtitle">برای کشف مکان‌های جذاب مشهد عضو شوید</p>
+          <p className="auth-subtitle">
+            ثبت‌نام به عنوان {formData.user_type === 'provider' ? 'ارائه‌دهنده خدمات' : 'کاربر'}
+          </p>
         </div>
 
         {successMessage && (
@@ -186,7 +201,7 @@ const SignUp = () => {
 
         <div className="auth-footer">
           قبلا ثبت نام کرده‌اید؟{' '}
-          <a href="/login" className="auth-link">وارد شوید</a>
+          <a href={`/login?type=${formData.user_type}`} className="auth-link">وارد شوید</a>
         </div>
       </div>
     </div>

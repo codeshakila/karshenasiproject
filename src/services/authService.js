@@ -7,14 +7,64 @@ class AuthService {
   // 🔐 احراز هویت اولیه
   // ========================================
   
-  async register(userData) {
+  // async register(userData) {
+  //   try {
+  //     const response = await fetch(`${API_BASE_URL}/accounts/register`, {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify(userData),
+  //     });
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       throw new Error(data.error || 'خطا در ثبت نام');
+  //     }
+
+  //     return data;
+  //   } catch (error) {
+  //     throw error;
+  //   }
+  // }
+
+  // async login(credentials) {
+  //   try {
+  //     const response = await fetch(`${API_BASE_URL}/accounts/login`, {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify(credentials),
+  //     });
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       throw new Error(data.error || 'خطا در ورود');
+  //     }
+
+  //     return data;
+  //   } catch (error) {
+  //     throw error;
+  //   }
+  // }
+
+
+   async register(userData) {
     try {
       const response = await fetch(`${API_BASE_URL}/accounts/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(userData),
+        body: JSON.stringify({
+          username: userData.username,
+          email: userData.email,
+          password: userData.password,
+          user_type: userData.user_type || 'customer' // ارسال نوع کاربر
+        }),
       });
 
       const data = await response.json();
@@ -36,7 +86,11 @@ class AuthService {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(credentials),
+        body: JSON.stringify({
+          username: credentials.username,
+          password: credentials.password,
+          user_type: credentials.user_type || 'customer' // ارسال نوع کاربر
+        }),
       });
 
       const data = await response.json();

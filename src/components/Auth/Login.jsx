@@ -1,16 +1,28 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+// src/components/Auth/Login.jsx
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import authService from '../../services/authService';
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const userType = searchParams.get('type'); // دریافت نوع کاربر از URL
+
   const [formData, setFormData] = useState({
     username: '',
-    password: ''
+    password: '',
+    user_type: userType || 'customer' // مقدار پیش‌فرض customer
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    // اگر type در URL عوض شد، state رو هم آپدیت کن
+    if (userType) {
+      setFormData(prev => ({ ...prev, user_type: userType }));
+    }
+  }, [userType]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -42,7 +54,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -53,13 +65,24 @@ const Login = () => {
     setErrorMessage('');
 
     try {
-      const response = await authService.login(formData);
-      
+      // ارسال اطلاعات همراه با user_type به بک‌اند
+      const response = await authService.login({
+        username: formData.username,
+        password: formData.password,
+        user_type: formData.user_type
+      });
+
       localStorage.setItem('access_token', response.access);
       localStorage.setItem('refresh_token', response.refresh);
       localStorage.setItem('user_id', response.user_id);
+      localStorage.setItem('user_type', formData.user_type); // ذخیره نوع کاربر
 
-      navigate('/home');
+      // هدایت بر اساس نوع کاربر
+      if (formData.user_type === 'provider') {
+        navigate('/provider-profile');
+      } else {
+        navigate('/home');
+      }
     } catch (error) {
       setErrorMessage(error.message || 'خطا در ورود. لطفا دوباره تلاش کنید.');
     } finally {
@@ -73,7 +96,9 @@ const Login = () => {
         <div className="auth-header">
           <div className="logo">کجا برم؟</div>
           <h2 className="auth-title">خوش آمدید</h2>
-          <p className="auth-subtitle">برای ادامه وارد حساب کاربری خود شوید</p>
+          <p className="auth-subtitle">
+            ورود به عنوان {formData.user_type === 'provider' ? 'ارائه‌دهنده خدمات' : 'کاربر'}
+          </p>
         </div>
 
         {errorMessage && (
@@ -131,7 +156,7 @@ const Login = () => {
 
         <div className="auth-footer">
           حساب کاربری ندارید؟{' '}
-          <a href="/signup" className="auth-link">ثبت نام کنید</a>
+          <a href={`/signup?type=${formData.user_type}`} className="auth-link">ثبت نام کنید</a>
         </div>
       </div>
     </div>

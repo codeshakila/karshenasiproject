@@ -302,7 +302,7 @@ const LandingPage = () => {
             <div className="modal-buttons">
               <button 
                 className="modal-btn customer"
-                onClick={() => handleUserTypeSelect('customer')}
+                onClick={() => handleUserTypeSelect('serviceuser')}
               >
                 <div className="modal-btn-icon">👤</div>
                 <div className="modal-btn-text">
@@ -312,7 +312,7 @@ const LandingPage = () => {
               </button>
               <button 
                 className="modal-btn provider"
-                onClick={() => handleUserTypeSelect('provider')}
+                onClick={() => handleUserTypeSelect('serviceprovider')}
               >
                 <div className="modal-btn-icon">🏪</div>
                 <div className="modal-btn-text">

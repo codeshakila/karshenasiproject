@@ -130,3 +130,16 @@
     height: 24px;
   }
 }
+
+.btn-logout:hover {
+  background: #ffebee !important;
+  color: #f44336;
+}
+
+.btn-logout svg {
+  transition: transform 0.3s ease;
+}
+
+.btn-logout:hover svg {
+  transform: translateX(-3px);
+}

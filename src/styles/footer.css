@@ -1,0 +1,67 @@
+/* Footer - بدون بلور، کاملاً واضح */
+.app-footer {
+  background: #2c3e50;
+  color: white;
+  margin-top: auto;
+  position: relative;
+  z-index: 10;
+}
+
+.footer-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  padding: 40px 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: #2c3e50;
+}
+
+.footer-section h4 {
+  margin-bottom: 15px;
+  color: #2196F3;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.footer-section p {
+  color: #ecf0f1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.footer-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-section ul li {
+  margin-bottom: 10px;
+}
+
+.footer-section ul li a {
+  color: #ecf0f1;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s;
+  font-weight: 500;
+}
+
+.footer-section ul li a:hover {
+  color: #2196F3;
+}
+
+.footer-bottom {
+  border-top: 1px solid #34495e;
+  padding: 20px 30px;
+  text-align: center;
+  background: #2c3e50;
+}
+
+.footer-bottom p {
+  margin: 0;
+  color: #bdc3c7;
+  font-size: 13px;
+  font-weight: 500;
+}

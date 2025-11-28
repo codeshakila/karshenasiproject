@@ -17,6 +17,7 @@ import authService from './services/authService';
 import MyLocations from './pages/MyLocations';
 import EditLocation from './pages/EditLocation';
 import LandingPage from './pages/LandingPage';
+import Home from './pages/Home';
 
 
 
@@ -29,6 +30,7 @@ function App() {
   return (
     <Router>
       <Routes>
+        <Route path="/home" element={<Home />} />
         <Route path="/landing" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />

@@ -1,151 +1,233 @@
 import React, { useState, useEffect } from 'react';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
-import NeshanMap from '../components/Map/NeshanMap';
-import SearchBar from '../components/Map/SearchBar';
-import LocationCard from '../components/Map/LocationCard';
-import locationService from '../services/locationService';
-import '../styles/map.css';
+import '../styles/home.css';
 
 const Home = () => {
-  const [locations, setLocations] = useState([]);
-  const [filteredLocations, setFilteredLocations] = useState([]);
-  const [selectedLocation, setSelectedLocation] = useState(null);
-  const [userLocation, setUserLocation] = useState(null);
-  const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [recentLocations, setRecentLocations] = useState([]);
+  const [recommendations, setRecommendations] = useState([]);
 
   useEffect(() => {
-    fetchLocations();
-    getUserLocation();
+    // دریافت تاریخچه و پیشنهادات از API
+    fetchUserHistory();
   }, []);
 
-  const fetchLocations = async () => {
+  const fetchUserHistory = async () => {
     try {
-      setLoading(true);
-      const data = await locationService.getRecreationalLocations();
-      setLocations(data);
-      setFilteredLocations(data);
+      // TODO: فراخوانی API برای دریافت تاریخچه و پیشنهادات
+      // setRecentLocations(data.recent);
+      // setRecommendations(data.recommendations);
     } catch (error) {
-      console.error('خطا در دریافت مکان‌ها:', error);
-    } finally {
-      setLoading(false);
+      console.error('خطا در دریافت اطلاعات:', error);
     }
   };
 
-  const getUserLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
-        },
-        (error) => {
-          console.warn('دسترسی به موقعیت مکانی رد شد:', error);
-          // موقعیت پیش‌فرض: مشهد
-          setUserLocation({ lat: 36.2974, lng: 59.6067 });
-        }
-      );
-    } else {
-      // موقعیت پیش‌فرض: مشهد
-      setUserLocation({ lat: 36.2974, lng: 59.6067 });
-    }
+  const handleSearch = (e) => {
+    e.preventDefault();
+    // TODO: انجام جستجو
+    console.log('جستجو برای:', searchQuery);
   };
 
-  const handleSearch = (query) => {
-    setSearchQuery(query);
-    filterLocations(activeCategory, query);
-  };
-
-  const handleCategoryChange = (category) => {
-    setActiveCategory(category);
-    filterLocations(category, searchQuery);
-  };
-
-  const filterLocations = (category, query) => {
-    let filtered = locations;
-
-    if (category !== 'all') {
-      filtered = filtered.filter((loc) => loc.category === category);
-    }
-
-    if (query) {
-      filtered = filtered.filter(
-        (loc) =>
-          loc.name.toLowerCase().includes(query.toLowerCase()) ||
-          (loc.description && loc.description.toLowerCase().includes(query.toLowerCase()))
-      );
-    }
-
-    setFilteredLocations(filtered);
-  };
-
-  if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="spinner"></div>
-        <p>در حال بارگذاری نقشه...</p>
-      </div>
-    );
-  }
+  const suggestions = [
+    'پارک ملت',
+    'بام لند مشهد',
+    'پارک کوهسنگی',
+    'باغ موزه قصر',
+    'واترپارک موج',
+  ];
 
   return (
-    <div className="home-page">
+    <div className="home-container">
       <Header />
-      
-      <div className="map-wrapper">
-        <SearchBar
-          onSearch={handleSearch}
-          onCategoryChange={handleCategoryChange}
-          activeCategory={activeCategory}
-        />
 
-        <NeshanMap
-          locations={filteredLocations}
-          onLocationClick={setSelectedLocation}
-          userLocation={userLocation}
-        />
+      <main className="home-main">
+        {/* Hero Section - با تمرکز روی جستجو */}
+        <section className="hero-section">
+          <div className="hero-overlay"></div>
+          <div className="hero-content">
+            {/* Search Box - بولد و برجسته */}
+            <div className="search-container">
+              <form onSubmit={handleSearch}>
+                <div className="search-box">
+                  <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                  </svg>
+                  <input
+                    type="text"
+                    className="search-input"
+                    placeholder="دنبال چه جایی می‌گردی؟"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  />
+                  <button type="submit" className="search-button">
+                    جستجو
+                  </button>
+                </div>
+              </form>
 
-        {selectedLocation && (
-          <LocationCard
-            location={selectedLocation}
-            onClose={() => setSelectedLocation(null)}
-          />
-        )}
-
-        <div className="map-legend">
-          <h4>راهنما</h4>
-          {Object.entries({
-            park: 'پارک',
-            restaurant: 'رستوران',
-            cafe: 'کافه',
-            museum: 'موزه',
-            shopping: 'خرید',
-            nature: 'طبیعت',
-          }).map(([key, label]) => (
-            <div key={key} className="legend-item">
-              <span className="legend-icon">{categoryIcons[key]}</span>
-              <span>{label}</span>
+              {/* Search Suggestions */}
+              {showSuggestions && searchQuery && (
+                <div className="search-suggestions">
+                  <div className="suggestions-header">پیشنهادات جستجو</div>
+                  {suggestions
+                    .filter((s) => s.includes(searchQuery))
+                    .map((suggestion, index) => (
+                      <button
+                        key={index}
+                        className="suggestion-item"
+                        onClick={() => setSearchQuery(suggestion)}
+                      >
+                        <svg className="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                          <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        {suggestion}
+                      </button>
+                    ))}
+                </div>
+              )}
             </div>
-          ))}
-        </div>
-      </div>
+
+            {/* سوال زیر جستجو */}
+            <h2 className="hero-question">چی تو حالته؟</h2>
+          </div>
+        </section>
+
+        {/* History & Recommendations Section */}
+        <section className="content-section">
+          <div className="section-container">
+            <div className="two-column-layout">
+              {/* ستون راست: تاریخچه */}
+              <div className="history-column">
+                <div className="column-header">
+                  <svg className="column-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <h3>آخرین جاهایی که رفتی</h3>
+                </div>
+
+                {recentLocations.length > 0 ? (
+                  <div className="locations-list">
+                    {recentLocations.map((location, index) => (
+                      <div key={index} className="location-item">
+                        <div className="location-image">
+                          <img src={location.image} alt={location.name} />
+                        </div>
+                        <div className="location-info">
+                          <h4>{location.name}</h4>
+                          <p>{location.category}</p>
+                          <span className="location-date">{location.visitedDate}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <svg className="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <p>هنوز جایی نرفتی!</p>
+                    <span>وقتی از جاهای مختلف بازدید کنی، اینجا نمایش داده میشن</span>
+                  </div>
+                )}
+              </div>
+
+              {/* ستون چپ: پیشنهادات */}
+              <div className="recommendations-column">
+                <div className="column-header">
+                  <svg className="column-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <h3>پیشنهاد می‌کنیم بری</h3>
+                </div>
+
+                {recommendations.length > 0 ? (
+                  <div className="locations-list">
+                    {recommendations.map((location, index) => (
+                      <div key={index} className="location-item">
+                        <div className="location-image">
+                          <img src={location.image} alt={location.name} />
+                        </div>
+                        <div className="location-info">
+                          <h4>{location.name}</h4>
+                          <p>{location.category}</p>
+                          <div className="location-meta">
+                            <span className="location-rating">⭐ {location.rating}</span>
+                            <span className="location-distance">📍 {location.distance}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <svg className="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                      <path d="M2 17l10 5 10-5"></path>
+                      <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                    <p>هنوز پیشنهادی نداریم!</p>
+                    <span>با بازدید از مکان‌های مختلف، پیشنهادهای شخصی‌سازی شده دریافت می‌کنی</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section - چرا ما */}
+        <section className="features-section">
+          <div className="section-container">
+            <h2 className="section-title">چرا کجا برم؟</h2>
+
+            <div className="features-grid">
+              <div className="feature-card">
+                <div className="feature-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <h3>اطلاعات دقیق مکان</h3>
+                <p>جزئیات کامل و به‌روز از هر مکان تفریحی و گردشگری</p>
+              </div>
+
+              <div className="feature-card">
+                <div className="feature-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </div>
+                <h3>نظرات واقعی کاربران</h3>
+                <p>تجربه‌های واقعی دیگران رو قبل از بازدید بخون</p>
+              </div>
+
+              <div className="feature-card">
+                <div className="feature-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                    <path d="M2 17l10 5 10-5"></path>
+                    <path d="M2 12l10 5 10-5"></path>
+                  </svg>
+                </div>
+                <h3>پیشنهاد هوشمند</h3>
+                <p>بر اساس سلیقه و تاریخچه‌ات، بهترین جاها رو پیشنهاد می‌دیم</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <Footer />
     </div>
   );
-};
-
-const categoryIcons = {
-  park: '🌳',
-  restaurant: '🍽️',
-  cafe: '☕',
-  museum: '🏛️',
-  shopping: '🛍️',
-  nature: '🏞️',
 };
 
 export default Home;

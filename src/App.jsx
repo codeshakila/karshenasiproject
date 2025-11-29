@@ -18,7 +18,8 @@ import MyLocations from './pages/MyLocations';
 import EditLocation from './pages/EditLocation';
 import LandingPage from './pages/LandingPage';
 import Home from './pages/Home';
-
+// import Home from './pages/AboutUs';
+import AboutUs from './pages/AboutUs';
 
 
 const PrivateRoute = ({ children }) => {
@@ -40,6 +41,7 @@ function App() {
         <Route path="/profile/customer" element={<CustomerProfile />} />
         <Route path="/profile/provider" element={<ProviderProfile />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/aboutus" element={<AboutUs />} />
         <Route path="/logout" element={<Logout />} />
 
         <Route

@@ -78,10 +78,12 @@ const Login = () => {
       localStorage.setItem('user_type', formData.user_type); // ذخیره نوع کاربر
 
       // هدایت بر اساس نوع کاربر
-      if (formData.user_type === 'provider') {
-        navigate('/provider-profile');
-      } else {
+      if (formData.user_type === 'serviceuser') {
         navigate('/home');
+      } else if(formData.user_type === 'serviceprovider'){
+        navigate('/home1');
+      } else{
+        navigate('/landing');
       }
     } catch (error) {
       setErrorMessage(error.message || 'خطا در ورود. لطفا دوباره تلاش کنید.');

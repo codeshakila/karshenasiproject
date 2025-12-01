@@ -54,7 +54,7 @@ class AuthService {
 
    async register(userData) {
     try {
-      const response = await fetch(`${API_BASE_URL}/accounts/register/?type=${userData.user_type}`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/${userData.user_type}/register?type=${userData.user_type}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

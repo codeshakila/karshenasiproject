@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Auth/Login';
+import Home1 from './pages/Home1';
 import SignUp from './components/Auth/SignUp';
 import ForgotPassword from './components/Auth/ForgotPassword';
 import ResetPassword from './components/Auth/ResetPassword';
@@ -21,6 +22,7 @@ import Home from './pages/Home';
 // import Home from './pages/AboutUs';
 import AboutUs from './pages/AboutUs';
 import Contact from './pages/Contact';
+import Locations from './pages/Locations';
 
 
 const PrivateRoute = ({ children }) => {
@@ -41,9 +43,11 @@ function App() {
         <Route path="/activate/:code" element={<ActivateAccount />} />
         <Route path="/profile/customer" element={<CustomerProfile />} />
         <Route path="/profile/provider" element={<ProviderProfile />} />
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<Navigate to="/landing" replace />} />
         <Route path="/aboutus" element={<AboutUs />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/home1" element={<Home1 />} />
+        <Route path="/locations" element={<Locations />} />
         <Route path="/logout" element={<Logout />} />
 
         <Route

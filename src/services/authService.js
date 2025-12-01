@@ -81,7 +81,7 @@ class AuthService {
 
   async login(credentials) {
     try {
-      const response = await fetch(`${API_BASE_URL}/accounts/login`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/${credentials.user_type}/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../components/Layout/Header';
+import Header from '../components/Layout/Header1';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
 import '../styles/home1.css';

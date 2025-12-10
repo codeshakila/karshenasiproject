@@ -26,7 +26,7 @@ const Logout = () => {
       
       // انتقال به صفحه ورود بعد از 1.5 ثانیه
       setTimeout(() => {
-        navigate('/login');
+        navigate('/landing');
       }, 1500);
 
     } catch (err) {
@@ -36,7 +36,7 @@ const Logout = () => {
       // حتی در صورت خطا، کاربر را خارج کن
       localStorage.clear();
       setTimeout(() => {
-        navigate('/login');
+        navigate('/landing');
       }, 2000);
     } finally {
       setLoading(false);

@@ -26,7 +26,7 @@ import Locations from './pages/Locations';
 
 
 const PrivateRoute = ({ children }) => {
-  return authService.isAuthenticated() ? children : <Navigate to="/login" />;
+  return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
 };
 
 

@@ -10,7 +10,7 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       await authService.logout();
-      navigate('/login');
+      navigate('/landing');
     } catch (error) {
       console.error('خطا در خروج:', error);
     }
@@ -29,17 +29,21 @@ const Header = () => {
           <nav className="header-nav">
             <a href="/home" className="nav-link">خانه</a>
             {isAuthenticated && (
-              <a href="/create-location" className="nav-link">افزودن مکان</a>
+              <a href="/locations" className="nav-link">اکسپلور</a>
             )}
-            <a href="/favorites" className="nav-link">علاقه‌مندی‌ها</a>
-            <a href="/trips" className="nav-link">سفرهای من</a>
+            <a href="/trips" className="nav-link">پلن سفر</a>
+            <a href="/faves" className="nav-link">علاقه‌مندی‌ها</a>
+            <a href="/history" className="nav-link">سابقه</a>
+            <a href="/aboutus" className="nav-link">درباره ما</a>
+            <a href="/contact" className="nav-link">تماس با ما</a>
+
           </nav>
         </div>
 
         <div className="header-left">
           {isAuthenticated && (
             <>
-              <button className="btn-icon" onClick={() => navigate('/profile')} title="پروفایل">
+              <button className="btn-icon" onClick={() => navigate('/profile/customer')} title="پروفایل">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                 </svg>

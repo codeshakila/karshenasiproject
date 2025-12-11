@@ -4,15 +4,17 @@ import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
 import '../styles/myLocations.css';
-
 const MyLocations = () => {
     const navigate = useNavigate();
     const [locations, setLocations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    
     const [sortBy, setSortBy] = useState('created_at');
     const [filterStatus, setFilterStatus] = useState('all');
-
+    useEffect(() => {
+        locationService.authLocation();
+    }, []);
     useEffect(() => {
         fetchMyLocations();
     }, [sortBy, filterStatus]);
@@ -30,9 +32,17 @@ const MyLocations = () => {
             });
 
             setLocations(data);
-        } catch (err) {
-            setError('خطا در دریافت لیست مکان‌ها');
-            console.error(err);
+        } catch (error) {
+            if(error.message == "Given token not valid for any token type"){
+                alert("گوساله لاگین کن");
+                navigate(`/landing`);
+                
+            }else if(error.message == "شما خدمات دهنده نیستید!"){
+                navigate(`/home`)
+            }
+            else{
+                setError(error.message);
+            }
         } finally {
             setLoading(false);
         }

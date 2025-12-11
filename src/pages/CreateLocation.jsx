@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
@@ -10,6 +10,36 @@ const CreateLocation = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+  const checkProviderAccess = async () => {
+    try {
+      // اعتبارسنجی توکن از سمت سرور
+      setLoading(true);
+      await locationService.validateProviderUser();
+      
+      // بررسی user_type از localStorage
+      const user_type = localStorage.getItem("user_type");
+      if (user_type !== "provideruser") {
+        setErrorMessage('شما دسترسی به این بخش ندارید');
+        navigate('/home');
+        return;
+      }
+      
+      // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+    } catch (error) {
+      setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+      setTimeout(() => {
+        navigate('/landing');
+      }, 2000);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  checkProviderAccess();
+}, [navigate]);
+
 
   const [formData, setFormData] = useState({
     name: '',
@@ -28,6 +58,7 @@ const CreateLocation = () => {
     status: 'open',
     verified: false,
   });
+
 
   const [errors, setErrors] = useState({});
 
@@ -133,7 +164,7 @@ const CreateLocation = () => {
 
       await locationService.createLocation(dataToSend);
       setSuccessMessage('مکان با موفقیت ایجاد شد!');
-      
+
       setTimeout(() => {
         navigate('/my-locations');
       }, 2000);
@@ -151,7 +182,7 @@ const CreateLocation = () => {
   return (
     <div className="page-container">
       <Header />
-      
+
       <div className="form-page-wrapper">
         <div className="form-container">
           <div className="form-header">
@@ -170,7 +201,7 @@ const CreateLocation = () => {
           <form onSubmit={handleSubmit} className="location-form">
             <div className="form-section">
               <h3 className="section-title">اطلاعات اصلی</h3>
-              
+
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="name">نام مکان</label>
@@ -248,7 +279,7 @@ const CreateLocation = () => {
 
             <div className="form-section">
               <h3 className="section-title">موقعیت و لینک‌ها</h3>
-              
+
               <div className="form-group">
                 <label htmlFor="coordinates">مختصات جغرافیایی</label>
                 <input
@@ -297,7 +328,7 @@ const CreateLocation = () => {
 
             <div className="form-section">
               <h3 className="section-title">جزئیات و ویژگی‌ها</h3>
-              
+
               <div className="form-group">
                 <label htmlFor="description">توضیحات</label>
                 <textarea

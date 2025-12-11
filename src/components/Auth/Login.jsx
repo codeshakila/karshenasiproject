@@ -86,7 +86,12 @@ const Login = () => {
         navigate('/landing');
       }
     } catch (error) {
-      setErrorMessage(error.message || 'خطا در ورود. لطفا دوباره تلاش کنید.');
+      if(error.message == "Failed to fetch"){
+
+        setErrorMessage( 'خطا در برقراری ارتباط با سرور');
+      }else{
+        setErrorMessage( error.message);
+      }
     } finally {
       setLoading(false);
     }

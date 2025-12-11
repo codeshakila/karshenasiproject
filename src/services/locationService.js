@@ -6,8 +6,14 @@ class LocationService {
   async getRecreationalLocations(filters = {}) {
     try {
       const queryParams = new URLSearchParams(filters).toString();
+      const user_type = localStorage.getItem('user_type');
+      
+      if (user_type !== "provideruser") {
+        throw new Error("شما خدمات دهنده نیستید!");
+      }
+
       const response = await fetch(
-        `${API_BASE_URL}/location/locations/?${queryParams}`,
+        `${API_BASE_URL}/location/locations/provider/?${queryParams}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,
@@ -28,6 +34,39 @@ class LocationService {
     }
   }
   
+  async validateProviderUser() {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('برای دسترسی به این بخش باید وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/locations/create/`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 403) {
+          throw new Error('شما خدمات دهنده نیستید!');
+        }
+        throw new Error(data.error || data.detail || 'خطا در اعتبارسنجی کاربر');
+      }
+
+      return {
+        isValid: true,
+        data: data
+      };
+    } catch (error) {
+      console.error('خطا در اعتبارسنجی:', error);
+      throw error;
+    }
+  }
 
   // ایجاد لوکیشن جدید
   async createLocation(locationData) {
@@ -38,7 +77,7 @@ class LocationService {
         throw new Error('برای ایجاد مکان باید وارد شوید');
       }
 
-      const response = await fetch(`${API_BASE_URL}/location/locations/`, {
+      const response = await fetch(`${API_BASE_URL}/location/locations/create/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -50,10 +89,40 @@ class LocationService {
       const data = await response.json();
 
       if (!response.ok) {
+        if (response.status === 403) {
+          throw new Error('شما خدمات دهنده نیستید!');
+        }
         throw new Error(data.error || data.detail || 'خطا در ایجاد مکان');
       }
 
       return data;
+    } catch (error) {
+      console.error('خطا در ایجاد مکان:', error);
+      throw error;
+    }
+  }
+
+  async authLocation() {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('برای ایجاد مکان باید وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/locations/provider`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        return false;
+      }
+      return true;
     } catch (error) {
       console.error('خطا در ایجاد مکان:', error);
       throw error;
@@ -169,7 +238,6 @@ class LocationService {
     try {
       const params = new URLSearchParams();
       
-      // اضافه کردن فیلترها
       if (filters.search) params.append('search', filters.search);
       if (filters.status) params.append('status', filters.status);
       if (filters.verified !== undefined) params.append('verified', filters.verified);
@@ -196,58 +264,28 @@ class LocationService {
     }
   }
 
+  async getMyLocations(filters = {}) {
+    try {
+      const queryParams = new URLSearchParams(filters).toString();
+      const response = await fetch(
+        `${API_BASE_URL}/api/locations/my-locations/?${queryParams}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+          },
+        }
+      );
 
-  // اضافه کردن به locationService.js
-async getMyLocations(filters = {}) {
-  try {
-    const queryParams = new URLSearchParams(filters).toString();
-    const response = await fetch(
-      `${API_BASE_URL}/api/locations/my-locations/?${queryParams}`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-        },
+      if (!response.ok) {
+        throw new Error('خطا در دریافت مکان‌های شخصی');
       }
-    );
 
-    if (!response.ok) {
-      throw new Error('خطا در دریافت مکان‌های شخصی');
+      return await response.json();
+    } catch (error) {
+      console.error('خطا در دریافت مکان‌های شخصی:', error);
+      throw error;
     }
-
-    return await response.json();
-  } catch (error) {
-    console.error('خطا در دریافت مکان‌های شخصی:', error);
-    throw error;
   }
-}
-
-
-async updateLocation(id, locationData) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-      },
-      body: JSON.stringify(locationData),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'خطا در به‌روزرسانی مکان');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('خطا در به‌روزرسانی مکان:', error);
-    throw error;
-  }
-}
-
-
-
-
 }
 
 export default new LocationService();

@@ -9,12 +9,38 @@ const MyLocations = () => {
     const [locations, setLocations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    
+    const [errorMessage, setErrorMessage] = useState('');
     const [sortBy, setSortBy] = useState('created_at');
     const [filterStatus, setFilterStatus] = useState('all');
     useEffect(() => {
-        locationService.authLocation();
-    }, []);
+  const checkProviderAccess = async () => {
+    try {
+      // اعتبارسنجی توکن از سمت سرور
+      await locationService.validateUser();
+      setLoading(true);
+      
+      // بررسی user_type از localStorage
+      const user_type = localStorage.getItem("user_type");
+      if (user_type == "serviceuser") {
+        setErrorMessage('شما دسترسی به این بخش ندارید');
+        navigate('/home');
+        return;
+      }else if(user_type != "serviceprovider"){
+        navigate('/landing');
+      }
+      
+      // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+    } catch (error) {
+      setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+      navigate('/landing');
+      
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  checkProviderAccess();
+}, [navigate]);
     useEffect(() => {
         fetchMyLocations();
     }, [sortBy, filterStatus]);

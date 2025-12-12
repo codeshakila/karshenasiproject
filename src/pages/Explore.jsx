@@ -13,7 +13,36 @@ const Explore = () => {
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [filter, setFilter] = useState('all');
   const [hoveredItem, setHoveredItem] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
+useEffect(() => {
+  const checkProviderAccess = async () => {
+    try {
+      // اعتبارسنجی توکن از سمت سرور
+      await locationService.validateUser();
+      setLoading(true);
+      
+      // بررسی user_type از localStorage
+      const user_type = localStorage.getItem("user_type");
+      if (user_type == "serviceprovider") {
+        setErrorMessage('شما دسترسی به این بخش ندارید');
+        navigate('/home1');
+        return;
+      }else if(user_type != "serviceuser"){
+        navigate('/landing');
+      }
+      
+      // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+    } catch (error) {
+      setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+      navigate('/landing');
+      
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  checkProviderAccess();
+}, [navigate]);
   useEffect(() => {
     fetchMediaContent();
   }, [filter]);

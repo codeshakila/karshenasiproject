@@ -33,16 +33,14 @@ class LocationService {
       throw error;
     }
   }
-  
-  async validateProviderUser() {
+  async validateUser(){
     try {
       const accessToken = localStorage.getItem('access_token');
-      
       if (!accessToken) {
         throw new Error('برای دسترسی به این بخش باید وارد شوید');
       }
 
-      const response = await fetch(`${API_BASE_URL}/location/locations/create/`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/authenticate`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${accessToken}`,
@@ -64,6 +62,36 @@ class LocationService {
       throw error;
     }
   }
+  // async validateProviderUser() {
+  //   try {
+  //     const accessToken = localStorage.getItem('access_token');
+      
+  //     if (!accessToken) {
+  //       throw new Error('برای دسترسی به این بخش باید وارد شوید');
+  //     }
+
+  //     const response = await fetch(`${API_BASE_URL}/location/locations/create/`, {
+  //       method: 'GET',
+  //       headers: {
+  //         'Authorization': `Bearer ${accessToken}`,
+  //       },
+  //     });
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       throw new Error(data.error || data.detail || 'خطا در اعتبارسنجی کاربر');
+  //     }
+
+  //     return {
+  //       isValid: true,
+  //       data: data
+  //     };
+  //   } catch (error) {
+  //     console.error('خطا در اعتبارسنجی:', error);
+  //     throw error;
+  //   }
+  // }
 
   // ایجاد لوکیشن جدید
   async createLocation(locationData) {
@@ -99,32 +127,32 @@ class LocationService {
     }
   }
 
-  async authLocation() {
-    try {
-      const accessToken = localStorage.getItem('access_token');
+  // async authLocation() {
+  //   try {
+  //     const accessToken = localStorage.getItem('access_token');
       
-      if (!accessToken) {
-        throw new Error('برای ایجاد مکان باید وارد شوید');
-      }
+  //     if (!accessToken) {
+  //       throw new Error('برای ایجاد مکان باید وارد شوید');
+  //     }
 
-      const response = await fetch(`${API_BASE_URL}/location/locations/provider`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
-        },
-      });
+  //     const response = await fetch(`${API_BASE_URL}/location/locations/provider`, {
+  //       method: 'GET',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': `Bearer ${accessToken}`,
+  //       },
+  //     });
 
-      const data = await response.json();
-      if (!response.ok) {
-        return false;
-      }
-      return true;
-    } catch (error) {
-      console.error('خطا در ایجاد مکان:', error);
-      throw error;
-    }
-  }
+  //     const data = await response.json();
+  //     if (!response.ok) {
+  //       return false;
+  //     }
+  //     return true;
+  //   } catch (error) {
+  //     console.error('خطا در ایجاد مکان:', error);
+  //     throw error;
+  //   }
+  // }
 
   // به‌روزرسانی لوکیشن
   async updateLocation(id, locationData) {

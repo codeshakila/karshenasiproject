@@ -1,9 +1,40 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import '../styles/aboutus.css';
+import locationService from '../services/locationService';
 
 const AboutUs = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  useEffect(() => {
+    const checkProviderAccess = async () => {
+      try {
+        // اعتبارسنجی توکن از سمت سرور
+        await locationService.validateUser();
+        setLoading(true);
+        
+        // بررسی user_type از localStorage
+        const user_type = localStorage.getItem("user_type");
+        if(user_type != "serviceuser" && user_type != "serviceprovider"){
+          navigate('/landing');
+          return;
+      }
+        
+        // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+      } catch (error) {
+        setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+        navigate('/landing');
+        
+      } finally {
+        setLoading(false);
+      }
+    };
+  
+    checkProviderAccess();
+  }, [navigate]);
   return (
     <div className="aboutus-page">
       <Header />

@@ -1,19 +1,58 @@
 import React, { useState, useEffect } from 'react';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import '../styles/home.css';
+import locationService from '../services/locationService';
 
 const Home = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
 
-  useEffect(() => {
-    // دریافت تاریخچه و پیشنهادات از API
-    fetchUserHistory();
-  }, []);
+  // useEffect(() => {
+  //   // دریافت تاریخچه و پیشنهادات از API
+  //   fetchUserHistory();
+  // }, []);
 
+  // const fetchUserHistory = async () => {
+  //   try {
+  //     // TODO: فراخوانی API برای دریافت تاریخچه و پیشنهادات
+  //     // setRecentLocations(data.recent);
+  //     // setRecommendations(data.recommendations);
+  //   } catch (error) {
+  //     console.error('خطا در دریافت اطلاعات:', error);
+  //   }
+  // };
+  const checkProviderAccess = async () => {
+    try {
+      // اعتبارسنجی توکن از سمت سرور
+      await locationService.validateUser();
+      setLoading(true);
+      
+      // بررسی user_type از localStorage
+      const user_type = localStorage.getItem("user_type");
+      if (user_type == "serviceprovider") {
+        setErrorMessage('شما دسترسی به این بخش ندارید');
+        navigate('/home1');
+        return;
+      }else if(user_type != "serviceuser"){
+        navigate('/landing');
+      }
+      
+      // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+    } catch (error) {
+      setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+      navigate('/landing');
+      
+    } finally {
+      setLoading(false);
+    }
+  };
   const fetchUserHistory = async () => {
     try {
       // TODO: فراخوانی API برای دریافت تاریخچه و پیشنهادات
@@ -23,6 +62,11 @@ const Home = () => {
       console.error('خطا در دریافت اطلاعات:', error);
     }
   };
+useEffect(() => {
+  checkProviderAccess();
+  fetchUserHistory();
+
+}, [navigate]);
 
   const handleSearch = (e) => {
     e.preventDefault();

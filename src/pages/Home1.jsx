@@ -9,6 +9,7 @@ const Home1 = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [myLocations, setMyLocations] = useState([]);
+  const [errorMessage, setErrorMessage] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [stats, setStats] = useState({
     totalLocations: 0,
@@ -51,7 +52,33 @@ const Home1 = () => {
       estimatedTime: '15 دقیقه'
     },
   ]);
-
+  useEffect(() => {
+    const checkProviderAccess = async () => {
+      try {
+        // اعتبارسنجی توکن از سمت سرور
+        await locationService.validateUser();
+        setLoading(true);
+        
+        // بررسی user_type از localStorage
+        const user_type = localStorage.getItem("user_type");
+        if (user_type !== "serviceprovider") {
+          setErrorMessage('شما دسترسی به این بخش ندارید');
+          navigate('/home');
+          return;
+        }
+        
+        // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+      } catch (error) {
+        setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+        navigate('/landing');
+        
+      } finally {
+        setLoading(false);
+      }
+    };
+  
+    checkProviderAccess();
+  }, [navigate]);
   useEffect(() => {
     fetchData();
   }, []);

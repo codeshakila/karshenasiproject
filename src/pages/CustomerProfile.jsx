@@ -5,6 +5,7 @@ import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import authService from '../services/authService';
 import '../styles/profile.css';
+import locationService from '../services/locationService';
 
 const CustomerProfile = () => {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ const CustomerProfile = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
+  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -22,7 +23,35 @@ const CustomerProfile = () => {
     phone_number: '',
     bio: '',
   });
-
+  useEffect(() => {
+    const checkProviderAccess = async () => {
+      try {
+        // اعتبارسنجی توکن از سمت سرور
+        await locationService.validateUser();
+        setLoading(true);
+        
+        // بررسی user_type از localStorage
+        const user_type = localStorage.getItem("user_type");
+        if (user_type == "serviceprovider") {
+          setErrorMessage('شما دسترسی به این بخش ندارید');
+          navigate('/home1');
+          return;
+        }else if(user_type != "serviceuser"){
+          navigate('/landing');
+      }
+        
+        // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
+      } catch (error) {
+        setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
+        navigate('/landing');
+        
+      } finally {
+        setLoading(false);
+      }
+    };
+  
+    checkProviderAccess();
+  }, [navigate]);
   useEffect(() => {
     fetchProfile();
   }, []);

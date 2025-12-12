@@ -15,12 +15,13 @@ const CreateLocation = () => {
   const checkProviderAccess = async () => {
     try {
       // اعتبارسنجی توکن از سمت سرور
-      setLoading(true);
       await locationService.validateProviderUser();
+      setLoading(true);
       
       // بررسی user_type از localStorage
       const user_type = localStorage.getItem("user_type");
-      if (user_type !== "provideruser") {
+      alert(user_type);
+      if (user_type !== "serviceprovider") {
         setErrorMessage('شما دسترسی به این بخش ندارید');
         navigate('/home');
         return;
@@ -29,9 +30,8 @@ const CreateLocation = () => {
       // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
     } catch (error) {
       setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
-      setTimeout(() => {
-        navigate('/landing');
-      }, 2000);
+      navigate('/landing');
+      
     } finally {
       setLoading(false);
     }

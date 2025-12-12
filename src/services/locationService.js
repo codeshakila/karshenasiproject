@@ -52,9 +52,6 @@ class LocationService {
       const data = await response.json();
 
       if (!response.ok) {
-        if (response.status === 403) {
-          throw new Error('شما خدمات دهنده نیستید!');
-        }
         throw new Error(data.error || data.detail || 'خطا در اعتبارسنجی کاربر');
       }
 

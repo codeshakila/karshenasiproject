@@ -19,7 +19,7 @@ const CustomerProfile = () => {
     first_name: '',
     last_name: '',
     email: '',
-    phone: '',
+    phone_number: '',
     bio: '',
   });
 
@@ -36,7 +36,7 @@ const CustomerProfile = () => {
         first_name: data.first_name || '',
         last_name: data.last_name || '',
         email: data.email || '',
-        phone: data.phone || '',
+        phone_number: data.phone_number || '',
         bio: data.bio || '',
       });
     } catch (error) {
@@ -94,7 +94,6 @@ const CustomerProfile = () => {
       setUpdateLoading(true);
       setErrorMessage('');
       setSuccessMessage('');
-
       await profileService.updateProfile(formData);
       setSuccessMessage('اطلاعات با موفقیت به‌روزرسانی شد');
       
@@ -114,7 +113,7 @@ const CustomerProfile = () => {
       first_name: profile.first_name || '',
       last_name: profile.last_name || '',
       email: profile.email || '',
-      phone: profile.phone || '',
+      phone_number: profile.phone_number || '',
       bio: profile.bio || '',
     });
     setIsEditing(false);
@@ -253,13 +252,13 @@ const CustomerProfile = () => {
                     </div>
 
                     <div className="form-group">
-                      <label htmlFor="phone" className="form-label">شماره تماس</label>
+                      <label htmlFor="phone_number" className="form-label">شماره تماس</label>
                       <input
                         type="tel"
-                        id="phone"
-                        name="phone"
+                        id="phone_number"
+                        name="phone_number"
                         className="form-input"
-                        value={formData.phone}
+                        value={formData.phone_number}
                         onChange={handleChange}
                         placeholder="09123456789"
                       />
@@ -324,7 +323,7 @@ const CustomerProfile = () => {
                     </div>
                     <div className="info-item">
                       <span className="info-label">شماره تماس</span>
-                      <span className="info-value">{profile?.phone || '-'}</span>
+                      <span className="info-value">{profile?.phone_number || '-'}</span>
                     </div>
                   </div>
 

@@ -20,7 +20,7 @@ const CustomerProfile = () => {
     first_name: '',
     last_name: '',
     email: '',
-    phone_number: '',
+    phonenumber: '',
     bio: '',
   });
   useEffect(() => {
@@ -66,7 +66,7 @@ const CustomerProfile = () => {
         first_name: data.first_name || '',
         last_name: data.last_name || '',
         email: data.email || '',
-        phone_number: data.phone_number || '',
+        phonenumber: data.phone_number || '',
         bio: data.bio || '',
       });
     } catch (err) {
@@ -271,8 +271,8 @@ const CustomerProfile = () => {
                     <label>شماره تلفن</label>
                     <input
                       type="tel"
-                      name="phone_number"
-                      value={formData.phone_number}
+                      name="phonenumber"
+                      value={formData.phonenumber}
                       onChange={handleInputChange}
                       placeholder="شماره تلفن خود را وارد کنید"
                     />
@@ -306,7 +306,7 @@ const CustomerProfile = () => {
                           first_name: profile.first_name || '',
                           last_name: profile.last_name || '',
                           email: profile.email || '',
-                          phone_number: profile.phone_number || '',
+                          phonenumber: profile.phonenumber || '',
                           bio: profile.bio || '',
                         });
                       }}
@@ -337,7 +337,7 @@ const CustomerProfile = () => {
                   <div className="info-item">
                     <span className="info-label">📱 شماره تلفن:</span>
                     <span className="info-value">
-                      {profile?.phone_number || 'تکمیل نشده'}
+                      {profile?.phonenumber || 'تکمیل نشده'}
                     </span>
                   </div>
 

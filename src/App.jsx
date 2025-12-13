@@ -24,6 +24,7 @@ import AboutUs from './pages/AboutUs';
 import Contact from './pages/Contact';
 import Locations from './pages/Locations';
 import Explore from './pages/Explore';
+import Faves from './pages/Faves';
 
 
 const PrivateRoute = ({ children }) => {
@@ -50,6 +51,7 @@ function App() {
         <Route path="/home1" element={<Home1 />} />
         <Route path="/locations" element={<Locations />} />
         <Route path="/explore" element={<Explore />} />
+        <Route path="/faves" element={<Faves />} />
         <Route path="/logout" element={<Logout />} />
 
         <Route

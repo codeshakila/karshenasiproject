@@ -311,6 +311,148 @@ class LocationService {
       throw error;
     }
   }
+
+
+
+  /**
+   * دریافت لیست مکان‌های محبوب کاربر
+   */
+  async getFavorites() {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/favorites/`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در دریافت لیست علاقه‌مندی‌ها');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error fetching favorites:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * اضافه یا حذف کردن مکان از علاقه‌مندی‌ها
+   * @param {number} locationId - شناسه مکان
+   * @returns {Promise} - نتیجه عملیات
+   */
+  async toggleFavorite(locationId) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/locations/${locationId}/toggle-favorite/`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در تغییر وضعیت علاقه‌مندی');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * بررسی اینکه آیا مکان در لیست علاقه‌مندی‌ها هست یا نه
+   * @param {number} locationId - شناسه مکان
+   * @returns {Promise<boolean>}
+   */
+  async isFavorite(locationId) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        return false;
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/locations/${locationId}/is-favorite/`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!response.ok) {
+        return false;
+      }
+
+      const data = await response.json();
+      return data.is_favorite || false;
+    } catch (error) {
+      console.error('Error checking favorite status:', error);
+      return false;
+    }
+  }
+
+  /**
+   * دریافت آمار علاقه‌مندی‌های کاربر
+   */
+  async getFavoritesStats() {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/location/favorites/stats/`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('خطا در دریافت آمار');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error fetching favorites stats:', error);
+      throw error;
+    }
+  }
 }
 
 export default new LocationService();

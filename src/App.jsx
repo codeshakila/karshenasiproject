@@ -25,7 +25,7 @@ import Contact from './pages/Contact';
 import Locations from './pages/Locations';
 import Explore from './pages/Explore';
 import Faves from './pages/Faves';
-
+import TravelHistory from './pages/TravelHistory';
 
 const PrivateRoute = ({ children }) => {
   return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
@@ -52,6 +52,7 @@ function App() {
         <Route path="/locations" element={<Locations />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/faves" element={<Faves />} />
+        <Route path="/travel-history" element={<TravelHistory />} />
         <Route path="/logout" element={<Logout />} />
 
         <Route

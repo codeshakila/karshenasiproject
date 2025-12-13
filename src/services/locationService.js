@@ -453,6 +453,204 @@ class LocationService {
       throw error;
     }
   }
+
+
+  /**
+   * دریافت تاریخچه سفرهای کاربر
+   */
+  async getTravelHistory(params = {}) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const queryParams = new URLSearchParams(params).toString();
+      const response = await fetch(
+        `${API_BASE_URL}/location/travels/history/?${queryParams}`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در دریافت تاریخچه سفرها');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error fetching travel history:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * دریافت آمار کلی سفرهای کاربر
+   */
+  async getTravelStats() {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/travels/stats/`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در دریافت آمار سفرها');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error fetching travel stats:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * افزودن یادداشت به سفر
+   * @param {number} travelId - شناسه سفر
+   * @param {object} noteData - اطلاعات یادداشت
+   */
+  async addTravelNote(travelId, noteData) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/travels/${travelId}/`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ notes: noteData.notes }),
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در افزودن یادداشت');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error adding travel note:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * امتیازدهی به تجربه سفر
+   * @param {number} travelId - شناسه سفر
+   * @param {number} rating - امتیاز (1-5)
+   */
+  async rateTravelExperience(travelId, rating) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      if (rating < 1 || rating > 5) {
+        throw new Error('امتیاز باید بین 1 تا 5 باشد');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/travels/${travelId}/`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ rating: rating }),
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در ثبت امتیاز');
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error rating travel experience:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * حذف سفر از تاریخچه
+   * @param {number} travelId - شناسه سفر
+   */
+  async deleteTravelHistory(travelId) {
+    try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/travels/${travelId}/`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در حذف سفر');
+      }
+
+      return { message: 'سفر با موفقیت حذف شد' };
+    } catch (error) {
+      console.error('Error deleting travel history:', error);
+      throw error;
+    }
+  }
+
+
 }
 
 export default new LocationService();

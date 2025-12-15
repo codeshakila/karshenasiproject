@@ -33,7 +33,7 @@ const Header = () => {
             )}
             <a href="/trips" className="nav-link">پلن سفر</a>
             <a href="/faves" className="nav-link">علاقه‌مندی‌ها</a>
-            <a href="/history" className="nav-link">سابقه</a>
+            <a href="/travel-history" className="nav-link">سابقه</a>
             <a href="/aboutus" className="nav-link">درباره ما</a>
             <a href="/contact" className="nav-link">تماس با ما</a>
 

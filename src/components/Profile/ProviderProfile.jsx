@@ -1,11 +1,11 @@
 // src/pages/ProviderProfile.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
-import authService from '../services/authService';
-import '../styles/profile.css';
-import locationService from '../services/locationService';
+import Header from '../Layout/Header';
+import Footer from '../Layout/Footer';
+import authService from '../../services/authService';
+import '../../styles/profile.css';
+import locationService from '../../services/locationService';
 
 const ProviderProfile = () => {
   const navigate = useNavigate();

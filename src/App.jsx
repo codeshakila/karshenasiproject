@@ -6,7 +6,7 @@ import SignUp from './components/Auth/SignUp';
 import ForgotPassword from './components/Auth/ForgotPassword';
 import ResetPassword from './components/Auth/ResetPassword';
 import ActivateAccount from './components/Auth/ActivateAccount';
-import ProviderProfile from './pages/ProviderProfile';
+import ProviderProfile from './components/Profile/ProviderProfile';
 import './styles/global.css';
 import './styles/auth.css';
 import './styles/layout.css';

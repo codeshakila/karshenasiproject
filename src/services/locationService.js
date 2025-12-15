@@ -13,7 +13,7 @@ class LocationService {
       }
 
       const response = await fetch(
-        `${API_BASE_URL}/location/locations/provider/?${queryParams}`,
+        `${API_BASE_URL}/location/locations/?${queryParams}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,

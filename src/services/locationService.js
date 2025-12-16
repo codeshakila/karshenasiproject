@@ -3,24 +3,20 @@ const API_BASE_URL = 'http://127.0.0.1:8000';
 
 class LocationService {
   // دریافت لیست لوکیشن‌ها با فیلترها
-  async getRecreationalLocations(filters = {}) {
+  async getRecreationalLocations() {
     try {
-      const queryParams = new URLSearchParams(filters).toString();
       const user_type = localStorage.getItem('user_type');
-      
-      if (user_type !== "provideruser") {
+      if (user_type !== "serviceprovider") {
         throw new Error("شما خدمات دهنده نیستید!");
       }
-
       const response = await fetch(
-        `${API_BASE_URL}/location/locations/?${queryParams}`,
+        `${API_BASE_URL}/location/locations`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,
           },
         }
       );
-
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.detail || 'خطا در دریافت اطلاعات');

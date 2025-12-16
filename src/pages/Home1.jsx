@@ -87,17 +87,7 @@ const Home1 = () => {
     try {
       setLoading(true);
       
-      // دریافت اطلاعات کاربر فعلی
-      const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
-      setCurrentUser(storedUser);
-
-      if (storedUser?.id) {
-        // دریافت لوکیشن‌های واقعی کاربر
-        const locationsData = await locationService.getRecreationalLocations({
-          user: storedUser.id,
-          ordering: '-created_at'
-        });
-
+        const locationsData = await locationService.getRecreationalLocations({});
         setMyLocations(locationsData);
 
         // محاسبه آمار واقعی
@@ -112,7 +102,7 @@ const Home1 = () => {
           averageRating: avgRating.toFixed(1),
           totalReviews: totalRevs
         });
-      }
+        
     } catch (error) {
       console.error('خطا در دریافت اطلاعات:', error);
     } finally {

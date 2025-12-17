@@ -81,14 +81,25 @@ const Home1 = () => {
   }, [navigate]);
   useEffect(() => {
     fetchData();
+    fetchRankings();
   }, []);
+  async function fetchRankings() {
+    try {
+      const locationTable = await locationService.getLocationTable();
+      setRankings(locationTable);
+    } catch (error) {
+      console.error(error.message);
+    }
+  }
 
+  
   const fetchData = async () => {
     try {
       setLoading(true);
       
         const locationsData = await locationService.getRecreationalLocations({});
         setMyLocations(locationsData);
+        
 
         // محاسبه آمار واقعی
         const totalLocs = locationsData.length;

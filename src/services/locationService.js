@@ -29,6 +29,32 @@ class LocationService {
       throw error;
     }
   }
+  async getLocationTable() {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    if (!accessToken) {
+      throw new Error('برای دسترسی باید وارد شوید');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/home/locationTable/`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'خطا در دریافت اطلاعات');
+    }
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
   async validateUser(){
     try {
       const accessToken = localStorage.getItem('access_token');

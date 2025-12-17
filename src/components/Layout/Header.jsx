@@ -29,7 +29,7 @@ const Header = () => {
           <nav className="header-nav">
             <a href="/home" className="nav-link">خانه</a>
             {isAuthenticated && (
-              <a href="/locations" className="nav-link">اکسپلور</a>
+              <a href="/explore" className="nav-link">اکسپلور</a>
             )}
             <a href="/trips" className="nav-link">پلن سفر</a>
             <a href="/faves" className="nav-link">علاقه‌مندی‌ها</a>

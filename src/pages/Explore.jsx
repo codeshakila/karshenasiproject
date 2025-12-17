@@ -51,7 +51,7 @@ useEffect(() => {
     try {
       setLoading(true);
       // فرض: API برای دریافت محتوای مدیا
-      const locations = await locationService.getRecreationalLocations();
+      const locations = await locationService.getAllLocation();
       
       // تبدیل locations به آیتم‌های مدیا
       const media = locations.flatMap(location => 

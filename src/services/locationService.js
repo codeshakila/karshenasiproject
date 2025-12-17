@@ -54,6 +54,33 @@ class LocationService {
     throw error;
   }
 }
+async getAllLocation() {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+
+    if (!accessToken) {
+      throw new Error('برای مشاهده محتوا باید وارد شوید');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/home/locations/`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'خطا در دریافت لوکیشن‌ها');
+    }
+
+    return data;
+
+  } catch (error) {
+    throw error;
+  }
+}
 
   async validateUser(){
     try {

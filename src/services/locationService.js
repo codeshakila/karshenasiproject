@@ -62,7 +62,7 @@ async getAllLocation() {
       throw new Error('برای مشاهده محتوا باید وارد شوید');
     }
 
-    const response = await fetch(`${API_BASE_URL}/home/locations/`, {
+    const response = await fetch(`${API_BASE_URL}/home/locationTable/`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${accessToken}`,

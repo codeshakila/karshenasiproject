@@ -43,7 +43,7 @@ useEffect(() => {
 
   checkProviderAccess();
 }, [navigate]);
-  useEffect(() => {
+useEffect(() => {
     fetchMediaContent();
   }, [filter]);
 
@@ -52,7 +52,6 @@ useEffect(() => {
       setLoading(true);
       // فرض: API برای دریافت محتوای مدیا
       const locations = await locationService.getAllLocation();
-      
       // تبدیل locations به آیتم‌های مدیا
       const media = locations.flatMap(location => 
         (location.media || []).map(item => ({

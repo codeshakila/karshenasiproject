@@ -10,10 +10,14 @@ const Explore = () => {
   const navigate = useNavigate();
   const [mediaItems, setMediaItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedMedia, setSelectedMedia] = useState(null);
+  const [selectedMediaId, setSelectedMediaId] = useState(null);
   const [filter, setFilter] = useState('all');
   const [hoveredItem, setHoveredItem] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const selectedMedia = mediaItems.find(
+  item => item.id === selectedMediaId
+);
+
 useEffect(() => {
   const checkProviderAccess = async () => {
     try {
@@ -46,6 +50,16 @@ useEffect(() => {
 useEffect(() => {
     fetchMediaContent();
   }, [filter]);
+useEffect(() => {
+  if (selectedMedia) {
+    locationService.increaseMediaView(selectedMedia.id);
+  }
+}, [selectedMedia]);
+useEffect(() => {
+  if (selectedMedia?.id) {
+    locationService.increaseMediaView(selectedMedia.id);
+  }
+}, [selectedMedia?.id]);
 
   const fetchMediaContent = async () => {
     try {
@@ -79,12 +93,14 @@ useEffect(() => {
   };
 
   const handleMediaClick = (media) => {
-    setSelectedMedia(media);
+      setSelectedMediaId(media.id);
   };
 
+
   const closeModal = () => {
-    setSelectedMedia(null);
+      setSelectedMediaId(null);
   };
+
 
   const handleLocationClick = (locationId) => {
     navigate(`/location/${locationId}`);
@@ -106,6 +122,52 @@ useEffect(() => {
       </div>
     );
   }
+
+
+
+  const handleLike = async (mediaId) => {
+  setMediaItems(prev =>
+    prev.map(item =>
+      item.id === mediaId
+        ? {
+            ...item,
+            likes: item.isLiked ? item.likes - 1 : item.likes + 1,
+            isLiked: !item.isLiked,
+          }
+        : item
+    )
+  );
+
+  try {
+    const res = await locationService.toggleLike(mediaId);
+    // sync with backend response (source of truth)
+    setMediaItems(prev =>
+      
+      prev.map(item =>
+        item.id === mediaId
+        ? {
+          ...item,
+          likes: res.likes,
+          isLiked: res.liked,
+        }
+        : item
+      )
+    );
+  } catch (error) {
+    // rollback on error
+    setMediaItems(prev =>
+      prev.map(item =>
+        item.id === mediaId
+          ? {
+              ...item,
+              likes: item.isLiked ? item.likes - 1 : item.likes + 1,
+              isLiked: !item.isLiked,
+            }
+          : item
+      )
+    );
+  }
+};
 
   return (
     <div className="page-container">
@@ -332,6 +394,13 @@ useEffect(() => {
                   </svg>
                   ذخیره
                 </button>
+                <button
+                  className={`action-btn secondary ${selectedMedia.isLiked ? 'liked' : ''}`}
+                  onClick={() => handleLike(selectedMedia.id)}
+                >
+                  ❤️ {selectedMedia.likes}
+                </button>
+
 
                 <button className="action-btn secondary">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">

@@ -698,6 +698,73 @@ async getAllLocation() {
       throw error;
     }
   }
+async increaseMediaView(mediaId) {
+  try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/media/${mediaId}/view/`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در مشاهده');
+      }
+      const data = await response.json();
+      
+      return data;
+    } catch (error) {
+      console.error('Error deleting travel history:', error);
+      throw error;
+    }
+}
+
+
+async toggleLike(mediaId) {
+  try {
+      const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/location/media/${mediaId}/like/`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
+        }
+        throw new Error('خطا در حذف لایک');
+      }
+      const data = await response.json();
+
+      return data;
+    } catch (error) {
+      console.error('Error deleting travel history:', error);
+      throw error;
+    }
+}
+
 
 
 }

@@ -1,44 +1,33 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Footer from "../components/Layout/Footer";
 import "../styles/landing.css";
 
 /* ================== Data ================== */
 const categories = [
   {
-    name: "پارک‌ها",
-    count: "25+",
-    color: "#DC2626",
-    icon: "M12 2C8 2 4 6 4 12C4 18 12 24 12 24C12 24 20 18 20 12C20 6 16 2 12 2Z",
-  },
-  {
     name: "رستوران‌ها",
-    count: "50+",
-    color: "#EF4444",
-    icon: "M3 3H21V21H3V3Z",
+    count: "45 مکان",
+    color: "#ffe11bae",
+    icon: "M3 12h18M12 3v18",
   },
   {
     name: "کافه‌ها",
-    count: "30+",
-    color: "#F87171",
-    icon: "M12 2L2 7L12 12L22 7L12 2Z",
+    count: "32 مکان",
+    color: "#ffe11bae",
+    icon: "M4 8h16v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z",
   },
   {
-    name: "موزه‌ها",
-    count: "15+",
-    color: "#DC2626",
-    icon: "M4 4H20V20H4V4Z",
+    name: "تفریحی",
+    count: "28 مکان",
+    color: "#ffe11bae",
+    icon: "M3 6l9 6 9-6",
   },
   {
-    name: "مراکز خرید",
-    count: "20+",
-    color: "#EF4444",
-    icon: "M3 3L5 17H19L21 3H3Z",
-  },
-  {
-    name: "طبیعت‌گردی",
-    count: "18+",
-    color: "#F87171",
-    icon: "M12 2L2 12L12 22L22 12L12 2Z",
+    name: "گردشگری",
+    count: "21 مکان",
+    color: "#ffe11bae",
+    icon: "M12 2l4 8H8l4-8z",
   },
 ];
 
@@ -109,10 +98,12 @@ const LandingPage = () => {
         <div className="container">
           <div className="hero-content">
             <div className="hero-text">
-              <h1 className="hero-title">
-                <span className="title-line">راهنمای کامل</span>
-                <span className="gradient-text">مکان‌های تفریحی مشهد</span>
-              </h1>
+              <section class="hero1">
+                <h1 className="hero-title">
+                  <span className="title-line">با ما دیگه</span>
+                  <span className="gradient-text">دغدغه جای تفریح نداری!</span>
+                </h1>
+              </section>
               <p className="hero-description">
                 سامانه‌ای هوشمند برای کشف، ارزیابی و مدیریت بهترین مکان‌های
                 تفریحی، رستوران‌ها، کافه‌ها و مراکز گردشگری شهر مشهد.
@@ -128,15 +119,15 @@ const LandingPage = () => {
               </div>
               <div className="hero-stats">
                 <div className="stat">
-                  <div className="stat-number">150+</div>
+                  <div className="stat-number">0+</div>
                   <div className="stat-label">مکان</div>
                 </div>
                 <div className="stat">
-                  <div className="stat-number">500+</div>
+                  <div className="stat-number">0+</div>
                   <div className="stat-label">کاربر</div>
                 </div>
                 <div className="stat">
-                  <div className="stat-number">1000+</div>
+                  <div className="stat-number">0+</div>
                   <div className="stat-label">نظر</div>
                 </div>
               </div>
@@ -161,9 +152,7 @@ const LandingPage = () => {
                   </svg>
                 </div>
                 <h3>{cat.name}</h3>
-                <span className="category-count" style={{ color: cat.color }}>
-                  {cat.count}
-                </span>
+                <span className="category-count">{cat.count}</span>
               </div>
             ))}
           </div>
@@ -182,58 +171,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="footer">
-        <div className="footer-glow"></div>
-
-        <div className="container footer-container">
-          <div className="footer-brand">
-            <h3 className="footer-logo">کجا برم؟</h3>
-            <p className="footer-desc">
-              مرجع هوشمند کشف بهترین مکان‌های تفریحی، گردشگری و غذایی در شهر
-              مشهد
-            </p>
-          </div>
-
-          <div className="footer-links">
-            <h4>دسترسی سریع</h4>
-            <ul>
-              <li>
-                <a href="#">خانه</a>
-              </li>
-              <li>
-                <a href="#">دسته‌بندی‌ها</a>
-              </li>
-              <li>
-                <a href="#">درباره ما</a>
-              </li>
-              <li>
-                <a href="#">تماس با ما</a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="footer-links">
-            <h4>حساب کاربری</h4>
-            <ul>
-              <li>
-                <a href="/login">ورود</a>
-              </li>
-              <li>
-                <a href="/signup">ثبت‌نام</a>
-              </li>
-              <li>
-                <a href="#">علاقه‌مندی‌ها</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <p>© ۱۴۰۴ – تمامی حقوق محفوظ است | KojaBeram</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

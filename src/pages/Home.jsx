@@ -10,10 +10,12 @@ const Home = () => {
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
+
   // useEffect(() => {
   //   // دریافت تاریخچه و پیشنهادات از API
   //   fetchUserHistory();
@@ -74,13 +76,7 @@ useEffect(() => {
     console.log('جستجو برای:', searchQuery);
   };
 
-  const suggestions = [
-    'پارک ملت',
-    'بام لند مشهد',
-    'پارک کوهسنگی',
-    'باغ موزه قصر',
-    'واترپارک موج',
-  ];
+
 
 
 useEffect(() => {
@@ -98,7 +94,15 @@ useEffect(() => {
   fetchVisitedLocations();
 }, []);
 
-
+const handlesearchresult = async () => {
+  try {
+    const data = await locationService.getSearchResult(searchQuery);
+    setSuggestions(data);
+    setShowSuggestions(true);
+  } catch (err) {
+    console.error("Search error:", err);
+  }
+};
 
   return (
     <div className="home-container">
@@ -126,33 +130,41 @@ useEffect(() => {
                     onFocus={() => setShowSuggestions(true)}
                     onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                   />
-                  <button type="submit" className="search-button">
+                  <button 
+                    type="button" 
+                    className="search-button"
+                    onClick={handlesearchresult}
+                  >
                     جستجو
                   </button>
+
                 </div>
               </form>
 
               {/* Search Suggestions */}
-              {showSuggestions && searchQuery && (
-                <div className="search-suggestions">
-                  <div className="suggestions-header">پیشنهادات جستجو</div>
-                  {suggestions
-                    .filter((s) => s.includes(searchQuery))
-                    .map((suggestion, index) => (
-                      <button
-                        key={index}
-                        className="suggestion-item"
-                        onClick={() => setSearchQuery(suggestion)}
-                      >
-                        <svg className="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                          <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                        {suggestion}
-                      </button>
-                    ))}
-                </div>
-              )}
+              {showSuggestions && suggestions.length > 0 && (
+              <div className="search-suggestions">
+                <div className="suggestions-header">نتایج جستجو</div>
+                {suggestions.map((location) => (
+                  <button
+                    key={location.id}
+                    className="suggestion-item"
+                    onClick={() => setSearchQuery(location.name)}
+                  >
+                    <svg className="suggestion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <div>
+                      <strong>{location.name}</strong>
+                      <div className="suggestion-details">
+                        {location.address} | رضایت: {location.satisfaction_rate}%
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
             </div>
 
             {/* سوال زیر جستجو */}

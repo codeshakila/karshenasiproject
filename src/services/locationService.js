@@ -765,7 +765,47 @@ async toggleLike(mediaId) {
     }
 }
 
+async addToVisitedLocations(locationId) {
+  const accessToken = localStorage.getItem('access_token');
+      
+      if (!accessToken) {
+        throw new Error('لطفا ابتدا وارد شوید');
+      }
+  const response = await fetch(
+        `${API_BASE_URL}/location/locations/${locationId}/visit/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+    },
+  });
+  if (!response.ok) {
+    throw new Error('خطا در ثبت بازدید مکان');
+  }
+  return response.json();
+};
 
+
+
+
+async getVisitedLocations(){
+  const accessToken = localStorage.getItem('access_token');
+  if (!accessToken) {
+    throw new Error('لطفا ابتدا وارد شوید');
+  }
+  const response = await fetch(
+        `${API_BASE_URL}/location/locations/visited/`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+    },
+  });
+  if (!response.ok) {
+    throw new Error('خطا در دریافت مکان‌های بازدید شده');
+  }
+  return response.json();
+};
 
 }
 

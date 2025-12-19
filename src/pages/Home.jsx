@@ -13,7 +13,7 @@ const Home = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
-
+  const [loadingHistory, setLoadingHistory] = useState(true);
   // useEffect(() => {
   //   // دریافت تاریخچه و پیشنهادات از API
   //   fetchUserHistory();
@@ -82,6 +82,24 @@ useEffect(() => {
     'واترپارک موج',
   ];
 
+
+useEffect(() => {
+  const fetchVisitedLocations = async () => {
+    try {
+      const data = await locationService.getVisitedLocations();
+      setRecentLocations(data);
+    } catch (err) {
+      console.error("خطا در دریافت لوکیشن‌های بازدید شده", err);
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  fetchVisitedLocations();
+}, []);
+
+
+
   return (
     <div className="home-container">
       <Header />
@@ -148,40 +166,56 @@ useEffect(() => {
             <div className="two-column-layout">
               {/* ستون راست: تاریخچه */}
               <div className="history-column">
-                <div className="column-header">
-                  <svg className="column-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                  <h3>آخرین جاهایی که رفتی</h3>
-                </div>
+        <div className="column-header">
+          <svg
+            className="column-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <h3>آخرین جاهایی که رفتی</h3>
+        </div>
 
-                {recentLocations.length > 0 ? (
-                  <div className="locations-list">
-                    {recentLocations.map((location, index) => (
-                      <div key={index} className="location-item">
-                        <div className="location-image">
-                          <img src={location.image} alt={location.name} />
-                        </div>
-                        <div className="location-info">
-                          <h4>{location.name}</h4>
-                          <p>{location.category}</p>
-                          <span className="location-date">{location.visitedDate}</span>
-                        </div>
-                      </div>
-                    ))}
+        {recentLocations.length > 0 ? (
+          <div className="locations-grid">
+            {recentLocations.map((location) => (
+              <div key={location.id} className="location-card">
+                <div className="location-image">
+                  <img
+                    src={location.image || "/placeholder.jpg"}
+                    alt={location.name}
+                  />
+                  {location.verified && (
+                    <span className="verified-badge">✔️ تایید شده</span>
+                  )}
+                </div>
+                <div className="location-details">
+                  <h4 className="location-name">{location.name}</h4>
+                  <p className="location-address">{location.address}</p>
+                  <div className="location-meta">
+                    <span className="satisfaction">
+                      رضایت: {location.satisfaction_rate ?? "نامشخص"}
+                    </span>
+                    {location.visited_date && (
+                      <span className="visited-date">
+                        تاریخ بازدید: {location.visited_date}
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <div className="empty-state">
-                    <svg className="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                      <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    <p>هنوز جایی نرفتی!</p>
-                    <span>وقتی از جاهای مختلف بازدید کنی، اینجا نمایش داده میشن</span>
-                  </div>
-                )}
+                </div>
               </div>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <p>هنوز جایی نرفتی!</p>
+          </div>
+        )}
+      </div>
+
 
               {/* ستون چپ: پیشنهادات */}
               <div className="recommendations-column">

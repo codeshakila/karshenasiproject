@@ -61,6 +61,23 @@ useEffect(() => {
   }
 }, [selectedMedia?.id]);
 
+
+const [visitedIds, setVisitedIds] = useState(new Set());
+
+const handleAddToVisited = async (locationId) => {
+  try {
+    alert(locationId)
+    const response = await locationService.addToVisitedLocations(locationId);
+    alert(response)
+    // آپدیت فوری UI
+    setVisitedIds(prev => new Set([...prev, locationId]));
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+
+
   const fetchMediaContent = async () => {
     try {
       setLoading(true);
@@ -168,6 +185,11 @@ useEffect(() => {
     );
   }
 };
+
+
+
+
+
 
   return (
     <div className="page-container">
@@ -400,6 +422,18 @@ useEffect(() => {
                 >
                   ❤️ {selectedMedia.likes}
                 </button>
+
+                <button className="action-btn secondary"
+                  disabled={visitedIds.has(selectedMedia.id)}
+                  onClick={() => handleAddToVisited(selectedMedia.id)}
+                >
+                  {visitedIds.has(selectedMedia.id)
+                    ? "بازدید شده"
+                    : "افزودن به بازدید شده‌ها"}
+                    
+                </button>
+
+
 
 
                 <button className="action-btn secondary">

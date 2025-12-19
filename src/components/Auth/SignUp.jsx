@@ -13,7 +13,7 @@ const SignUp = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    user_type: userType || 'customer' // مقدار پیش‌فرض customer
+    user_type: userType || 'serviceuser' 
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);

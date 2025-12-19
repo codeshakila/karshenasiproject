@@ -11,7 +11,7 @@ const Login = () => {
   const [formData, setFormData] = useState({
     username: '',
     password: '',
-    user_type: userType || 'customer' // مقدار پیش‌فرض customer
+    user_type: userType || 'serviceuser' // مقدار پیش‌فرض customer
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);

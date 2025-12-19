@@ -723,7 +723,7 @@ async increaseMediaView(mediaId) {
         throw new Error('خطا در مشاهده');
       }
       const data = await response.json();
-      
+      console.log(data)
       return data;
     } catch (error) {
       console.error('Error deleting travel history:', error);

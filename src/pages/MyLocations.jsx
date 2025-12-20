@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
-import '../styles/myLocations.css';
+// import '../styles/myLocations.css';
+
 const MyLocations = () => {
     const navigate = useNavigate();
     const [locations, setLocations] = useState([]);

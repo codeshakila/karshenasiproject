@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
-import '../styles/locationForm.css';
+// import '../styles/locationForm.css';
 
 const EditLocation = () => {
   const navigate = useNavigate();

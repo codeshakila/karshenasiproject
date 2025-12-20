@@ -1,36 +1,40 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './components/Auth/Login';
-import Home1 from './pages/Home1';
-import SignUp from './components/Auth/SignUp';
-import ForgotPassword from './components/Auth/ForgotPassword';
-import ResetPassword from './components/Auth/ResetPassword';
-import ActivateAccount from './components/Auth/ActivateAccount';
-import ProviderProfile from './components/Profile/ProviderProfile';
-import './styles/global.css';
-import './styles/auth.css';
-import './styles/layout.css';
-import './styles/profile.css';
-import Logout from './components/Auth/Logout';
-import CustomerProfile from './components/Profile/CustomerProfile'
-import CreateLocation from './pages/CreateLocation';
-import authService from './services/authService';
-import MyLocations from './pages/MyLocations';
-import EditLocation from './pages/EditLocation';
-import LandingPage from './pages/LandingPage';
-import Home from './pages/Home';
+import React from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import Login from "./components/Auth/Login";
+import Home1 from "./pages/Home1";
+import SignUp from "./components/Auth/SignUp";
+import ForgotPassword from "./components/Auth/ForgotPassword";
+import ResetPassword from "./components/Auth/ResetPassword";
+import ActivateAccount from "./components/Auth/ActivateAccount";
+import ProviderProfile from "./components/Profile/ProviderProfile";
+// import './styles/global.css';
+// import './styles/auth.css';
+// import './styles/layout.css';
+// import './styles/profile.css';
+import Logout from "./components/Auth/Logout";
+import CustomerProfile from "./components/Profile/CustomerProfile";
+import CreateLocation from "./pages/CreateLocation";
+import authService from "./services/authService";
+import MyLocations from "./pages/MyLocations";
+import EditLocation from "./pages/EditLocation";
+import LandingPage from "./pages/LandingPage";
+import Home from "./pages/Home";
 // import Home from './pages/AboutUs';
-import AboutUs from './pages/AboutUs';
-import Contact from './pages/Contact';
-import Locations from './pages/Locations';
-import Explore from './pages/Explore';
-import Faves from './pages/Faves';
-import TravelHistory from './pages/TravelHistory';
+import AboutUs from "./pages/AboutUs";
+import Contact from "./pages/Contact";
+import Locations from "./pages/Locations";
+import Explore from "./pages/Explore";
+import Faves from "./pages/Faves";
+import TravelHistory from "./pages/TravelHistory";
 
 const PrivateRoute = ({ children }) => {
   return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
 };
-
 
 function App() {
   return (
@@ -73,8 +77,14 @@ function App() {
           }
         />
 
-        <Route path=" " element={<PrivateRoute><EditLocation /></PrivateRoute>} />
-
+        <Route
+          path=" "
+          element={
+            <PrivateRoute>
+              <EditLocation />
+            </PrivateRoute>
+          }
+        />
       </Routes>
     </Router>
   );

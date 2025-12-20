@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import profileService from '../../services/profileService';
 import Header from '../Layout/Header';
 import Footer from '../Layout/Footer';
-import '../../styles/profile.css';
+// import '../../styles/profile.css';
 
 const CustomerProfile = () => {
   const navigate = useNavigate();

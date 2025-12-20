@@ -1,41 +1,44 @@
-// src/components/Auth/SignUp.jsx
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import authService from '../../services/authService';
+import React, { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import authService from "../../services/authService";
+import "../../styles/signup.css";
 
 const SignUp = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const userType = searchParams.get('type'); // دریافت نوع کاربر از URL
+  const userType = searchParams.get("type");
 
   const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    user_type: userType || 'serviceuser' 
+    username: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    user_type: userType || "serviceuser",
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   useEffect(() => {
     if (userType) {
-      setFormData(prev => ({ ...prev, user_type: userType }));
+      setFormData((prev) => ({ ...prev, user_type: userType }));
     }
   }, [userType]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-    setErrorMessage('');
+    setErrorMessage("");
   };
 
   const validateEmail = (email) => {
@@ -45,30 +48,33 @@ const SignUp = () => {
 
   const validate = () => {
     const newErrors = {};
-    console.log(userType);
 
     if (!formData.username.trim()) {
-      newErrors.username = 'نام کاربری الزامی است';
+      newErrors.username = "نام کاربری الزامی است";
     } else if (formData.username.length < 3) {
-      newErrors.username = 'نام کاربری باید حداقل ۳ کاراکتر باشد';
+      newErrors.username = "نام کاربری باید حداقل ۳ کاراکتر باشد";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = 'ایمیل الزامی است';
+      newErrors.email = "ایمیل الزامی است";
     } else if (!validateEmail(formData.email)) {
-      newErrors.email = 'ایمیل معتبر نیست';
+      newErrors.email = "ایمیل معتبر نیست";
     }
 
     if (!formData.password) {
-      newErrors.password = 'رمز عبور الزامی است';
+      newErrors.password = "رمز عبور الزامی است";
     } else if (formData.password.length < 6) {
-      newErrors.password = 'رمز عبور باید حداقل ۶ کاراکتر باشد';
+      newErrors.password = "رمز عبور باید حداقل ۶ کاراکتر باشد";
     }
 
     if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'تکرار رمز عبور الزامی است';
+      newErrors.confirmPassword = "تکرار رمز عبور الزامی است";
     } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'رمز عبور و تکرار آن یکسان نیستند';
+      newErrors.confirmPassword = "رمز عبور و تکرار آن یکسان نیستند";
+    }
+
+    if (!agreedToTerms) {
+      newErrors.terms = "لطفا شرایط و قوانین را بپذیرید";
     }
 
     return newErrors;
@@ -84,25 +90,26 @@ const SignUp = () => {
     }
 
     setLoading(true);
-    setErrorMessage('');
-    setSuccessMessage('');
+    setErrorMessage("");
+    setSuccessMessage("");
 
     try {
-      // ارسال اطلاعات همراه با user_type به بک‌اند
       const response = await authService.register({
         username: formData.username,
         email: formData.email,
         password: formData.password,
-        user_type: formData.user_type
+        user_type: formData.user_type,
       });
 
-      setSuccessMessage('ثبت نام با موفقیت انجام شد! لطفا ایمیل خود را بررسی کنید.');
+      setSuccessMessage("ثبت نام با موفقیت انجام شد! در حال انتقال...");
 
       setTimeout(() => {
         navigate(`/login?type=${formData.user_type}`);
-      }, 3000);
+      }, 2000);
     } catch (error) {
-      setErrorMessage(error.message || 'خطا در ثبت نام. لطفا دوباره تلاش کنید.');
+      setErrorMessage(
+        error.message || "خطا در ثبت نام. لطفا دوباره تلاش کنید."
+      );
     } finally {
       setLoading(false);
     }
@@ -111,98 +118,274 @@ const SignUp = () => {
   return (
     <div className="auth-container">
       <div className="auth-box">
-        <div className="auth-header">
-          <div className="logo">کجا برم؟</div>
+        {/* <div className="auth-header">
           <h2 className="auth-title">ثبت نام</h2>
-          <p className="auth-subtitle">
-            ثبت‌نام به عنوان {formData.user_type === 'provider' ? 'ارائه‌دهنده خدمات' : 'کاربر'}
-          </p>
+
+          <div className="auth-brand" onClick={() => navigate("/")}>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+            <span>کجا برم؟</span>
+          </div>
+        </div> */}
+        <div className="auth-header">
+          <h2 className="auth-title">ثبت نام</h2>
         </div>
 
         {successMessage && (
-          <div className="success-message">{successMessage}</div>
+          <div className="alert alert-success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <polyline
+                points="20 6 9 17 4 12"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {successMessage}
+          </div>
         )}
 
         {errorMessage && (
-          <div className="error-message">{errorMessage}</div>
+          <div className="alert alert-error">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" strokeWidth="2" />
+              <line
+                x1="15"
+                y1="9"
+                x2="9"
+                y2="15"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <line
+                x1="9"
+                y1="9"
+                x2="15"
+                y2="15"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            {errorMessage}
+          </div>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label htmlFor="username" className="form-label">نام کاربری</label>
+            <label htmlFor="username" className="form-label">
+              نام کاربری
+            </label>
             <input
               type="text"
               id="username"
               name="username"
-              className="form-input"
-              placeholder="نام کاربری دلخواه خود را وارد کنید"
+              className={`form-input ${errors.username ? "input-error" : ""}`}
+              placeholder="نام کاربری خود را وارد کنید"
               value={formData.username}
               onChange={handleChange}
               disabled={loading}
+              autoComplete="username"
             />
-            {errors.username && <span className="form-error">{errors.username}</span>}
+            {errors.username && (
+              <span className="form-error">{errors.username}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label htmlFor="email" className="form-label">ایمیل</label>
+            <label htmlFor="email" className="form-label">
+              ایمیل
+            </label>
             <input
               type="email"
               id="email"
               name="email"
-              className="form-input"
+              className={`form-input ${errors.email ? "input-error" : ""}`}
               placeholder="example@email.com"
               value={formData.email}
               onChange={handleChange}
               disabled={loading}
+              autoComplete="email"
             />
             {errors.email && <span className="form-error">{errors.email}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="password" className="form-label">رمز عبور</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              className="form-input"
-              placeholder="رمز عبور قوی انتخاب کنید"
-              value={formData.password}
-              onChange={handleChange}
-              disabled={loading}
-            />
-            {errors.password && <span className="form-error">{errors.password}</span>}
+            <label htmlFor="password" className="form-label">
+              رمز عبور
+            </label>
+            <div className="input-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                className={`form-input ${errors.password ? "input-error" : ""}`}
+                placeholder="رمز عبور قوی انتخاب کنید"
+                value={formData.password}
+                onChange={handleChange}
+                disabled={loading}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="toggle-password"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex="-1"
+              >
+                {showPassword ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path
+                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <line
+                      x1="1"
+                      y1="1"
+                      x2="23"
+                      y2="23"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path
+                      d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </button>
+            </div>
+            {errors.password && (
+              <span className="form-error">{errors.password}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label htmlFor="confirmPassword" className="form-label">تکرار رمز عبور</label>
-            <input
-              type="password"
-              id="confirmPassword"
-              name="confirmPassword"
-              className="form-input"
-              placeholder="رمز عبور را دوباره وارد کنید"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              disabled={loading}
-            />
-            {errors.confirmPassword && <span className="form-error">{errors.confirmPassword}</span>}
+            <label htmlFor="confirmPassword" className="form-label">
+              تکرار رمز عبور
+            </label>
+            <div className="input-wrapper">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                id="confirmPassword"
+                name="confirmPassword"
+                className={`form-input ${
+                  errors.confirmPassword ? "input-error" : ""
+                }`}
+                placeholder="رمز عبور را دوباره وارد کنید"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                disabled={loading}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="toggle-password"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                tabIndex="-1"
+              >
+                {showConfirmPassword ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path
+                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <line
+                      x1="1"
+                      y1="1"
+                      x2="23"
+                      y2="23"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path
+                      d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </button>
+            </div>
+            {errors.confirmPassword && (
+              <span className="form-error">{errors.confirmPassword}</span>
+            )}
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <div className="terms-group">
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => {
+                  setAgreedToTerms(e.target.checked);
+                  if (errors.terms) {
+                    setErrors((prev) => ({ ...prev, terms: "" }));
+                  }
+                }}
+                disabled={loading}
+              />
+              <span className="checkbox-custom"></span>
+              <span className="checkbox-text">
+                با{" "}
+                <a href="/terms" target="_blank" className="terms-link">
+                  شرایط و قوانین
+                </a>{" "}
+                موافقم
+              </span>
+            </label>
+            {errors.terms && (
+              <span className="form-error terms-error">{errors.terms}</span>
+            )}
+          </div>
+
+          <button type="submit" className="btn-submit" disabled={loading}>
             {loading ? (
               <>
-                در حال ثبت نام...
                 <span className="loading-spinner"></span>
+                در حال انجام...
               </>
             ) : (
-              'ثبت نام'
+              "ثبت نام"
             )}
           </button>
         </form>
 
         <div className="auth-footer">
-          قبلا ثبت نام کرده‌اید؟{' '}
-          <a href={`/login?type=${formData.user_type}`} className="auth-link">وارد شوید</a>
+          حساب کاربری دارید؟
+          <span className="auth-link" onClick={() => {}}>
+            ورود
+          </span>
         </div>
       </div>
     </div>

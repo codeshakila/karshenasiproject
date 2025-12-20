@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
-import '../styles/contactus.css';
+// import '../styles/contactus.css';
 import locationService from '../services/locationService';
 
 const ContactUs = () => {

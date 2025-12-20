@@ -1,7 +1,7 @@
 // src/components/Common/FavoriteButton.jsx
 import React, { useState, useEffect } from 'react';
 import locationService from '../../services/locationService';
-import './FavoriteButton.css';
+// import './FavoriteButton.css';
 
 const FavoriteButton = ({ locationId, initialIsFavorite = false, size = 'medium', showLabel = false }) => {
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite);

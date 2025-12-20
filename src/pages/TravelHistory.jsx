@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
-import '../styles/travelHistory.css';
+// import '../styles/travelHistory.css';
 
 const TravelHistory = () => {
   const navigate = useNavigate();

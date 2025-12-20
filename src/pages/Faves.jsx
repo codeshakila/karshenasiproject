@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
-import '../styles/faves.css';
+// import '../styles/faves.css';
 
 const Faves = () => {
   const navigate = useNavigate();

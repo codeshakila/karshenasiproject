@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
-import '../styles/locations.css';
+// import '../styles/locations.css';
 
 const Locations = () => {
   const navigate = useNavigate();

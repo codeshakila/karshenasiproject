@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
-import '../../styles/header.css';
+// import '../../styles/header.css';
 
 const Header = () => {
   const navigate = useNavigate();

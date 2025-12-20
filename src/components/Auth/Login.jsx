@@ -1,52 +1,52 @@
 // src/components/Auth/Login.jsx
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import authService from '../../services/authService';
+import React, { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import authService from "../../services/authService";
 
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const userType = searchParams.get('type'); // دریافت نوع کاربر از URL
+  const userType = searchParams.get("type");
 
   const [formData, setFormData] = useState({
-    username: '',
-    password: '',
-    user_type: userType || 'serviceuser' // مقدار پیش‌فرض customer
+    username: "",
+    password: "",
+    user_type: userType || "serviceuser",
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    // اگر type در URL عوض شد، state رو هم آپدیت کن
     if (userType) {
-      setFormData(prev => ({ ...prev, user_type: userType }));
+      setFormData((prev) => ({ ...prev, user_type: userType }));
     }
   }, [userType]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-    setErrorMessage('');
+    setErrorMessage("");
   };
 
   const validate = () => {
     const newErrors = {};
 
     if (!formData.username.trim()) {
-      newErrors.username = 'نام کاربری الزامی است';
+      newErrors.username = "نام کاربری الزامی است";
     }
 
     if (!formData.password) {
-      newErrors.password = 'رمز عبور الزامی است';
+      newErrors.password = "رمز عبور الزامی است";
     } else if (formData.password.length < 6) {
-      newErrors.password = 'رمز عبور باید حداقل ۶ کاراکتر باشد';
+      newErrors.password = "رمز عبور باید حداقل ۶ کاراکتر باشد";
     }
 
     return newErrors;
@@ -62,35 +62,32 @@ const Login = () => {
     }
 
     setLoading(true);
-    setErrorMessage('');
+    setErrorMessage("");
 
     try {
-      // ارسال اطلاعات همراه با user_type به بک‌اند
       const response = await authService.login({
         username: formData.username,
         password: formData.password,
-        user_type: formData.user_type
+        user_type: formData.user_type,
       });
 
-      localStorage.setItem('access_token', response.access);
-      localStorage.setItem('refresh_token', response.refresh);
-      localStorage.setItem('user_id', response.user_id);
-      localStorage.setItem('user_type', formData.user_type); // ذخیره نوع کاربر
+      localStorage.setItem("access_token", response.access);
+      localStorage.setItem("refresh_token", response.refresh);
+      localStorage.setItem("user_id", response.user_id);
+      localStorage.setItem("user_type", formData.user_type);
 
-      // هدایت بر اساس نوع کاربر
-      if (formData.user_type === 'serviceuser') {
-        navigate('/home');
-      } else if(formData.user_type === 'serviceprovider'){
-        navigate('/home1');
-      } else{
-        navigate('/landing');
+      if (formData.user_type === "serviceuser") {
+        navigate("/home");
+      } else if (formData.user_type === "serviceprovider") {
+        navigate("/home1");
+      } else {
+        navigate("/landing");
       }
     } catch (error) {
-      if(error.message == "Failed to fetch"){
-
-        setErrorMessage( 'خطا در برقراری ارتباط با سرور');
-      }else{
-        setErrorMessage( error.message);
+      if (error.message == "Failed to fetch") {
+        setErrorMessage("خطا در برقراری ارتباط با سرور");
+      } else {
+        setErrorMessage(error.message);
       }
     } finally {
       setLoading(false);
@@ -101,20 +98,33 @@ const Login = () => {
     <div className="auth-container">
       <div className="auth-box">
         <div className="auth-header">
-          <div className="logo">کجا برم؟</div>
           <h2 className="auth-title">خوش آمدید</h2>
-          <p className="auth-subtitle">
-            ورود به عنوان {formData.user_type === 'provider' ? 'ارائه‌دهنده خدمات' : 'کاربر'}
-          </p>
         </div>
 
         {errorMessage && (
-          <div className="error-message">{errorMessage}</div>
+          <div className="alert alert-error">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2.5}
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+              />
+            </svg>
+            {errorMessage}
+          </div>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label htmlFor="username" className="form-label">نام کاربری</label>
+            <label htmlFor="username" className="form-label">
+              نام کاربری
+            </label>
             <input
               type="text"
               id="username"
@@ -125,45 +135,100 @@ const Login = () => {
               onChange={handleChange}
               disabled={loading}
             />
-            {errors.username && <span className="form-error">{errors.username}</span>}
+            {errors.username && (
+              <span className="form-error">{errors.username}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label htmlFor="password" className="form-label">رمز عبور</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              className="form-input"
-              placeholder="رمز عبور خود را وارد کنید"
-              value={formData.password}
-              onChange={handleChange}
-              disabled={loading}
-            />
-            {errors.password && <span className="form-error">{errors.password}</span>}
+            <label htmlFor="password" className="form-label">
+              رمز عبور
+            </label>
+            <div className="input-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                className="form-input"
+                placeholder="رمز عبور خود را وارد کنید"
+                value={formData.password}
+                onChange={handleChange}
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="toggle-password"
+                onClick={() => setShowPassword(!showPassword)}
+                disabled={loading}
+              >
+                {showPassword ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                )}
+              </button>
+            </div>
+            {errors.password && (
+              <span className="form-error">{errors.password}</span>
+            )}
           </div>
 
-          <div style={{ textAlign: 'left', marginBottom: '20px' }}>
-            <a href="/forgot-password" className="auth-link" style={{ fontSize: '13px' }}>
+          <div style={{ textAlign: "left", marginBottom: "20px" }}>
+            <a
+              href="/forgot-password"
+              className="auth-link"
+              style={{ fontSize: "13px" }}
+            >
               رمز عبور خود را فراموش کرده‌اید؟
             </a>
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn-submit" disabled={loading}>
             {loading ? (
               <>
                 در حال ورود...
                 <span className="loading-spinner"></span>
               </>
             ) : (
-              'ورود'
+              "ورود"
             )}
           </button>
         </form>
 
         <div className="auth-footer">
-          حساب کاربری ندارید؟{' '}
-          <a href={`/signup?type=${formData.user_type}`} className="auth-link">ثبت نام کنید</a>
+          حساب کاربری ندارید؟{" "}
+          <a href={`/signup?type=${formData.user_type}`} className="auth-link">
+            ثبت نام کنید
+          </a>
         </div>
       </div>
     </div>

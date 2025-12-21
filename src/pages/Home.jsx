@@ -14,6 +14,9 @@ const Home = () => {
   const [recentLocations, setRecentLocations] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const [suggestions, setSuggestions] = useState([]);
+  const [error, setError] = useState(null);
+  
 
   const checkProviderAccess = async () => {
     try {
@@ -61,18 +64,29 @@ const Home = () => {
     fetchVisitedLocations();
   }, [navigate]);
 
-  const handleSearch = (e) => {
+  
+
+  
+
+  // Handle search submit
+  const handleSearch = async (e) => {
     e.preventDefault();
-    console.log("جستجو برای:", searchQuery);
+    setLoading(true);
+    try {
+      const results = await locationService.getSearchResult(searchQuery);
+      setSuggestions(results); // fill suggestions with backend response
+      setShowSuggestions(true);
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+      setSuggestions([]);
+    }finally {
+      setLoading(false); // stop loading
+  }
+
   };
 
-  const suggestions = [
-    "پارک ملت",
-    "بام لند مشهد",
-    "پارک کوهسنگی",
-    "باغ موزه قصر",
-    "واترپارک موج",
-  ];
+
 
   return (
     <div className="home-container">
@@ -80,73 +94,85 @@ const Home = () => {
 
       <main className="home-main">
         <section className="hero-section">
-          <div className="hero-overlay"></div>
-          <div className="hero-content">
-            <h2 className="hero-question">چی تو حالته؟</h2>
+      <div className="hero-overlay"></div>
+      <div className="hero-content">
+        <h2 className="hero-question">چی تو حالته؟</h2>
 
-            <div className="search-container">
-              <form onSubmit={handleSearch}>
-                <div className="search-box">
-                  <svg
-                    className="search-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                  >
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <path d="m21 21-4.35-4.35"></path>
-                  </svg>
-                  <input
-                    type="text"
-                    className="search-input"
-                    placeholder="دنبال چه جایی می‌گردی؟"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onFocus={() => setShowSuggestions(true)}
-                    onBlur={() =>
-                      setTimeout(() => setShowSuggestions(false), 200)
-                    }
-                  />
-                  <button
-                    type="submit"
-                    className="search-submit-btn"
-                    aria-label="جستجو"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path d="M5 12h14M12 5l7 7-7 7"></path>
-                    </svg>
-                  </button>
-                </div>
-              </form>
-
-              {showSuggestions && searchQuery && (
-                <div className="search-suggestions">
-                  <div className="suggestions-header">پیشنهادات جستجو</div>
-                  {suggestions
-                    .filter((s) => s.includes(searchQuery))
-                    .map((suggestion, index) => (
-                      <button
-                        key={index}
-                        className="suggestion-item"
-                        onClick={() => setSearchQuery(suggestion)}
-                      >
-                        <svg
-                          className="suggestion-icon"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                        >
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                          <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                        {suggestion}
-                      </button>
-                    ))}
-                </div>
-              )}
+        <div className="search-container">
+          <form onSubmit={handleSearch}>
+            <div className="search-box">
+              <svg
+                className="search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+              <input
+                type="text"
+                className="search-input"
+                placeholder="دنبال چه جایی می‌گردی؟"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+              />
+              <button
+                type="submit"
+                className="search-submit-btn"
+                aria-label="جستجو"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M5 12h14M12 5l7 7-7 7"></path>
+                </svg>
+              </button>
             </div>
-          </div>
-        </section>
+          </form>
+
+          {error && <div className="error-message">{error}</div>}
+          {loading && (
+            <div className="loading-container">
+              <div className="loading-spinner"></div>
+              <div className="loading-label">در حال  جست و جو</div>
+            </div>
+          )}
+
+          {!loading && showSuggestions && searchQuery && suggestions.length > 0 && (
+            <div className="search-suggestions" style={{ maxHeight: "200px", overflowY: "auto" }}>
+              <div className="suggestions-header">نتایج جستجو</div>
+              {suggestions
+                .filter((s) => s.name) // filter by name
+                .map((suggestion, index) => (
+                  <div
+                    key={suggestion.id || index}
+                    className="suggestion-item"
+                    onClick={() => window.location.href = `/location/${suggestion.id}`} // navigate on click
+                    style={{ cursor: "pointer" }}
+                  >
+                    <svg
+                      className="suggestion-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <div className="suggestion-text">
+                      <div className="suggestion-name">{suggestion.name}</div>
+                      <div className="suggestion-address">{suggestion.address}</div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+
+
+        </div>
+      </div>
+    </section>
 
         <section className="content-section">
           <div className="section-container">

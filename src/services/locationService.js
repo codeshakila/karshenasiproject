@@ -809,26 +809,26 @@ async getVisitedLocations(){
 
 
 async getSearchResult(query) {
-  const accessToken = localStorage.getItem('access_token');
-  if (!accessToken) {
-    throw new Error('لطفا ابتدا وارد شوید');
+    const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+      throw new Error("لطفا ابتدا وارد شوید");
+    }
+
+    const response = await fetch(`${API_BASE_URL}/home/document/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ query }),
+    });
+
+    if (!response.ok) {
+      throw new Error("خطا در دریافت مکان‌ها");
+    }
+
+    return response.json(); // returns array of locations
   }
-
-  const response = await fetch(`${API_BASE_URL}/home/document/`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({ "query" : query }),
-  });
-
-  if (!response.ok) {
-    throw new Error('خطا در دریافت مکان‌ها');
-  }
-
-  return response.json(); // returns array of locations
-}
 
 
 }

@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../components/Layout/Footer";
 import "../styles/contactus.css";
 import locationService from "../services/locationService";
+import Header from "../components/Layout/Header";
+import Header1 from "../components/Layout/Header1";
 
 const ContactUs = () => {
   const [formData, setFormData] = useState({
@@ -114,8 +116,12 @@ const ContactUs = () => {
       }, 5000);
     }, 1500);
   };
-
+  const usertype = localStorage.getItem("user_type");
   return (
+    <>
+    {usertype === "serviceuser" && <Header />}
+    {usertype === "serviceprovider" && <Header1 />}
+
     <div className="contactus-page">
       <main className="contactus-main">
         {/* Hero Section */}
@@ -408,6 +414,8 @@ const ContactUs = () => {
 
       <Footer />
     </div>
+    </>
+
   );
 };
 

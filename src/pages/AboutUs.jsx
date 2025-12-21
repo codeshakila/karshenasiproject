@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../components/Layout/Footer";
 import "../styles/aboutus.css";
 import locationService from "../services/locationService";
+import Header from "../components/Layout/Header";
+import Header1 from "../components/Layout/Header1";
 
 const AboutUs = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
+  
   useEffect(() => {
     const checkProviderAccess = async () => {
       try {
@@ -30,8 +32,13 @@ const AboutUs = () => {
 
     checkProviderAccess();
   }, [navigate]);
+  const usertype = localStorage.getItem("user_type");
 
   return (
+    <>
+    {usertype === "serviceuser" && <Header />}
+    {usertype === "serviceprovider" && <Header1 />}
+
     <div className="aboutus-page">
       <main className="aboutus-main">
         {/* Hero Section */}
@@ -264,6 +271,8 @@ const AboutUs = () => {
 
       <Footer />
     </div>
+  </>
+
   );
 };
 

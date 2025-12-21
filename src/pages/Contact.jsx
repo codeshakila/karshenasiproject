@@ -120,7 +120,7 @@ const ContactUs = () => {
       <main className="contactus-main">
         {/* Hero Section */}
         <section className="contactus-hero">
-          <div className="hero-overlay"></div>
+          <div className="hero-overlay1"></div>
           <div className="hero-content">
             <h1 className="hero-title">تماس با ما</h1>
             <p className="hero-subtitle">

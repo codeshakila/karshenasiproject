@@ -114,7 +114,7 @@ body {
   animation: float 10s ease-in-out infinite reverse;
 }
 
-.hero-overlay {
+.hero-overlay1 {
   position: absolute;
   inset: 0;
   background: radial-gradient(

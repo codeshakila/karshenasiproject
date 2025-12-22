@@ -59,7 +59,7 @@
   flex: 1;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 3rem 2rem;
+  padding: 8rem 2rem 3rem;
   width: 100%;
 }
 
@@ -631,7 +631,7 @@
 
 @media (max-width: 768px) {
   .faves-container {
-    padding: 2rem 1.5rem;
+    padding: 7rem 1.5rem 2rem;
   }
 
   .faves-header {
@@ -675,7 +675,7 @@
 
 @media (max-width: 480px) {
   .faves-container {
-    padding: 1.5rem 1rem;
+    padding: 6rem 1rem 1.5rem;
   }
 
   .faves-title {

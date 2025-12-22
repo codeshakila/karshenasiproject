@@ -1,19 +1,19 @@
 // src/pages/TravelHistory.jsx
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
-import locationService from '../services/locationService';
-// import '../styles/travelHistory.css';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import Header from "../components/Layout/Header";
+import Footer from "../components/Layout/Footer";
+import locationService from "../services/locationService";
+import "../styles/travelHistory.css";
 
 const TravelHistory = () => {
   const navigate = useNavigate();
   const [travels, setTravels] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [viewMode, setViewMode] = useState('timeline'); // timeline | grid | list
-  const [filterPeriod, setFilterPeriod] = useState('all'); // all | week | month | year
-  const [searchQuery, setSearchQuery] = useState('');
+  const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState("timeline"); // timeline | grid | list
+  const [filterPeriod, setFilterPeriod] = useState("all"); // all | week | month | year
+  const [searchQuery, setSearchQuery] = useState("");
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
@@ -23,12 +23,12 @@ const TravelHistory = () => {
   const fetchTravelHistory = async () => {
     try {
       setLoading(true);
-      setError('');
-      
+      setError("");
+
       const data = await locationService.getVisitedLocations();
       setTravels(data);
     } catch (err) {
-      setError('خطا در دریافت تاریخچه سفرها');
+      setError("خطا در دریافت تاریخچه سفرها");
       console.error(err);
     } finally {
       setLoading(false);
@@ -40,7 +40,7 @@ const TravelHistory = () => {
       const data = await locationService.getTravelStats();
       setStats(data);
     } catch (err) {
-      console.error('Error fetching stats:', err);
+      console.error("Error fetching stats:", err);
     }
   };
 
@@ -61,22 +61,25 @@ const TravelHistory = () => {
 
     // فیلتر براساس جستجو
     if (searchQuery) {
-      filtered = filtered.filter(travel =>
-        travel.location_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        travel.notes?.toLowerCase().includes(searchQuery.toLowerCase())
+      filtered = filtered.filter(
+        (travel) =>
+          travel.location_name
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
+          travel.notes?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
     // فیلتر براساس زمان
     const now = new Date();
-    if (filterPeriod !== 'all') {
-      filtered = filtered.filter(travel => {
+    if (filterPeriod !== "all") {
+      filtered = filtered.filter((travel) => {
         const travelDate = new Date(travel.visited_at);
         const daysDiff = Math.floor((now - travelDate) / (1000 * 60 * 60 * 24));
-        
-        if (filterPeriod === 'week') return daysDiff <= 7;
-        if (filterPeriod === 'month') return daysDiff <= 30;
-        if (filterPeriod === 'year') return daysDiff <= 365;
+
+        if (filterPeriod === "week") return daysDiff <= 7;
+        if (filterPeriod === "month") return daysDiff <= 30;
+        if (filterPeriod === "year") return daysDiff <= 365;
         return true;
       });
     }
@@ -88,9 +91,9 @@ const TravelHistory = () => {
 
   // گروه‌بندی براساس تاریخ برای نمای تایم‌لاین
   const groupedByDate = filteredTravels.reduce((groups, travel) => {
-    const date = new Date(travel.visited_at).toLocaleDateString('fa-IR', {
-      year: 'numeric',
-      month: 'long',
+    const date = new Date(travel.visited_at).toLocaleDateString("fa-IR", {
+      year: "numeric",
+      month: "long",
     });
     if (!groups[date]) {
       groups[date] = [];
@@ -100,17 +103,17 @@ const TravelHistory = () => {
   }, {});
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('fa-IR', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
+    return new Date(dateString).toLocaleDateString("fa-IR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
 
   const formatTime = (dateString) => {
-    return new Date(dateString).toLocaleTimeString('fa-IR', {
-      hour: '2-digit',
-      minute: '2-digit',
+    return new Date(dateString).toLocaleTimeString("fa-IR", {
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -122,7 +125,10 @@ const TravelHistory = () => {
           <div className="compass-loader">
             <svg viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="45" className="compass-circle" />
-              <path d="M50 15 L50 5 M50 95 L50 85 M15 50 L5 50 M95 50 L85 50" className="compass-marks" />
+              <path
+                d="M50 15 L50 5 M50 95 L50 85 M15 50 L5 50 M95 50 L85 50"
+                className="compass-marks"
+              />
               <path d="M50 50 L50 20" className="compass-needle" />
             </svg>
           </div>
@@ -141,7 +147,7 @@ const TravelHistory = () => {
         <h2>تاریخچه سفرها</h2>
 
         {loading && <p>در حال بارگذاری...</p>}
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p style={{ color: "red" }}>{error}</p>}
 
         {!loading && !error && (
           <>
@@ -151,7 +157,7 @@ const TravelHistory = () => {
                   <div key={loc.id} className="travel-card">
                     <div className="travel-image">
                       <img
-                        src={loc.image || '/placeholder.jpg'}
+                        src={loc.image || "/placeholder.jpg"}
                         alt={loc.name}
                       />
                       {loc.verified && (
@@ -163,7 +169,7 @@ const TravelHistory = () => {
                       <p className="travel-address">{loc.address}</p>
                       <div className="travel-meta">
                         <span className="satisfaction">
-                          رضایت: {loc.satisfaction_rate ?? 'نامشخص'}
+                          رضایت: {loc.satisfaction_rate ?? "نامشخص"}
                         </span>
                         {loc.visited_date && (
                           <span className="visited-date">
@@ -197,7 +203,7 @@ const TravelHistory = () => {
   //         <div className="hero-background">
   //           <div className="animated-map"></div>
   //         </div>
-          
+
   //         <div className="hero-content">
   //           <h1 className="hero-title">
   //             <svg className="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -528,7 +534,7 @@ const TravelHistory = () => {
 
   //                   <div className="grid-card-content">
   //                     <h3 className="location-title">{travel.location_name}</h3>
-                      
+
   //                     {travel.notes && (
   //                       <p className="location-notes">{travel.notes.substring(0, 80)}...</p>
   //                     )}

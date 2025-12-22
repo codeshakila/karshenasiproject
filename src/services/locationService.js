@@ -830,6 +830,29 @@ async getSearchResult(query) {
     return response.json(); // returns array of locations
   }
 
+async createEvent(location , text){
+  const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+      throw new Error("لطفا ابتدا وارد شوید");
+    }
+  const response = await fetch(`${API_BASE_URL}/location/locations/createevent/`, {
+      method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            // If using JWT auth:
+            Authorization: `Bearer ${accessToken}`,
+
+          },
+          body : JSON.stringify({location , text})
+        }
+      );
+    if (!response.ok) {
+      throw new Error("خطا در دریافت مکان‌ها");
+    }
+
+    return response.json();
+}
+
 
 }
 

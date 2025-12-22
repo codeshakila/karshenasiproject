@@ -32,7 +32,7 @@ import Location from "./pages/Location";
 import Explore from "./pages/Explore";
 import Faves from "./pages/Faves";
 import TravelHistory from "./pages/TravelHistory";
-
+import CreateEvent from "./pages/CreateEvent"
 const PrivateRoute = ({ children }) => {
   return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
 };
@@ -60,6 +60,7 @@ function App() {
         <Route path="/faves" element={<Faves />} />
         <Route path="/travel-history" element={<TravelHistory />} />
         <Route path="/logout" element={<Logout />} />
+        <Route path="/createevent" element={<CreateEvent />} />
 
         <Route
           path="/create-location"

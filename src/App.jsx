@@ -32,7 +32,7 @@ import Location from "./pages/Location";
 import Explore from "./pages/Explore";
 import Faves from "./pages/Faves";
 import TravelHistory from "./pages/TravelHistory";
-import CreateEvent from "./pages/CreateEvent"
+import CreateEvent from "./pages/CreateEvent";
 const PrivateRoute = ({ children }) => {
   return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
 };
@@ -81,7 +81,7 @@ function App() {
         />
 
         <Route
-          path=" "
+          path="/edit-location"
           element={
             <PrivateRoute>
               <EditLocation />

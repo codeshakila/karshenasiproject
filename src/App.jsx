@@ -28,6 +28,7 @@ import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
 import Contact from "./pages/Contact";
 import Locations from "./pages/Locations";
+import Location from "./pages/Location";
 import Explore from "./pages/Explore";
 import Faves from "./pages/Faves";
 import TravelHistory from "./pages/TravelHistory";
@@ -54,6 +55,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/home1" element={<Home1 />} />
         <Route path="/locations" element={<Locations />} />
+        <Route path="/locations/:id" element={<Location />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/faves" element={<Faves />} />
         <Route path="/travel-history" element={<TravelHistory />} />

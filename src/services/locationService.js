@@ -833,4 +833,8 @@ async getSearchResult(query) {
 
 }
 
+
+
+
+
 export default new LocationService();

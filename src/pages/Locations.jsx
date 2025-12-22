@@ -73,7 +73,7 @@ const Locations = () => {
   };
 
   const handleLocationClick = (locationId) => {
-    navigate(`/location/${locationId}`);
+    navigate(`/locations/${locationId}`);
   };
 
   const getStatusLabel = (status) => {

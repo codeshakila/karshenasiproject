@@ -66,9 +66,7 @@ const [visitedIds, setVisitedIds] = useState(new Set());
 
 const handleAddToVisited = async (locationId) => {
   try {
-    alert(locationId)
     const response = await locationService.addToVisitedLocations(locationId);
-    alert(response)
     // آپدیت فوری UI
     setVisitedIds(prev => new Set([...prev, locationId]));
   } catch (error) {
@@ -120,7 +118,7 @@ const handleAddToVisited = async (locationId) => {
 
 
   const handleLocationClick = (locationId) => {
-    navigate(`/location/${locationId}`);
+    navigate(`/locations/${locationId}`);
   };
 
   const filteredMedia = filter === 'all' 
@@ -244,13 +242,8 @@ const handleAddToVisited = async (locationId) => {
         {/* Media Grid */}
         <div className="explore-grid">
           {filteredMedia.map((media) => (
-            <div
-              key={media.id}
-              className="explore-item"
-              onClick={() => handleMediaClick(media)}
-              onMouseEnter={() => setHoveredItem(media.id)}
-              onMouseLeave={() => setHoveredItem(null)}
-            >
+            <div key={media.id} className="media-card">
+
               {/* Thumbnail */}
               <div className="media-thumbnail">
                 {media.type === 'video' && (
@@ -286,22 +279,41 @@ const handleAddToVisited = async (locationId) => {
 
               {/* Location Info */}
               <div className="media-info">
-                <div className="location-name-section">
-                  <h4>{media.locationName}</h4>
-                  {media.isVerified && (
-                    <svg className="verified-icon" width="16" height="16" viewBox="0 0 24 24" fill="#3b82f6">
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  <div className="location-name-section">
+                    <h4>{media.locationName}</h4>
+                    {media.isVerified && (
+                      <svg className="verified-icon" width="16" height="16" viewBox="0 0 24 24" fill="#3b82f6">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="location-address-mini">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
                     </svg>
-                  )}
+                    <span>{media.locationAddress}</span>
+                  </div>
                 </div>
-                <div className="location-address-mini">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                  <span>{media.locationAddress}</span>
+
+              <div className="media-actions">
+                  <button className="action-btn primary" onClick={() => handleLocationClick(media.locationId)}>
+                    مشاهده مکان
+                  </button>
+                  <button
+                    className={`action-btn secondary ${media.isLiked ? "liked" : ""}`}
+                    onClick={() => handleLike(media.id)}
+                  >
+                    ❤️ {media.likes}
+                  </button>
+                  <button
+                    className="action-btn secondary"
+                    disabled={visitedIds.has(media.id)}
+                    onClick={() => handleAddToVisited(media.id)}
+                  >
+                    {visitedIds.has(media.id) ? "بازدید شده" : "افزودن به بازدید شده‌ها"}
+                  </button>
                 </div>
-              </div>
             </div>
           ))}
         </div>
@@ -323,24 +335,22 @@ const handleAddToVisited = async (locationId) => {
       {/* Modal for viewing media */}
       {selectedMedia && (
         <div className="explore-modal" onClick={closeModal}>
-          <button className="modal-close-btn" onClick={closeModal}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          
 
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             {/* Media Display */}
-            <div className="modal-media-section">
-              {selectedMedia.type === 'video' ? (
-                <video controls className="modal-media">
-                  <source src={selectedMedia.url} type="video/mp4" />
-                </video>
-              ) : (
-                <img src={selectedMedia.url} alt={selectedMedia.locationName} className="modal-media" />
-              )}
-            </div>
+            {selectedMedia.type === "video" ? (
+              <video controls className="modal-media">
+                <source src={selectedMedia.url} type="video/mp4" />
+              </video>
+            ) : (
+              <img
+                src={selectedMedia.url}
+                alt={selectedMedia.locationName}
+                className="modal-media"
+              />
+            )}
+
 
             {/* Info Section */}
             <div className="modal-info-section">
@@ -398,59 +408,12 @@ const handleAddToVisited = async (locationId) => {
                 )}
               </div>
 
-              <div className="modal-actions">
-                <button 
-                  className="action-btn primary"
-                  onClick={() => handleLocationClick(selectedMedia.locationId)}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                  مشاهده مکان
-                </button>
-
-                <button className="action-btn secondary">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                  </svg>
-                  ذخیره
-                </button>
-                <button
-                  className={`action-btn secondary ${selectedMedia.isLiked ? 'liked' : ''}`}
-                  onClick={() => handleLike(selectedMedia.id)}
-                >
-                  ❤️ {selectedMedia.likes}
-                </button>
-
-                <button className="action-btn secondary"
-                  disabled={visitedIds.has(selectedMedia.id)}
-                  onClick={() => handleAddToVisited(selectedMedia.id)}
-                >
-                  {visitedIds.has(selectedMedia.id)
-                    ? "بازدید شده"
-                    : "افزودن به بازدید شده‌ها"}
-                    
-                </button>
 
 
-
-
-                <button className="action-btn secondary">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="18" cy="5" r="3"></circle>
-                    <circle cx="6" cy="12" r="3"></circle>
-                    <circle cx="18" cy="19" r="3"></circle>
-                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                  </svg>
-                  اشتراک‌گذاری
-                </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+            )}
 
       <Footer />
     </div>

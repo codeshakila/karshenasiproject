@@ -1,19 +1,19 @@
 // src/pages/Faves.jsx
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
-import locationService from '../services/locationService';
-// import '../styles/faves.css';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import Header from "../components/Layout/Header";
+import Footer from "../components/Layout/Footer";
+import locationService from "../services/locationService";
+import "../styles/faves.css";
 
 const Faves = () => {
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState('recent');
-  const [filterCategory, setFilterCategory] = useState('all');
+  const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("recent");
+  const [filterCategory, setFilterCategory] = useState("all");
 
   useEffect(() => {
     fetchFavorites();
@@ -22,13 +22,13 @@ const Faves = () => {
   const fetchFavorites = async () => {
     try {
       setLoading(true);
-      setError('');
-      
+      setError("");
+
       // دریافت لیست مکان‌های محبوب از API
       const data = await locationService.getFavorites();
       setFavorites(data);
     } catch (err) {
-      setError('خطا در دریافت لیست علاقه‌مندی‌ها');
+      setError("خطا در دریافت لیست علاقه‌مندی‌ها");
       console.error(err);
     } finally {
       setLoading(false);
@@ -38,9 +38,9 @@ const Faves = () => {
   const handleRemoveFavorite = async (locationId) => {
     try {
       await locationService.toggleFavorite(locationId);
-      setFavorites(favorites.filter(fav => fav.id !== locationId));
+      setFavorites(favorites.filter((fav) => fav.id !== locationId));
     } catch (err) {
-      alert('خطا در حذف از علاقه‌مندی‌ها');
+      alert("خطا در حذف از علاقه‌مندی‌ها");
       console.error(err);
     }
   };
@@ -53,7 +53,7 @@ const Faves = () => {
     if (location.latitude && location.longitude) {
       window.open(
         `https://www.google.com/maps/dir/?api=1&destination=${location.latitude},${location.longitude}`,
-        '_blank'
+        "_blank"
       );
     }
   };
@@ -62,7 +62,7 @@ const Faves = () => {
     const shareData = {
       title: location.name,
       text: `${location.name} - مشهد گردی`,
-      url: `${window.location.origin}/locations/${location.id}`
+      url: `${window.location.origin}/locations/${location.id}`,
     };
 
     try {
@@ -71,10 +71,10 @@ const Faves = () => {
       } else {
         // Fallback: کپی لینک
         await navigator.clipboard.writeText(shareData.url);
-        alert('لینک کپی شد!');
+        alert("لینک کپی شد!");
       }
     } catch (err) {
-      console.error('خطا در اشتراک‌گذاری:', err);
+      console.error("خطا در اشتراک‌گذاری:", err);
     }
   };
 
@@ -84,27 +84,32 @@ const Faves = () => {
 
     // فیلتر براساس جستجو
     if (searchQuery) {
-      filtered = filtered.filter(fav =>
-        fav.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        fav.address?.toLowerCase().includes(searchQuery.toLowerCase())
+      filtered = filtered.filter(
+        (fav) =>
+          fav.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          fav.address?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
     // فیلتر براساس دسته‌بندی
-    if (filterCategory !== 'all') {
-      filtered = filtered.filter(fav => fav.category === filterCategory);
+    if (filterCategory !== "all") {
+      filtered = filtered.filter((fav) => fav.category === filterCategory);
     }
 
     // مرتب‌سازی
     switch (sortBy) {
-      case 'recent':
-        filtered.sort((a, b) => new Date(b.favorited_at) - new Date(a.favorited_at));
+      case "recent":
+        filtered.sort(
+          (a, b) => new Date(b.favorited_at) - new Date(a.favorited_at)
+        );
         break;
-      case 'name':
-        filtered.sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+      case "name":
+        filtered.sort((a, b) => a.name.localeCompare(b.name, "fa"));
         break;
-      case 'rating':
-        filtered.sort((a, b) => (b.satisfaction_rate || 0) - (a.satisfaction_rate || 0));
+      case "rating":
+        filtered.sort(
+          (a, b) => (b.satisfaction_rate || 0) - (a.satisfaction_rate || 0)
+        );
         break;
       default:
         break;
@@ -116,7 +121,9 @@ const Faves = () => {
   const filteredFavorites = getFilteredAndSortedFavorites();
 
   // دریافت دسته‌بندی‌های یونیک
-  const categories = [...new Set(favorites.map(fav => fav.category))].filter(Boolean);
+  const categories = [...new Set(favorites.map((fav) => fav.category))].filter(
+    Boolean
+  );
 
   if (loading) {
     return (
@@ -125,7 +132,7 @@ const Faves = () => {
         <div className="faves-loading">
           <div className="heart-loader">
             <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
           </div>
           <p>در حال بارگذاری...</p>
@@ -145,8 +152,12 @@ const Faves = () => {
           <div className="header-content">
             <div className="header-title-section">
               <h1 className="faves-title">
-                <svg className="heart-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                <svg
+                  className="heart-icon"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                 </svg>
                 علاقه‌مندی‌های من
               </h1>
@@ -160,9 +171,20 @@ const Faves = () => {
           {favorites.length > 0 && (
             <div className="faves-controls">
               <div className="search-box">
-                <svg className="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="11" cy="11" r="8" strokeWidth="2"/>
-                  <path d="m21 21-4.35-4.35" strokeWidth="2" strokeLinecap="round"/>
+                <svg
+                  className="search-icon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  <circle cx="11" cy="11" r="8" strokeWidth="2" />
+                  <path
+                    d="m21 21-4.35-4.35"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
                 </svg>
                 <input
                   type="text"
@@ -174,11 +196,17 @@ const Faves = () => {
                 {searchQuery && (
                   <button
                     className="clear-search"
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => setSearchQuery("")}
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2"/>
-                      <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2"/>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2" />
+                      <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2" />
                     </svg>
                   </button>
                 )}
@@ -203,7 +231,9 @@ const Faves = () => {
                   >
                     <option value="all">همه دسته‌ها</option>
                     {categories.map((cat) => (
-                      <option key={cat} value={cat}>{cat}</option>
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
                     ))}
                   </select>
                 )}
@@ -215,10 +245,16 @@ const Faves = () => {
         {/* Error Message */}
         {error && (
           <div className="faves-error">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <circle cx="12" cy="12" r="10" strokeWidth="2"/>
-              <line x1="12" y1="8" x2="12" y2="12" strokeWidth="2"/>
-              <line x1="12" y1="16" x2="12.01" y2="16" strokeWidth="2"/>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <circle cx="12" cy="12" r="10" strokeWidth="2" />
+              <line x1="12" y1="8" x2="12" y2="12" strokeWidth="2" />
+              <line x1="12" y1="16" x2="12.01" y2="16" strokeWidth="2" />
             </svg>
             <p>{error}</p>
           </div>
@@ -228,19 +264,36 @@ const Faves = () => {
         {filteredFavorites.length === 0 ? (
           <div className="empty-faves">
             <div className="empty-icon-wrapper">
-              <svg className="empty-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" strokeWidth="2"/>
+              <svg
+                className="empty-heart"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+              >
+                <path
+                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                  strokeWidth="2"
+                />
               </svg>
             </div>
             <h3>هنوز مکانی به علاقه‌مندی‌ها اضافه نکرده‌اید</h3>
             <p>مکان‌های مورد علاقه خود را با کلیک بر روی قلب ذخیره کنید</p>
             <button
               className="btn-explore"
-              onClick={() => navigate('/locations')}
+              onClick={() => navigate("/locations")}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <circle cx="12" cy="10" r="3" strokeWidth="2"/>
-                <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z" strokeWidth="2"/>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+              >
+                <circle cx="12" cy="10" r="3" strokeWidth="2" />
+                <path
+                  d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"
+                  strokeWidth="2"
+                />
               </svg>
               کشف مکان‌ها
             </button>
@@ -263,28 +316,41 @@ const Faves = () => {
                     />
                   ) : (
                     <div className="fave-placeholder">
-                      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="12" cy="10" r="3" strokeWidth="2"/>
-                        <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z" strokeWidth="2"/>
+                      <svg
+                        width="48"
+                        height="48"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="10" r="3" strokeWidth="2" />
+                        <path
+                          d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"
+                          strokeWidth="2"
+                        />
                       </svg>
                     </div>
                   )}
-                  
+
                   <button
                     className="favorite-toggle active"
                     onClick={() => handleRemoveFavorite(location.id)}
                     title="حذف از علاقه‌مندی‌ها"
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                     </svg>
                   </button>
 
                   {location.status && (
                     <span className={`status-badge ${location.status}`}>
-                      {location.status === 'open' ? 'باز' : 
-                       location.status === 'closed' ? 'بسته' : 
-                       location.status === 'busy' ? 'شلوغ' : 'در حال تعمیر'}
+                      {location.status === "open"
+                        ? "باز"
+                        : location.status === "closed"
+                        ? "بسته"
+                        : location.status === "busy"
+                        ? "شلوغ"
+                        : "در حال تعمیر"}
                     </span>
                   )}
                 </div>
@@ -300,9 +366,18 @@ const Faves = () => {
 
                   {location.address && (
                     <div className="fave-detail">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="12" cy="10" r="3" strokeWidth="2"/>
-                        <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z" strokeWidth="2"/>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="10" r="3" strokeWidth="2" />
+                        <path
+                          d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"
+                          strokeWidth="2"
+                        />
                       </svg>
                       <span>{location.address}</span>
                     </div>
@@ -310,8 +385,17 @@ const Faves = () => {
 
                   {location.phone_number && (
                     <div className="fave-detail">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" strokeWidth="2"/>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                      >
+                        <path
+                          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                          strokeWidth="2"
+                        />
                       </svg>
                       <span>{location.phone_number}</span>
                     </div>
@@ -321,15 +405,22 @@ const Faves = () => {
                   <div className="fave-stats">
                     {location.satisfaction_rate && (
                       <div className="stat-item rating">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                        >
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                         </svg>
                         <span>{location.satisfaction_rate}%</span>
                       </div>
                     )}
                     {location.average_cost && (
                       <div className="stat-item cost">
-                        <span>{location.average_cost.toLocaleString('fa-IR')} تومان</span>
+                        <span>
+                          {location.average_cost.toLocaleString("fa-IR")} تومان
+                        </span>
                       </div>
                     )}
                   </div>
@@ -341,9 +432,18 @@ const Faves = () => {
                     className="fave-action-btn primary"
                     onClick={() => handleViewLocation(location.id)}
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" strokeWidth="2"/>
-                      <circle cx="12" cy="12" r="3" strokeWidth="2"/>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <path
+                        d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                        strokeWidth="2"
+                      />
+                      <circle cx="12" cy="12" r="3" strokeWidth="2" />
                     </svg>
                     مشاهده
                   </button>
@@ -352,8 +452,17 @@ const Faves = () => {
                     onClick={() => handleGetDirections(location)}
                     title="مسیریابی"
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <polygon points="3 11 22 2 13 21 11 13 3 11" strokeWidth="2"/>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <polygon
+                        points="3 11 22 2 13 21 11 13 3 11"
+                        strokeWidth="2"
+                      />
                     </svg>
                   </button>
                   <button
@@ -361,12 +470,30 @@ const Faves = () => {
                     onClick={() => handleShare(location)}
                     title="اشتراک‌گذاری"
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <circle cx="18" cy="5" r="3" strokeWidth="2"/>
-                      <circle cx="6" cy="12" r="3" strokeWidth="2"/>
-                      <circle cx="18" cy="19" r="3" strokeWidth="2"/>
-                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" strokeWidth="2"/>
-                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" strokeWidth="2"/>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <circle cx="18" cy="5" r="3" strokeWidth="2" />
+                      <circle cx="6" cy="12" r="3" strokeWidth="2" />
+                      <circle cx="18" cy="19" r="3" strokeWidth="2" />
+                      <line
+                        x1="8.59"
+                        y1="13.51"
+                        x2="15.42"
+                        y2="17.49"
+                        strokeWidth="2"
+                      />
+                      <line
+                        x1="15.41"
+                        y1="6.51"
+                        x2="8.59"
+                        y2="10.49"
+                        strokeWidth="2"
+                      />
                     </svg>
                   </button>
                 </div>

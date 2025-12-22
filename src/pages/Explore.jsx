@@ -77,35 +77,48 @@ const handleAddToVisited = async (locationId) => {
 
 
   const fetchMediaContent = async () => {
-    try {
-      setLoading(true);
-      // فرض: API برای دریافت محتوای مدیا
-      const locations = await locationService.getAllLocation();
-      // تبدیل locations به آیتم‌های مدیا
-      const media = locations.flatMap(location => 
-        (location.media || []).map(item => ({
-          id: item.id,
-          type: item.type, // 'image' or 'video'
-          url: item.url,
-          thumbnail: item.thumbnail || item.url,
-          locationId: location.id,
-          locationName: location.name,
-          locationAddress: location.address,
-          likes: item.likes || Math.floor(Math.random() * 500),
-          views: item.views || Math.floor(Math.random() * 2000),
-          rating: location.satisfaction_rate,
-          isVerified: location.verified,
-          uploadDate: item.uploaded_at,
-        }))
-      );
+  try {
+    setLoading(true);
 
-      setMediaItems(media);
-    } catch (error) {
-      console.error('Error fetching media:', error);
-    } finally {
-      setLoading(false);
+    // دریافت همه لوکیشن‌ها از API
+    const locations = await locationService.getAllLocation();
+
+    // تبدیل locations به آیتم‌های مدیا
+    let media = locations.flatMap(location =>
+      (location.media || []).map(item => ({
+        id: item.id,
+        type: item.type, // 'image' or 'video'
+        url: item.url,
+        thumbnail: item.thumbnail || item.url,
+        locationId: location.id,
+        locationName: location.name,
+        locationAddress: location.address,
+        likes: item.likes,
+        views: item.views,
+        rating: location.satisfaction_rate,
+        isVerified: location.verified,
+        uploadDate: item.uploaded_at,
+        isLiked: item.is_liked || false,   // 👈 preserve backend field
+      }))
+    );
+
+    // اعمال فیلتر بر اساس state
+    if (filter === "image") {
+      media = media.filter(item => item.type === "image");
+    } else if (filter === "video") {
+      media = media.filter(item => item.type === "video");
+    } else if (filter === "likes") {
+      media = media.filter(item => item.isLiked === true);
     }
-  };
+    // اگر filter === "all" هیچ فیلتری اعمال نمی‌شود
+
+    setMediaItems(media);
+  } catch (error) {
+    console.error("Error fetching media:", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleMediaClick = (media) => {
       setSelectedMediaId(media.id);
@@ -121,9 +134,14 @@ const handleAddToVisited = async (locationId) => {
     navigate(`/locations/${locationId}`);
   };
 
-  const filteredMedia = filter === 'all' 
-    ? mediaItems 
-    : mediaItems.filter(item => item.type === filter);
+  // Filtering logic
+const filteredMedia = mediaItems.filter((item) => {
+  if (filter === "all") return true;
+  if (filter === "image") return item.type === "image";
+  if (filter === "video") return item.type === "video";
+  if (filter === "likes") return item.isLiked === true; // only liked items
+  return true;
+});
 
   if (loading) {
     return (
@@ -236,6 +254,18 @@ const handleAddToVisited = async (locationId) => {
               </svg>
               ویدئوها
             </button>
+            <button
+              className={`filter-tab ${filter === 'likes' ? 'active' : ''}`}
+              onClick={() => setFilter('likes')}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 
+                        7.78l1.06 1.06L12 21.23l7.78-7.78 
+                        1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              پسندیده‌ها
+            </button>
+
           </div>
         </div>
 

@@ -16,7 +16,8 @@ const Home = () => {
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [suggestions, setSuggestions] = useState([]);
   const [error, setError] = useState(null);
-  
+  const [events, setEvents] = useState([]);
+
 
   const checkProviderAccess = async () => {
     try {
@@ -47,10 +48,11 @@ const Home = () => {
     }
   };
 
-  const fetchVisitedLocations = async () => {
+  const fetchEventofVisitedLocations = async () => {
     try {
-      const data = await locationService.getVisitedLocations();
-      setRecentLocations(data);
+      const data = await locationService.getEventOfVisitedLocations();
+      setEvents(data);
+      
     } catch (err) {
       console.error("خطا در دریافت لوکیشن‌های بازدید شده", err);
     } finally {
@@ -61,7 +63,7 @@ const Home = () => {
   useEffect(() => {
     checkProviderAccess();
     fetchUserHistory();
-    fetchVisitedLocations();
+    fetchEventofVisitedLocations();
   }, [navigate]);
 
   
@@ -192,41 +194,31 @@ const Home = () => {
                   <h3>آخرین جاهایی که رفتی</h3>
                 </div>
 
-                {recentLocations.length > 0 ? (
-                  <div className="locations-grid">
-                    {recentLocations.map((location) => (
-                      <div key={location.id} className="location-card">
-                        <div className="location-image">
-                          <img
-                            src={location.image || "/placeholder.jpg"}
-                            alt={location.name}
-                          />
-                          {location.verified && (
-                            <span className="verified-badge">✔️ تایید شده</span>
-                          )}
-                        </div>
-                        <div className="location-details">
-                          <h4 className="location-name">{location.name}</h4>
-                          <p className="location-address">{location.address}</p>
-                          <div className="location-meta">
-                            <span className="satisfaction">
-                              رضایت: {location.satisfaction_rate ?? "نامشخص"}
-                            </span>
-                            {location.visited_date && (
-                              <span className="visited-date">
-                                تاریخ بازدید: {location.visited_date}
-                              </span>
-                            )}
-                          </div>
+                {events.length > 0 ? (
+                  <div className="events-grid">
+                    {events.map((event) => (
+                      <div key={event.id} className="event-card">
+                        <div className="event-details">
+                          <h4 className="event-text">{event.text}</h4>
+                          <p className="event-location">
+                            مکان: {event.location_name || event.location}
+                          </p>
+                          <p className="event-provider">
+                            ایجادکننده: {event.user_name || event.user}
+                          </p>
+                          <p className="event-date">
+                            تاریخ ایجاد: {new Date(event.created_at).toLocaleString("fa-IR")}
+                          </p>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="empty-state">
-                    <p>هنوز جایی نرفتی!</p>
+                    <p>هیچ رویدادی یافت نشد!</p>
                   </div>
                 )}
+
               </div>
 
               <div className="recommendations-column">

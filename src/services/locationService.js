@@ -807,6 +807,26 @@ async getVisitedLocations(){
   return response.json();
 };
 
+async getEventOfVisitedLocations(){
+  const accessToken = localStorage.getItem('access_token');
+  if (!accessToken) {
+    throw new Error('لطفا ابتدا وارد شوید');
+  }
+  const response = await fetch(`${API_BASE_URL}/location/locations/event/`, {
+      method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            // If using JWT auth:
+            Authorization: `Bearer ${accessToken}`,
+
+          },
+        }
+      );
+  if (!response.ok) {
+    throw new Error('خطا در دریافت مکان‌های بازدید شده');
+  }
+  return response.json();
+};
 
 async getSearchResult(query) {
     const accessToken = localStorage.getItem("access_token");

@@ -148,7 +148,7 @@ const Home = () => {
                   <div
                     key={suggestion.id || index}
                     className="suggestion-item"
-                    onClick={() => window.location.href = `/location/${suggestion.id}`} // navigate on click
+                    onClick={() => window.location.href = `/locations/${suggestion.id}`} // navigate on click
                     style={{ cursor: "pointer" }}
                   >
                     <svg
@@ -163,6 +163,7 @@ const Home = () => {
                     <div className="suggestion-text">
                       <div className="suggestion-name">{suggestion.name}</div>
                       <div className="suggestion-address">{suggestion.address}</div>
+                      <div className="suggestion-Match_percentage">{suggestion.Match_percentage}</div>
                     </div>
                   </div>
                 ))}

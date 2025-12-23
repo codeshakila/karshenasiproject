@@ -124,7 +124,7 @@ const Home1 = () => {
             ) / totalLocs
           : 0;
       const totalRevs = locationsData.reduce(
-        (sum, loc) => sum + (loc.reviews_count || 0),
+        (sum, loc) => sum + (loc.review_count || 0),
         0
       );
 
@@ -492,9 +492,9 @@ const Home1 = () => {
                 {myLocations.map((location) => (
                   <div key={location.id} className="home1-location-card">
                     <div className="home1-location-image-wrapper">
-                      {location.image ? (
+                      {location.media && location.media.length > 0 ? (
                         <img
-                          src={location.image}
+                          src={location.media[0].thumbnail || location.media[0].url}
                           alt={location.name}
                           className="home1-location-image"
                         />

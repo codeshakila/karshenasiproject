@@ -55,7 +55,7 @@ const Footer = () => {
           </div>
 
           {/* لینک‌های سریع */}
-          <div className="footer-links">
+          {/* <div className="footer-links">
             <h4 className="footer-title">دسترسی سریع</h4>
             <ul className="footer-list">
               <li>
@@ -74,7 +74,7 @@ const Footer = () => {
                 <a href="/travel-history">سابقه سفرها</a>
               </li>
             </ul>
-          </div>
+          </div> */}
 
           {/* اطلاعات */}
           <div className="footer-links">

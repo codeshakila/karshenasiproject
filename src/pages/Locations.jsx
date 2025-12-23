@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import Header from '../components/Layout/Header';
+import Header1 from '../components/Layout/Header1';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
 import '../styles/locations.css';
@@ -93,7 +93,7 @@ const Locations = () => {
   if (loading) {
     return (
       <div className="page-container">
-        <Header />
+        <Header1 />
         <div className="loading-container">
           <div className="spinner"></div>
           <p>در حال بارگذاری...</p>
@@ -105,12 +105,12 @@ const Locations = () => {
 
   return (
     <div className="page-container">
-      <Header />
+      <Header1 />
 
       <div className="locations-page-container">
         {/* Hero Section با جستجو */}
-        <div className="locations-hero">
-          <h1>کشف مکان‌های تفریحی</h1>
+        { <div className="locations-hero">
+          {/* <h1>کشف مکان‌های تفریحی</h1>
           <p>بهترین مکان‌ها را برای تفریح و سرگرمی پیدا کنید</p>
           
           <form onSubmit={handleSearch} className="search-form">
@@ -130,8 +130,8 @@ const Locations = () => {
                 جستجو
               </button>
             </div>
-          </form>
-        </div>
+          </form> */}
+        </div> }
 
         {/* Filters Bar */}
         <div className="filters-container">

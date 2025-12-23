@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom"; // if using react-router
 import locationService from "../services/locationService";
 import "../styles/location.css";
+import Header from "../components/Layout/Header";
+import Header1 from "../components/Layout/Header1";
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 const LocationPage = () => {
@@ -20,9 +22,16 @@ const LocationPage = () => {
   useEffect(() => {
     const fetchLocation = async () => {
       try {
+        if(currentUserType == "serviceuser"){
+        const rateL = await locationService.getRateOfLocationByUser(id);
+        setRate(rateL.rate);
+        if(rateL.rate !=  null){
+          setRateSubmit(false);
+        }else{
+          setRateSubmit(true);
+        }
+        }
         const data = await locationService.getLocationDetails(id);
-        const rate = await locationService.getRateOfLocationByUser(id);
-        setRate(rate.rate);
         setLocation(data);
       } catch (err) {
         setError(err.message);
@@ -105,6 +114,9 @@ const addRateToLocation = async () => {
   if (!location) return <p>لوکیشن یافت نشد</p>;
 
   return (
+    <>
+    {currentUserType === "serviceuser" && <Header />}
+    {currentUserType === "serviceprovider" && <Header1 />}
     <div className="location-page">
       <h1>{location.name}</h1>
       <p>
@@ -303,6 +315,7 @@ const addRateToLocation = async () => {
         <p>هنوز نظری ثبت نشده است.</p>
       )}
     </div>
+    </>
   );
 };
 

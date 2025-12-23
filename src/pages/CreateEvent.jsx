@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
 import locationService from "../services/locationService";
+import Header from "../components/Layout/Header1";
+import Footer from "../components/Layout/Footer";
+import "../styles/createevent.css";
 
 const CreateEvent = () => {
   const [locations, setLocations] = useState([]);
@@ -31,29 +34,35 @@ const CreateEvent = () => {
     setSuccess(null);
 
     try {
-      // Adjust URL to match your Django endpoint
-      const event = await locationService.createEvent(selectedLocation , text);
+      const event = await locationService.createEvent(selectedLocation, text);
+
       setSuccess("رویداد با موفقیت ایجاد شد ✅");
-      selectedLocation("");
+      setSelectedLocation("");   // ✅ use setter, not value
       setText("");
     } catch (err) {
       if (err.response) {
         setError(err.response.data.error || "خطا در ایجاد رویداد");
       } else {
-        setError("مشکلی در ارتباط با سرور رخ داد");
+        setError(err.message || "مشکلی در ارتباط با سرور رخ داد");
       }
     } finally {
       setLoading(false);
     }
+
   };
 
   return (
-    <div style={{ maxWidth: "500px", margin: "0 auto" }}>
-      <h2>ایجاد رویداد جدید</h2>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>انتخاب مکان:</label>
+  <div className="event-page">
+    <Header />
+
+    <section className="event-section">
+      <h2 className="section-heading">ایجاد رویداد جدید</h2>
+
+      <form className="event-form" onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label htmlFor="location">انتخاب مکان:</label>
           <select
+            id="location"
             value={selectedLocation}
             onChange={(e) => setSelectedLocation(e.target.value)}
             required
@@ -67,24 +76,28 @@ const CreateEvent = () => {
           </select>
         </div>
 
-        <div>
-          <label>شرح رویداد:</label>
+        <div className="form-group">
+          <label htmlFor="description">شرح رویداد:</label>
           <textarea
+            id="description"
             value={text}
             onChange={(e) => setText(e.target.value)}
             required
           />
         </div>
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="submit-btn" disabled={loading}>
           {loading ? "در حال ارسال..." : "ایجاد رویداد"}
         </button>
       </form>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {success && <p style={{ color: "green" }}>{success}</p>}
-    </div>
-  );
+      {error && <p className="form-error">{error}</p>}
+      {success && <p className="form-success">{success}</p>}
+    </section>
+
+    <Footer />
+  </div>
+);
 };
 
 

@@ -6,6 +6,7 @@ import Footer from '../Layout/Footer';
 import authService from '../../services/authService';
 // import '../../styles/profile.css';
 import locationService from '../../services/locationService';
+import "../../styles/providerprofile.css";
 
 const ProviderProfile = () => {
   const navigate = useNavigate();

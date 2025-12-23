@@ -11,12 +11,18 @@ const LocationPage = () => {
   const [error, setError] = useState(null);
   const [newComment, setNewComment] = useState("");
   const [replyText, setReplyText] = useState({});
+  const [rate , setRate] = useState();
+  const [rateSubmit , setRateSubmit] = useState(false);
+
+
   const currentUserType = localStorage.getItem("user_type");
 
   useEffect(() => {
     const fetchLocation = async () => {
       try {
         const data = await locationService.getLocationDetails(id);
+        const rate = await locationService.getRateOfLocationByUser(id);
+        setRate(rate.rate);
         setLocation(data);
       } catch (err) {
         setError(err.message);
@@ -85,7 +91,15 @@ const LocationPage = () => {
       console.error(err);
     }
   };
-
+const addRateToLocation = async () => {
+    try {
+      const response = await locationService.addRateToLocation(id , rate);
+      if (!response.ok) throw new Error("خطا در امتیازدهی");
+      setRateSubmit(true);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   if (loading) return <p>در حال بارگذاری...</p>;
   if (error) return <p style={{ color: "red" }}>خطا: {error}</p>;
   if (!location) return <p>لوکیشن یافت نشد</p>;
@@ -165,6 +179,17 @@ const LocationPage = () => {
       <p>
         <strong>تأیید شده:</strong> {location.verified ? "بله" : "خیر"}
       </p>
+        {rateSubmit ? (
+          <div className="add-comment">
+            <h3>امتیاز دهی</h3>
+            <textarea onChange={(e) => setRate(e.target.value)} />
+            <button onClick={addRateToLocation}>ثبت امتیاز</button>
+          </div>
+        ) : (
+          <p>
+            <strong>امتیاز شما به این مجموعه:</strong> {rate}
+          </p>
+        )}
       <p>
         <strong>تاریخ ایجاد:</strong>{" "}
         {new Date(location.created_at).toLocaleString()}

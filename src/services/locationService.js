@@ -873,6 +873,50 @@ async createEvent(location , text){
     return response.json();
 }
 
+async addRateToLocation(locationId , rate){
+    const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+      throw new Error("لطفا ابتدا وارد شوید");
+    }
+    const response = await fetch(`${API_BASE_URL}/location/locations/rate/`, {
+      method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+
+          },
+          body : JSON.stringify({locationId , rate})
+        }
+      );
+    if (!response.ok) {
+      throw new Error("خطا در ثبت امتیاز");
+    }
+
+    return response.json();    
+}
+
+async getRateOfLocationByUser(locationId){
+    const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+      throw new Error("لطفا ابتدا وارد شوید");
+    }
+    const response = await fetch(`${API_BASE_URL}/home/rateoflocation/`, {
+      method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+
+          },
+          body : JSON.stringify({"location" : locationId})
+        }
+      );
+    if (!response.ok) {
+      throw new Error("خطا در ثبت امتیاز");
+    }
+
+    return response.json();    
+}
+
 
 }
 

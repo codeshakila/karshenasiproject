@@ -21,7 +21,6 @@ class ProfileService {
       });
 
       const data = await response.json();
-
       if (!response.ok) {
         throw new Error(data.error || 'خطا در دریافت اطلاعات پروفایل');
       }
@@ -74,7 +73,7 @@ class ProfileService {
       const formData = new FormData();
       formData.append('profile_image', imageFile);
 
-      const response = await fetch(`${API_BASE_URL}/accounts/upload-profile-image`, {
+      const response = await fetch(`${API_BASE_URL}/accounts/upload-profile-image/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`,
@@ -95,4 +94,5 @@ class ProfileService {
   }
 }
 
-export default new ProfileService();
+const profileService = new ProfileService();
+export default profileService;

@@ -7,6 +7,7 @@ import authService from '../../services/authService';
 // import '../../styles/profile.css';
 import locationService from '../../services/locationService';
 import "../../styles/providerprofile.css";
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 const ProviderProfile = () => {
   const navigate = useNavigate();
@@ -63,7 +64,7 @@ const ProviderProfile = () => {
     try {
       setLoading(true);
       const data = await authService.getProfile();
-      setProfile(data);
+      setProfile(data.profile_image);
       setFormData({
         first_name: data.first_name || '',
         last_name: data.last_name || '',
@@ -152,10 +153,10 @@ const ProviderProfile = () => {
           <div className="profile-sidebar">
             <div className="profile-image-section">
               <div className="profile-image-wrapper">
-                {profile?.profile_image ? (
-                  <img
-                    src={profile.profile_image}
-                    alt="Profile"
+                {profile ? (
+                  <img 
+                    src={`${API_BASE_URL}${profile}`} 
+                    alt="Profile" 
                     className="profile-image"
                   />
                 ) : (

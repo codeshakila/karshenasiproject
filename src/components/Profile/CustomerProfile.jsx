@@ -5,6 +5,7 @@ import Header from '../Layout/Header';
 import Footer from '../Layout/Footer';
 // import '../../styles/profile.css';
 import "../../styles/userprofile.css";
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 const CustomerProfile = () => {
   const navigate = useNavigate();
@@ -32,7 +33,7 @@ const CustomerProfile = () => {
     try {
       setLoading(true);
       const data = await profileService.getProfile();
-      setProfile(data);
+      setProfile(data.profile_image);
       setFormData({
         first_name: data.first_name || '',
         last_name: data.last_name || '',
@@ -133,7 +134,6 @@ const CustomerProfile = () => {
   return (
     <div className="profile-page">
       <Header />
-
       <div className="profile-container">
         <div className="profile-header">
           <h1>پروفایل کاربری</h1>
@@ -158,7 +158,7 @@ const CustomerProfile = () => {
                   </div>
                 ) : (
                   <img 
-                    src={profile?.profile_image || '/default-avatar.png'} 
+                    src={`${API_BASE_URL}${profile}`} 
                     alt="Profile" 
                     className="profile-image"
                   />

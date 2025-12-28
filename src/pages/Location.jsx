@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom"; // if using react-router
+import { useParams } from "react-router-dom";
 import locationService from "../services/locationService";
 import "../styles/location.css";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
+
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 const LocationPage = () => {
@@ -13,34 +14,29 @@ const LocationPage = () => {
   const [error, setError] = useState(null);
   const [newComment, setNewComment] = useState("");
   const [replyText, setReplyText] = useState({});
-  const [rate , setRate] = useState();
-  const [rateSubmit , setRateSubmit] = useState(false);
-
+  const [rate, setRate] = useState();
+  const [rateSubmit, setRateSubmit] = useState(false);
 
   const currentUserType = localStorage.getItem("user_type");
 
-  useEffect(() => {
-    const fetchLocation = async () => {
-      try {
-        if(currentUserType == "serviceuser"){
+  const fetchLocation = async () => {
+    try {
+      if (currentUserType === "serviceuser") {
         const rateL = await locationService.getRateOfLocationByUser(id);
         setRate(rateL.rate);
-        if(rateL.rate !=  null){
-          setRateSubmit(false);
-        }else{
-          setRateSubmit(true);
-        }
-        }
-        const data = await locationService.getLocationDetails(id);
-        setLocation(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
+        setRateSubmit(rateL.rate === "");
       }
-    };
+      const data = await locationService.getLocationDetails(id);
+      setLocation(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => {
     fetchLocation();
-  }, [id]);
+  }, [id, currentUserType]);
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
@@ -86,7 +82,6 @@ const LocationPage = () => {
       });
       if (!response.ok) throw new Error("خطا در ارسال پاسخ");
       const data = await response.json();
-      // update replies in state
       setLocation((prev) => ({
         ...prev,
         comments: prev.comments.map((c) =>
@@ -100,221 +95,341 @@ const LocationPage = () => {
       console.error(err);
     }
   };
-const addRateToLocation = async () => {
+
+  const addRateToLocation = async () => {
     try {
-      const response = await locationService.addRateToLocation(id , rate);
+      const response = await locationService.addRateToLocation(id, rate);
       if (!response.ok) throw new Error("خطا در امتیازدهی");
       setRateSubmit(true);
+      fetchLocation();
     } catch (error) {
       console.error(error);
     }
   };
-  if (loading) return <p>در حال بارگذاری...</p>;
-  if (error) return <p style={{ color: "red" }}>خطا: {error}</p>;
-  if (!location) return <p>لوکیشن یافت نشد</p>;
+
+  if (loading) return <div className="loading-container"><p>در حال بارگذاری...</p></div>;
+  if (error) return <div className="error-container"><p className="error-message">خطا: {error}</p></div>;
+  if (!location) return <div className="not-found-container"><p>لوکیشن یافت نشد</p></div>;
 
   return (
     <>
-    {currentUserType === "serviceuser" && <Header />}
-    {currentUserType === "serviceprovider" && <Header1 />}
-    <div className="location-page">
-      <h1>{location.name}</h1>
-      <p>
-        <strong>آدرس:</strong> {location.address}
-      </p>
-      <p>
-        <strong>شماره تماس:</strong> {location.phone_number}
-      </p>
-      <p>
-        <strong>ساعات خدمات:</strong> {location.service_hours}
-      </p>
-      {location.capacity && (
-        <p>
-          <strong>ظرفیت:</strong> {location.capacity}
-        </p>
-      )}
-      {location.booking_link && (
-        <p>
-          <strong>رزرو:</strong>{" "}
-          <a
-            href={location.booking_link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            لینک رزرو
-          </a>
-        </p>
-      )}
-      {location.navigation_link && (
-        <p>
-          <strong>مسیریابی:</strong>{" "}
-          <a
-            href={location.navigation_link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            لینک مسیریابی
-          </a>
-        </p>
-      )}
-      {location.description && (
-        <p>
-          <strong>توضیحات:</strong> {location.description}
-        </p>
-      )}
-      {location.coordinates && (
-        <p>
-          <strong>مختصات:</strong> {location.coordinates}
-        </p>
-      )}
-      {location.average_cost && (
-        <p>
-          <strong>میانگین هزینه:</strong> {location.average_cost}
-        </p>
-      )}
-      {location.satisfaction_rate && (
-        <p>
-          <strong>رضایت:</strong> {location.satisfaction_rate}%
-        </p>
-      )}
-      {location.distance && (
-        <p>
-          <strong>فاصله:</strong> {location.distance} km
-        </p>
-      )}
-      <p>
-        <strong>وضعیت:</strong> {location.status}
-      </p>
-      <p>
-        <strong>تعداد نظرات:</strong> {location.review_count}
-      </p>
-      <p>
-        <strong>تأیید شده:</strong> {location.verified ? "بله" : "خیر"}
-      </p>
-        {rateSubmit ? (
-          <div className="add-comment">
-            <h3>امتیاز دهی</h3>
-            <textarea onChange={(e) => setRate(e.target.value)} />
-            <button onClick={addRateToLocation}>ثبت امتیاز</button>
+      {currentUserType === "serviceuser" && <Header />}
+      {currentUserType === "serviceprovider" && <Header1 />}
+      
+      <div className="location-page">
+        {/* Header Section */}
+        <header className="location-header">
+          <div className="header-content">
+            <h1 className="location-title">{location.name}</h1>
+            <div className="status-badge">
+              <span className={`status-indicator ${location.status}`}></span>
+              <span className="status-text">{location.status}</span>
+            </div>
+            {location.verified && (
+              <span className="verified-badge">✓ تأیید شده</span>
+            )}
           </div>
-        ) : (
-          <p>
-            <strong>امتیاز شما به این مجموعه:</strong> {rate}
+          <p className="location-address">
+            <i className="address-icon"></i>
+            {location.address}
           </p>
-        )}
-      <p>
-        <strong>تاریخ ایجاد:</strong>{" "}
-        {new Date(location.created_at).toLocaleString()}
-      </p>
-      <p>
-        <strong>آخرین بروزرسانی:</strong>{" "}
-        {new Date(location.updated_at).toLocaleString()}
-      </p>
+        </header>
 
-      {/* Features */}
-      {location.features && location.features.length > 0 && (
-        <div>
-          <h3>ویژگی‌ها:</h3>
-          <ul>
-            {location.features.map((feature, index) => (
-              <li key={index}>{feature}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Media */}
-      {location.media && location.media.length > 0 && (
-        <div>
-          <h3>مدیا:</h3>
-          <div className="media-gallery">
-            {location.media.map((m) => (
-              <div key={m.id} className="media-item">
-                {m.type === "image" ? (
-                  <img
-                    src={m.file}
-                    alt={location.name}
-                    style={{ maxWidth: "200px" }}
-                  />
-                ) : (
-                  <video controls style={{ maxWidth: "300px" }}>
-                    <source src={m.file} type="video/mp4" />
-                  </video>
-                )}
-                <p>
-                  لایک‌ها: {m.likes} | بازدیدها: {m.views}
-                </p>
+        {/* Main Content Grid */}
+        <div className="location-content">
+          {/* Left Column - Basic Information */}
+          <section className="info-section basic-info">
+            <h2 className="section-title">اطلاعات اصلی</h2>
+            <div className="info-grid">
+              <div className="info-item">
+                <span className="info-label">شماره تماس</span>
+                <span className="info-value">{location.phone_number}</span>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {currentUserType === "serviceuser" && (
-        <div className="add-comment">
-          <h3>افزودن نظر</h3>
-          <textarea
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            placeholder="نظر خود را بنویسید..."
-          />
-          <button onClick={handleAddComment}>ارسال نظر</button>
-        </div>
-      )}
+              <div className="info-item">
+                <span className="info-label">ساعات خدمات</span>
+                <span className="info-value">{location.service_hours}</span>
+              </div>
+              {location.capacity && (
+                <div className="info-item">
+                  <span className="info-label">ظرفیت</span>
+                  <span className="info-value">{location.capacity}</span>
+                </div>
+              )}
+              {location.average_cost && (
+                <div className="info-item">
+                  <span className="info-label">میانگین هزینه</span>
+                  <span className="info-value">{location.average_cost}</span>
+                </div>
+              )}
+              {location.satisfaction_rate && (
+                <div className="info-item">
+                  <span className="info-label">رضایت</span>
+                  <span className="info-value rating-value">
+                    {location.satisfaction_rate}%
+                  </span>
+                </div>
+              )}
+              {location.distance && (
+                <div className="info-item">
+                  <span className="info-label">فاصله</span>
+                  <span className="info-value">{location.distance} کیلومتر</span>
+                </div>
+              )}
+              {location.coordinates && (
+                <div className="info-item">
+                  <span className="info-label">مختصات</span>
+                  <span className="info-value coordinates">{location.coordinates}</span>
+                </div>
+              )}
+            </div>
+          </section>
 
-      {/* Comments list */}
-      {location.comments && location.comments.length > 0 ? (
-        <div className="comments">
-          <h3>نظرات:</h3>
-          <ul>
-            {location.comments.map((comment) => (
-              <li key={comment.id}>
-                <p>
-                  <strong>{comment.user}</strong>: {comment.text}
-                </p>
-                <small>{new Date(comment.created_at).toLocaleString()}</small>
-
-                {/* Replies */}
-                {comment.replies && comment.replies.length > 0 && (
-                  <ul style={{ marginLeft: "20px" }}>
-                    {comment.replies.map((reply) => (
-                      <li key={reply.id}>
-                        <p>
-                          <strong>{reply.user}</strong>: {reply.text}
-                        </p>
-                        <small>
-                          {new Date(reply.created_at).toLocaleString()}
-                        </small>
-                      </li>
-                    ))}
-                  </ul>
+          {/* Right Column - Links & Rating */}
+          <section className="info-section links-rating">
+            <div className="links-container">
+              <h3 className="subsection-title">لینک‌های مرتبط</h3>
+              <div className="link-buttons">
+                {location.booking_link && (
+                  <a
+                    href={location.booking_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-button booking-link"
+                  >
+                    <i className="booking-icon"></i>
+                    رزرو آنلاین
+                  </a>
                 )}
+                {location.navigation_link && (
+                  <a
+                    href={location.navigation_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-button navigation-link"
+                  >
+                    <i className="navigation-icon"></i>
+                    مسیریابی
+                  </a>
+                )}
+              </div>
+            </div>
 
-                {/* Reply form visible only for provider */}
-                {currentUserType === "serviceprovider" && (
-                  <div className="reply-form" style={{ marginTop: "10px" }}>
-                    <textarea
-                      value={replyText[comment.id] || ""}
-                      onChange={(e) =>
-                        setReplyText((prev) => ({
-                          ...prev,
-                          [comment.id]: e.target.value,
-                        }))
-                      }
-                      placeholder="پاسخ مدیر..."
+            {/* Rating Section */}
+            <div className="rating-container">
+              <h3 className="subsection-title">امتیاز شما</h3>
+              {rateSubmit ? (
+                <div className="rating-input-section">
+                  <div className="rate-input-group">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={rate || ""}
+                      onChange={(e) => setRate(e.target.value)}
+                      placeholder="0-100"
+                      className="rate-input"
                     />
-                    <button onClick={() => handleReply(comment.id)}>
-                      ارسال پاسخ
+                    <button 
+                      onClick={addRateToLocation}
+                      className="submit-rate-btn"
+                    >
+                      ثبت امتیاز
                     </button>
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
+                  <p className="rate-hint">لطفا امتیاز بین 0 تا 100 وارد کنید</p>
+                </div>
+              ) : (
+                <div className="user-rating-display">
+                  <span className="rate-label">امتیاز شما:</span>
+                  <span className="user-rate-value">{rate}</span>
+                  <span className="rate-max">از 100</span>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Description Section */}
+          {location.description && (
+            <section className="description-section">
+              <h2 className="section-title">توضیحات</h2>
+              <div className="description-content">
+                <p>{location.description}</p>
+              </div>
+            </section>
+          )}
+
+          {/* Features Section */}
+          {location.features && location.features.length > 0 && (
+            <section className="features-section">
+              <h2 className="section-title">ویژگی‌ها</h2>
+              <div className="features-grid">
+                {location.features.map((feature, index) => (
+                  <div key={index} className="feature-item">
+                    <span className="feature-bullet"></span>
+                    <span className="feature-text">{feature}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Media Gallery */}
+          {location.media && location.media.length > 0 && (
+            <section className="media-section">
+              <h2 className="section-title">گالری تصاویر و ویدیو</h2>
+              <div className="media-gallery">
+                {location.media.map((m) => (
+                  <div key={m.id} className={`media-item ${m.type}`}>
+                    <div className="media-wrapper">
+                      {m.type === "image" ? (
+                        <img
+                          src={m.file}
+                          alt={location.name}
+                          className="media-content"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <video controls className="media-content">
+                          <source src={m.file} type="video/mp4" />
+                        </video>
+                      )}
+                      <div className="media-stats">
+                        <span className="stat likes">
+                          <i className="like-icon"></i>
+                          {m.likes}
+                        </span>
+                        <span className="stat views">
+                          <i className="view-icon"></i>
+                          {m.views}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Comments Section */}
+          <section className="comments-section">
+            <div className="comments-header">
+              <h2 className="section-title">
+                نظرات ({location.comments?.length || 0})
+              </h2>
+              <span className="review-count">
+                تعداد کل نظرات: {location.review_count}
+              </span>
+            </div>
+
+            {/* Add Comment Form */}
+            {currentUserType === "serviceuser" && (
+              <div className="add-comment-form">
+                <h3 className="form-title">افزودن نظر جدید</h3>
+                <div className="comment-input-group">
+                  <textarea
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    placeholder="نظر خود را در مورد این مکان بنویسید..."
+                    className="comment-textarea"
+                    rows="4"
+                  />
+                  <button 
+                    onClick={handleAddComment}
+                    className="submit-comment-btn"
+                    disabled={!newComment.trim()}
+                  >
+                    ارسال نظر
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Comments List */}
+            <div className="comments-list">
+              {location.comments && location.comments.length > 0 ? (
+                <ul className="comments-container">
+                  {location.comments.map((comment) => (
+                    <li key={comment.id} className="comment-item">
+                      <div className="comment-header">
+                        <span className="comment-user">{comment.user}</span>
+                        <span className="comment-date">
+                          {new Date(comment.created_at).toLocaleString('fa-IR')}
+                        </span>
+                      </div>
+                      <p className="comment-text">{comment.text}</p>
+
+                      {/* Replies */}
+                      {comment.replies && comment.replies.length > 0 && (
+                        <div className="replies-container">
+                          {comment.replies.map((reply) => (
+                            <div key={reply.id} className="reply-item">
+                              <div className="reply-header">
+                                <span className="reply-user">
+                                  <i className="reply-icon"></i>
+                                  {reply.user}
+                                </span>
+                                <span className="reply-date">
+                                  {new Date(reply.created_at).toLocaleString('fa-IR')}
+                                </span>
+                              </div>
+                              <p className="reply-text">{reply.text}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Reply Form for Provider */}
+                      {currentUserType === "serviceprovider" && (
+                        <div className="reply-form">
+                          <div className="reply-input-group">
+                            <textarea
+                              value={replyText[comment.id] || ""}
+                              onChange={(e) =>
+                                setReplyText((prev) => ({
+                                  ...prev,
+                                  [comment.id]: e.target.value,
+                                }))
+                              }
+                              placeholder="پاسخ خود را بنویسید..."
+                              className="reply-textarea"
+                              rows="2"
+                            />
+                            <button
+                              onClick={() => handleReply(comment.id)}
+                              className="submit-reply-btn"
+                              disabled={!replyText[comment.id]?.trim()}
+                            >
+                              ارسال پاسخ
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="no-comments">
+                  <p>هنوز نظری ثبت نشده است.</p>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Meta Information */}
+          <footer className="location-footer">
+            <div className="meta-info">
+              <span className="meta-item">
+                <i className="calendar-icon"></i>
+                ایجاد: {new Date(location.created_at).toLocaleString('fa-IR')}
+              </span>
+              <span className="meta-item">
+                <i className="update-icon"></i>
+                بروزرسانی: {new Date(location.updated_at).toLocaleString('fa-IR')}
+              </span>
+            </div>
+          </footer>
         </div>
-      ) : (
-        <p>هنوز نظری ثبت نشده است.</p>
-      )}
-    </div>
+      </div>
     </>
   );
 };

@@ -11,6 +11,8 @@ const Home1 = () => {
   const [myLocations, setMyLocations] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
+  const [media, setMediaItems] = useState([]);
+  
   const [stats, setStats] = useState({
     totalLocations: 0,
     averageRating: 0,
@@ -114,7 +116,25 @@ const Home1 = () => {
 
       const locationsData = await locationService.getRecreationalLocations({});
       setMyLocations(locationsData);
-
+      let media = locationsData.flatMap((location) =>
+        (location.media || []).map((item) => ({
+          id: item.id,
+          type: item.type, // 'image' or 'video'
+          url: item.url,
+          thumbnail: item.thumbnail || item.url,
+          locationId: location.id,
+          locationName: location.name,
+          locationAddress: location.address,
+          likes: item.likes,
+          views: item.views,
+          rating: location.satisfaction_rate,
+          isVerified: location.verified,
+          uploadDate: item.uploaded_at,
+          isLiked: item.is_liked || false, // 👈 preserve backend field
+          review_count : location.review_count
+        }))
+      );
+      setMediaItems(media);
       const totalLocs = locationsData.length;
       const avgRating =
         totalLocs > 0
@@ -462,7 +482,7 @@ const Home1 = () => {
               </button>
             </div>
 
-            {myLocations.length === 0 ? (
+            {media.length === 0 ? (
               <div className="home1-empty-locations">
                 <svg
                   className="home1-empty-icon"
@@ -478,8 +498,8 @@ const Home1 = () => {
                   />
                   <circle cx="12" cy="10" r="3" strokeWidth="2" />
                 </svg>
-                <h3>هنوز لوکیشنی ثبت نکرده‌اید</h3>
-                <p>برای شروع، اولین لوکیشن خود را اضافه کنید</p>
+                <h3>هنوز مدیایی ثبت نکرده‌اید</h3>
+                <p>برای شروع، اولین مدیا خود را اضافه کنید</p>
                 <button
                   className="home1-btn-primary"
                   onClick={() => navigate("/create-location")}
@@ -489,53 +509,41 @@ const Home1 = () => {
               </div>
             ) : (
               <div className="home1-locations-grid">
-                {myLocations.map((location) => (
-                  <div key={location.id} className="home1-location-card">
+                {media.map((media) => (
+                  <div key={media.id} className="home1-location-card">
                     <div className="home1-location-image-wrapper">
-                      {location.media && location.media.length > 0 ? (
-                        <img
-                          src={location.media[0].thumbnail || location.media[0].url}
-                          alt={location.name}
-                          className="home1-location-image"
-                        />
-                      ) : (
-                        <div className="home1-location-image-placeholder">
-                          <svg
-                            width="48"
-                            height="48"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                          >
-                            <path
-                              d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <circle cx="12" cy="10" r="3" strokeWidth="2" />
+                      {media.type === "video" && (
+                        <div className="video-indicator">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
                           </svg>
                         </div>
                       )}
+                      <img
+                        src={media.thumbnail || media.url}
+                        alt={media.locationName}
+                        className="home1-location-image"
+                      />
+
                       <span
                         className={`home1-status-badge ${getStatusClass(
-                          location.status
+                          media.status
                         )}`}
                       >
-                        {getStatusLabel(location.status)}
+                        {getStatusLabel(media.status)}
                       </span>
                     </div>
 
                     <div className="home1-location-content">
                       <div className="home1-location-header">
-                        <h3 className="home1-location-name">{location.name}</h3>
+                        <h3 className="home1-location-name">{media.locationName}</h3>
                         <span className="home1-location-category">
-                          {location.category || "عمومی"}
+                          {media.locationCategory || "عمومی"}
                         </span>
                       </div>
 
                       <div className="home1-location-stats">
-                        {location.satisfaction_rate && (
+                        {media.rating && (
                           <div className="home1-stat">
                             <svg
                               className="home1-stat-icon"
@@ -544,7 +552,7 @@ const Home1 = () => {
                             >
                               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                             </svg>
-                            <span>{location.satisfaction_rate}%</span>
+                            <span>{media.rating}%</span>
                           </div>
                         )}
                         <div className="home1-stat">
@@ -561,52 +569,21 @@ const Home1 = () => {
                               strokeLinejoin="round"
                             />
                           </svg>
-                          <span>{location.reviews_count || 0} نظر</span>
+                          <span>{media.review_count || 0} نظر</span>
                         </div>
                       </div>
 
                       <div className="home1-location-actions">
                         <button
                           className="home1-btn-action home1-btn-edit"
-                          onClick={() => handleEditLocation(location.id)}
+                          onClick={() => handleEditLocation(media.locationId)}
                         >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                          >
-                            <path
-                              d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <path
-                              d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
                           ویرایش
                         </button>
                         <button
                           className="home1-btn-action home1-btn-view"
-                          onClick={() => handleViewLocation(location.id)}
+                          onClick={() => handleViewLocation(media.locationId)}
                         >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                          >
-                            <path
-                              d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <circle cx="12" cy="12" r="3" strokeWidth="2" />
-                          </svg>
                           مشاهده
                         </button>
                       </div>

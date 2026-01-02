@@ -156,19 +156,18 @@ useEffect(() => {
       
       <div className="location-page">
         {/* Header Section */}
-        <header className="location-header">
-          <div className="header-content">
+       <header className="location-page-header">
+          <div className="location-header-content">
             <h1 className="location-title">{location.name}</h1>
-            <div className="status-badge">
-              <span className={`status-indicator ${location.status}`}></span>
-              <span className="status-text">{location.status}</span>
+            <div className="location-header-badges">
+              <div className="status-badge">
+                <span className={`status-indicator ${location.status}`}></span>
+                <span className="status-text">{location.status}</span>
+              </div>
             </div>
-            {location.verified && (
-              <span className="verified-badge">✓ تأیید شده</span>
-            )}
           </div>
           <p className="location-address">
-            <i className="address-icon"></i>
+            <span className="address-icon"></span>
             {location.address}
           </p>
         </header>

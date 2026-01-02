@@ -4,20 +4,22 @@ import locationService from "../services/locationService";
 import "../styles/location.css";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
+import { useNavigate } from "react-router-dom";
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 const LocationPage = () => {
   const { id } = useParams();
   const [location, setLocation] = useState(null);
+  const [currentLocation, setCurrentLocation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [newComment, setNewComment] = useState("");
   const [replyText, setReplyText] = useState({});
   const [rate, setRate] = useState();
   const [rateSubmit, setRateSubmit] = useState(false);
-
   const currentUserType = localStorage.getItem("user_type");
+  const navigate = useNavigate();
 
   const fetchLocation = async () => {
     try {
@@ -26,7 +28,12 @@ const LocationPage = () => {
         setRate(rateL.rate);
         setRateSubmit(rateL.rate === "");
       }
-      const data = await locationService.getLocationDetails(id);
+      var data;
+      if(currentLocation == null){
+        data = await locationService.getLocationDetails(id , null , null);
+      }else{
+        data = await locationService.getLocationDetails(id , currentLocation.latitude , currentLocation.longitude);
+      }
       setLocation(data);
     } catch (err) {
       setError(err.message);
@@ -34,9 +41,40 @@ const LocationPage = () => {
       setLoading(false);
     }
   }
+
+  const getCurrentLocation = async () => {
+    try {
+      if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCurrentLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.error("Error getting location:", error);
+      }
+    );
+  } else {
+    setError("Geolocation not supported by this browser.");
+  }
+
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    fetchLocation();
-  }, [id, currentUserType]);
+  getCurrentLocation();
+}, [id, currentUserType]);
+
+useEffect(() => {
+  fetchLocation();
+}, [id, currentUserType, currentLocation]);
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
@@ -139,6 +177,19 @@ const LocationPage = () => {
         <div className="location-content">
           {/* Left Column - Basic Information */}
           <section className="info-section basic-info">
+            <div className="current-location-info">
+              {currentLocation ? (
+                <p>
+                  <strong>موقعیت فعلی شما:</strong> 
+                  {currentLocation.latitude.toFixed(6)}, {currentLocation.longitude.toFixed(6)}
+                </p>
+              ) : error ? (
+                <p className="location-error">خطا در دریافت موقعیت: {error}</p>
+              ) : (
+                <p className="location-loading">در حال دریافت موقعیت...</p>
+              )}
+            </div>
+
             <h2 className="section-title">اطلاعات اصلی</h2>
             <div className="info-grid">
               <div className="info-item">
@@ -175,10 +226,40 @@ const LocationPage = () => {
                   <span className="info-value">{location.distance} کیلومتر</span>
                 </div>
               )}
-              {location.coordinates && (
-                <div className="info-item">
-                  <span className="info-label">مختصات</span>
-                  <span className="info-value coordinates">{location.coordinates}</span>
+              {location.coordinates && location.embedUrl && (
+                <div className="map-info-item">
+                  <span className="info-label">موقعیت روی نقشه</span>
+                  <div className="map-container">
+                    <iframe
+                      src={location.embedUrl}
+                      className="map-frame"
+                      title="موقعیت مکانی"
+                      loading="lazy"
+                      allowFullScreen
+                    ></iframe>
+                    <div className="map-buttons">
+                      {location.latitude && location.longitude && (
+                        <a
+                          href={`https://nshn.ir/?lat=${location.latitude}&lng=${location.longitude}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="navigation-button"
+                        >
+                          مشاهده در نقشه نشان
+                        </a>
+                      )}
+                      {location.navigation_link && (
+                        <a
+                          href={location.navigation_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="navigation-button"
+                        >
+                          مسیریابی
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -309,6 +390,7 @@ const LocationPage = () => {
               </div>
             </section>
           )}
+          
 
           {/* Comments Section */}
           <section className="comments-section">

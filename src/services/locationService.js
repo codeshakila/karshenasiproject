@@ -287,12 +287,16 @@ async getAllLocation() {
   }
 
   // دریافت جزئیات یک لوکیشن
-  async getLocationDetails(id) {
+  async getLocationDetails(id , latitude , longitude) {
     try {
       const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
+        method : "POST",
         headers: {
           Authorization: `Bearer ${localStorage.getItem('access_token')}`,
         },
+        body: JSON.stringify({ latitude: latitude,
+                                longitude : longitude
+         }),
       });
 
       if (!response.ok) {

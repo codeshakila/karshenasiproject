@@ -228,6 +228,29 @@
   transform: scale(0.95);
 }
 
+.btn-signup {
+  padding: 0.5rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #D4AF37;
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Vazirmatn', sans-serif;
+}
+
+.btn-signup:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: #D4AF37;
+  transform: translateY(-2px);
+}
+
+.btn-signup:active {
+  transform: scale(0.95);
+}
+
 /* ========================================
    Mobile Menu Toggle
 ======================================== */
@@ -346,7 +369,8 @@
     font-size: 1rem;
   }
 
-  .btn-login {
+  .btn-login,
+  .btn-signup {
     padding: 0.45rem 1.25rem;
     font-size: 0.9rem;
   }

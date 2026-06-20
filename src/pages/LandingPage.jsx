@@ -45,12 +45,8 @@ const LandingPage = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleLogin = () => {
-    navigate("/login?type=serviceuser");
-  };
-
-  const handleSignup = () => {
-    navigate("/signup?type=serviceuser");
+  const handleEnterSite = () => {
+    navigate("/home");
   };
 
   return (
@@ -81,14 +77,6 @@ const LandingPage = () => {
               </svg>
               <span>کجا برم؟</span>
             </div>
-            <div className="nav-actions">
-              <button className="btn-outline" onClick={handleLogin}>
-                ورود
-              </button>
-              <button className="btn-primary" onClick={handleSignup}>
-                ثبت‌نام
-              </button>
-            </div>
           </div>
         </div>
       </nav>
@@ -111,11 +99,16 @@ const LandingPage = () => {
               <div className="hero-buttons">
                 <button
                   className="btn-large btn-primary"
-                  onClick={handleSignup}
+                  onClick={handleEnterSite}
                 >
                   شروع کنید
                 </button>
-                <button className="btn-large btn-outline">درباره ما</button>
+                <button
+                  className="btn-large btn-outline"
+                  onClick={() => navigate("/aboutus")}
+                >
+                  درباره ما
+                </button>
               </div>
               <div className="hero-stats">
                 <div className="stat">
@@ -165,8 +158,8 @@ const LandingPage = () => {
           <div className="cta-content">
             <h2>آماده شروع هستید؟</h2>
             <p>همین الان عضو شوید و مکان‌های جذاب را کشف کنید</p>
-            <button className="btn-large btn-primary" onClick={handleSignup}>
-              ثبت نام رایگان
+            <button className="btn-large btn-primary" onClick={handleEnterSite}>
+              شروع کنید
             </button>
           </div>
         </div>

@@ -29,12 +29,9 @@ const Home = () => {
         setErrorMessage("شما دسترسی به این بخش ندارید");
         navigate("/home1");
         return;
-      } else if (user_type !== "serviceuser") {
-        navigate("/landing");
       }
     } catch (error) {
-      setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-      navigate("/landing");
+      // کاربر مهمان (بدون ورود) هم اجازه دارد صفحه home را ببیند
     } finally {
       setLoading(false);
     }

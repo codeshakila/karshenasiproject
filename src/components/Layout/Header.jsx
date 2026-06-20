@@ -85,12 +85,20 @@ const Header = () => {
               </button>
             </>
           ) : (
-            <button 
-              className="btn-login" 
-              onClick={() => navigate('/login')}
-            >
-              ورود
-            </button>
+            <>
+              <button
+                className="btn-signup"
+                onClick={() => navigate('/signup')}
+              >
+                ثبت‌نام
+              </button>
+              <button
+                className="btn-login"
+                onClick={() => navigate('/login')}
+              >
+                ورود
+              </button>
+            </>
           )}
         </div>
 

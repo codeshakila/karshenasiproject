@@ -1,10 +1,18 @@
+/* ========================================
+   App.css — Light Travel Theme Overrides
+======================================== */
+
 .App {
   text-align: center;
+  /* Default background for the whole app, can be set here if needed */
+  background-color: var(--color-bg-primary); /* Light background */
+  color: var(--color-text-primary); /* Default text color */
 }
 
 .App-logo {
   height: 40vmin;
   pointer-events: none;
+  /* If you want to colorize the logo based on the theme, you might need SVG manipulation or a different approach */
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -14,18 +22,28 @@
 }
 
 .App-header {
-  background-color: #282c34;
+  /* Changed background to light theme */
+  background-color: var(--color-bg-primary); /* Light background */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-size: calc(10px + 2vmin);
-  color: white;
+  /* Changed text color to dark theme */
+  color: var(--color-text-primary); /* Dark text */
 }
 
 .App-link {
-  color: #61dafb;
+  /* Changed link color to primary blue */
+  color: var(--color-primary); /* Primary blue color */
+  text-decoration: none; /* Recommended for links */
+  transition: color var(--transition); /* Smooth transition on hover */
+}
+
+.App-link:hover {
+  color: var(--color-primary-light); /* Lighter blue on hover */
+  text-decoration: underline; /* Underline on hover for clarity */
 }
 
 @keyframes App-logo-spin {
@@ -35,4 +53,18 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ========================================
+   Theming consistency hooks (optional)
+   These are the variables used above, typically defined in index.css or App.css
+======================================== */
+:root {
+  --color-primary: #2D9CDB; /* Main blue */
+  --color-primary-light: #87CEEB; /* Lighter blue */
+  --color-bg-primary: #f9f9f9; /* Light background */
+  --color-bg-secondary: #ffffff; /* White background */
+  --color-text-primary: #333333; /* Dark text */
+  --color-text-secondary: #555555; /* Medium text */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }

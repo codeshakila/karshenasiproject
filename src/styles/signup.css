@@ -1,5 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
 
+/* Define Light Travel theme colors */
+:root {
+  --color-primary: #2D9CDB; /* Main blue */
+  --color-primary-light: #87CEEB; /* Lighter blue */
+  --color-bg-primary: #f9f9f9; /* Light background */
+  --color-bg-secondary: #ffffff; /* White background */
+  --color-bg-tertiary: #f0f0f0; /* Light gray background */
+  --color-text-primary: #333333; /* Dark text */
+  --color-text-secondary: #555555; /* Medium text */
+  --color-text-tertiary: #777777; /* Light text */
+  --color-border: #dddddd; /* Light border */
+  --glass-border: rgba(0, 0, 0, 0.08); /* Subtle glass border for dark elements */
+  --glass-border-light: rgba(255, 255, 255, 0.15); /* Subtle glass border for light elements */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --error-red: #ef4444;
+  --success-green: #38a169;
+}
+
 /* ========================================
    Auth Container
 ======================================== */
@@ -9,27 +27,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a0a0a;
-  background-image: 
+  background: var(--color-bg-primary); /* Light background */
+  padding: 1.5rem;
+  font-family: 'Vazirmatn', sans-serif;
+  direction: rtl;
+  overflow: hidden;
+  position: relative; /* For potential background elements */
+}
+
+/* Optional subtle background pattern for light theme */
+/*
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
     repeating-linear-gradient(
       0deg,
       transparent,
       transparent 2px,
-      rgba(255, 255, 255, 0.015) 2px,
-      rgba(255, 255, 255, 0.015) 4px
+      rgba(45, 156, 219, 0.02) 2px,
+      rgba(45, 156, 219, 0.02) 4px
     ),
     repeating-linear-gradient(
       90deg,
       transparent,
       transparent 2px,
-      rgba(255, 255, 255, 0.015) 2px,
-      rgba(255, 255, 255, 0.015) 4px
+      rgba(45, 156, 219, 0.02) 2px,
+      rgba(45, 156, 219, 0.02) 4px
     );
-  padding: 1.5rem;
-  font-family: 'Vazirmatn', sans-serif;
-  direction: rtl;
-  overflow: hidden;
+  opacity: 0.3;
+  z-index: 0;
 }
+*/
 
 /* ========================================
    Auth Box
@@ -38,27 +71,34 @@
   width: 100%;
   max-width: 500px;
   max-height: 95vh;
-  background: rgba(15, 15, 15, 0.6);
+  background: var(--color-bg-secondary); /* White background */
   backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px); /* Softer blur for light theme */
+  border: 1px solid var(--glass-border-light); /* Light border */
   border-radius: 16px;
   padding: 2rem 2.25rem;
   overflow-y: auto;
   animation: fadeIn 0.5s ease-out;
+  position: relative; /* For z-index if needed */
+  z-index: 1; /* Ensure it's above background */
 }
 
 .auth-box::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 
 .auth-box::-webkit-scrollbar-track {
   background: transparent;
+  border-radius: 3px;
 }
 
 .auth-box::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.3);
-  border-radius: 4px;
+  background: var(--color-border); /* Light gray thumb */
+  border-radius: 3px;
+}
+
+.auth-box::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary); /* Primary color on hover */
 }
 
 @keyframes fadeIn {
@@ -75,35 +115,6 @@
 /* ========================================
    Auth Header
 ======================================== */
-/* .auth-header {
-  position: relative;
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-} */
-
-/* .auth-title {
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #D4AF37;
-  letter-spacing: -0.03em;
-  font-family: 'Vazirmatn', sans-serif;
-} */
-
-/* .auth-title {
-  position: absolute;
-  top: 3.5rem;
-  right: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #D4AF37;
-  letter-spacing: -0.03em;
-  font-family: 'Vazirmatn', sans-serif;
-} */
-
 .auth-header {
   margin-bottom: 2.5rem;
   text-align: center;
@@ -112,7 +123,7 @@
 .auth-title {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #D4AF37;
+  color: var(--color-primary); /* Primary blue color */
   letter-spacing: -0.02em;
   font-family: 'Vazirmatn', sans-serif;
 }
@@ -123,7 +134,7 @@
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all var(--transition);
   padding-top: 0.25rem;
 }
 
@@ -134,13 +145,13 @@
 .auth-brand svg {
   width: 32px;
   height: 32px;
-  color: #D4AF37;
+  color: var(--color-primary); /* Primary blue */
 }
 
 .auth-brand span {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #c4c4c4;
+  color: var(--color-text-secondary); /* Medium text */
 }
 
 /* ========================================
@@ -155,6 +166,7 @@
   margin-bottom: 1.25rem;
   font-size: 0.85rem;
   animation: slideIn 0.3s ease-out;
+  border: 1px solid transparent;
 }
 
 @keyframes slideIn {
@@ -176,23 +188,23 @@
 }
 
 .alert-success {
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.2);
-  color: #4ade80;
+  background: rgba(56, 161, 105, 0.1); /* Light green background */
+  border-color: rgba(56, 161, 105, 0.4);
+  color: var(--success-green);
 }
 
 .alert-success svg {
-  stroke: #4ade80;
+  stroke: var(--success-green);
 }
 
 .alert-error {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #f87171;
+  background: rgba(239, 68, 68, 0.1); /* Lighter red background */
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--error-red);
 }
 
 .alert-error svg {
-  stroke: #f87171;
+  stroke: var(--error-red);
 }
 
 /* ========================================
@@ -213,7 +225,7 @@
 .form-label {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #b8b8b8;
+  color: var(--color-text-tertiary); /* Light text */
   margin-right: 0.15rem;
 }
 
@@ -229,32 +241,33 @@
 .form-input {
   width: 100%;
   padding: 0.75rem 0.9rem;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-bg-primary); /* Light input background */
+  border: 1px solid var(--color-border); /* Light border */
   border-radius: 10px;
   font-family: 'Vazirmatn', sans-serif;
   font-size: 0.9rem;
-  color: #d4d4d4;
-  transition: all 0.25s ease;
+  color: var(--color-text-primary); /* Dark text */
+  transition: var(--transition);
   outline: none;
 }
 
 .form-input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--color-text-tertiary); /* Light placeholder text */
 }
 
 .form-input:focus {
-  background: rgba(0, 0, 0, 0.4);
-  border-color: rgba(212, 175, 55, 0.4);
+  background: var(--color-bg-secondary); /* White background on focus */
+  border-color: var(--color-primary); /* Primary blue border on focus */
+  box-shadow: 0 0 0 3px rgba(45, 156, 219, 0.15); /* Subtle blue glow */
 }
 
 .form-input.input-error {
-  border-color: rgba(239, 68, 68, 0.4);
-  background: rgba(239, 68, 68, 0.04);
+  border-color: rgba(239, 68, 68, 0.4); /* Error red border */
+  background: rgba(239, 68, 68, 0.04); /* Light error background */
 }
 
 .form-input:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
@@ -273,24 +286,24 @@
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all var(--transition);
   padding: 0;
 }
 
 .toggle-password svg {
   width: 16px;
   height: 16px;
-  stroke: rgba(255, 255, 255, 0.4);
+  stroke: var(--color-text-tertiary); /* Light icon color */
   stroke-width: 2;
-  transition: all 0.25s ease;
+  transition: all var(--transition);
 }
 
 .toggle-password:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(212, 175, 55, 0.1); /* Light gold background on hover */
 }
 
 .toggle-password:hover svg {
-  stroke: #D4AF37;
+  stroke: var(--color-primary); /* Primary blue icon on hover */
 }
 
 /* ========================================
@@ -298,7 +311,7 @@
 ======================================== */
 .form-error {
   font-size: 0.8rem;
-  color: #f87171;
+  color: var(--error-red); /* Error red color */
   margin-top: 0.2rem;
   animation: fadeIn 0.25s ease;
 }
@@ -337,20 +350,20 @@
   position: relative;
   width: 18px;
   height: 18px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--color-bg-primary); /* Light background */
+  border: 1px solid var(--color-border); /* Light border */
   border-radius: 4px;
-  transition: all 0.25s ease;
+  transition: all var(--transition);
   flex-shrink: 0;
 }
 
 .checkbox-label:hover .checkbox-custom {
-  border-color: rgba(212, 175, 55, 0.4);
+  border-color: var(--color-primary); /* Primary blue border on hover */
 }
 
 .checkbox-label input[type="checkbox"]:checked ~ .checkbox-custom {
-  background: #D4AF37;
-  border-color: #D4AF37;
+  background: var(--color-primary); /* Primary blue background when checked */
+  border-color: var(--color-primary);
 }
 
 .checkbox-custom::after {
@@ -361,7 +374,7 @@
   top: 2px;
   width: 4px;
   height: 8px;
-  border: solid #0a0a0a;
+  border: solid var(--color-bg-secondary); /* White checkmark */
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -372,19 +385,20 @@
 
 .checkbox-text {
   font-size: 0.85rem;
-  color: #b8b8b8;
+  color: var(--color-text-tertiary); /* Light text */
 }
 
 .terms-link {
-  color: #D4AF37;
+  color: var(--color-primary); /* Primary blue */
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: all var(--transition);
   border-bottom: 1px solid transparent;
+  cursor: pointer;
 }
 
 .terms-link:hover {
-  color: #FFD700;
-  border-bottom-color: #FFD700;
+  color: var(--color-primary-light); /* Lighter blue on hover */
+  border-bottom-color: var(--color-primary-light);
 }
 
 /* ========================================
@@ -397,12 +411,12 @@
   font-family: 'Vazirmatn', sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #0a0a0a;
-  background: linear-gradient(135deg, #D4AF37 0%, #c49b2e 100%);
+  color: white; /* White text */
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%); /* Blue gradient */
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: var(--transition);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -410,8 +424,9 @@
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #ddb842 0%, #D4AF37 100%);
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%); /* Inverted blue gradient on hover */
   transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(45, 156, 219, 0.2); /* Blue shadow */
 }
 
 .btn-submit:active:not(:disabled) {
@@ -429,8 +444,8 @@
 .loading-spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(10, 10, 10, 0.25);
-  border-top-color: #0a0a0a;
+  border: 2px solid rgba(45, 156, 219, 0.2); /* Light blue border */
+  border-top-color: var(--color-primary); /* Primary blue top */
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -446,9 +461,9 @@
   text-align: center;
   margin-top: 1.75rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--color-border); /* Light border */
   font-size: 0.85rem;
-  color: #a0a0a0;
+  color: var(--color-text-tertiary); /* Light text */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -456,17 +471,17 @@
 }
 
 .auth-link {
-  color: #D4AF37;
+  color: var(--color-primary); /* Primary blue color */
   text-decoration: none;
   font-weight: 600;
-  transition: all 0.25s ease;
+  transition: var(--transition);
   border-bottom: 1px solid transparent;
   cursor: pointer;
 }
 
 .auth-link:hover {
-  color: #FFD700;
-  border-bottom-color: #FFD700;
+  color: var(--color-primary-light); /* Lighter blue on hover */
+  border-bottom-color: var(--color-primary-light);
 }
 
 /* ========================================
@@ -486,7 +501,7 @@
     font-size: 1.2rem;
   }
 
-  .auth-logo svg {
+  .auth-brand svg {
     width: 30px;
     height: 30px;
   }
@@ -507,7 +522,7 @@
     font-size: 1.1rem;
   }
 
-  .auth-logo svg {
+  .auth-brand svg {
     width: 28px;
     height: 28px;
   }
@@ -534,7 +549,7 @@
 .btn-submit:focus-visible,
 .toggle-password:focus-visible,
 .checkbox-label:focus-within .checkbox-custom {
-  outline: 2px solid rgba(212, 175, 55, 0.5);
+  outline: 2px solid rgba(45, 156, 219, 0.5); /* Blue focus outline */
   outline-offset: 2px;
 }
 
@@ -545,21 +560,21 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #0a0a0a inset !important;
-  -webkit-text-fill-color: #d4d4d4 !important;
+  -webkit-box-shadow: 0 0 0 30px var(--color-bg-primary) inset !important; /* Match input background */
+  -webkit-text-fill-color: var(--color-text-primary) !important; /* Match input text color */
   transition: background-color 5000s ease-in-out 0s;
 }
 
 input:-moz-autofill,
 input:-moz-autofill-preview {
-  background-color: #0a0a0a !important;
-  color: #d4d4d4 !important;
+  background-color: var(--color-bg-primary) !important;
+  color: var(--color-text-primary) !important;
 }
 
 /* Autocomplete dropdown */
 input::-webkit-contacts-auto-fill-button,
 input::-webkit-credentials-auto-fill-button {
-  background-color: #0a0a0a;
+  background-color: var(--color-bg-primary);
 }
 
 /* ========================================

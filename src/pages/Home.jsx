@@ -4,7 +4,9 @@ import Footer from "../components/Layout/Footer";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
 import locationService from "../services/locationService";
-
+import maImage from "../img/ma1.jpg";
+import cafeImage from "../img/rash.png";
+import cinemaImge from "../img/hs.jpg";
 const Home = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -18,6 +20,32 @@ const Home = () => {
   const [error, setError] = useState(null);
   const [events, setEvents] = useState([]);
 
+  const [discountedPlaces] = useState([
+    {
+      id: 1,
+      title: "موج های آبی",
+      location: "مشهد",
+      discount: "40%",
+      image: maImage,
+      expires: "امروز",
+    },
+    {
+      id: 2,
+      title: "سینما هویزه",
+      location: "مشهد",
+      discount: "25%",
+      image: cinemaImge,
+      expires: "2 روز",
+    },
+    {
+      id: 3,
+      title: "کافه راش",
+      location: "شاندیز",
+      discount: "35%",
+      image: cafeImage,
+      expires: "5 ساعت",
+    },
+  ]);
 
   const checkProviderAccess = async () => {
     try {
@@ -49,7 +77,6 @@ const Home = () => {
     try {
       const data = await locationService.getEventOfVisitedLocations();
       setEvents(data);
-      
     } catch (err) {
       console.error("خطا در دریافت لوکیشن‌های بازدید شده", err);
     } finally {
@@ -63,10 +90,6 @@ const Home = () => {
     fetchEventofVisitedLocations();
   }, [navigate]);
 
-  
-
-  
-
   // Handle search submit
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -79,13 +102,10 @@ const Home = () => {
     } catch (err) {
       setError(err.message);
       setSuggestions([]);
-    }finally {
+    } finally {
       setLoading(false); // stop loading
-  }
-
+    }
   };
-
-
 
   return (
     <div className="home-container">
@@ -93,129 +113,176 @@ const Home = () => {
 
       <main className="home-main">
         <section className="hero-section">
-      <div className="hero-overlay"></div>
-      <div className="hero-content">
-        <h2 className="hero-question">چی تو حالته؟</h2>
+          <div className="hero-overlay"></div>
+          <div className="hero-content">
+            <h2 className="hero-question">چی تو حالته؟</h2>
 
-        <div className="search-container">
-          <form onSubmit={handleSearch}>
-            <div className="search-box">
-              <svg
-                className="search-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.35-4.35"></path>
-              </svg>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="دنبال چه جایی می‌گردی؟"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setShowSuggestions(true)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-              />
-              <button
-                type="submit"
-                className="search-submit-btn"
-                aria-label="جستجو"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M5 12h14M12 5l7 7-7 7"></path>
-                </svg>
-              </button>
-            </div>
-          </form>
-
-          {error && <div className="error-message">{error}</div>}
-          {loading && (
-            <div className="loading-container">
-              <div className="loading-spinner"></div>
-              <div className="loading-label">در حال  جست و جو</div>
-            </div>
-          )}
-
-          {!loading && showSuggestions && searchQuery && suggestions.length > 0 && (
-            <div className="search-suggestions" style={{ maxHeight: "200px", overflowY: "auto" }}>
-              <div className="suggestions-header">نتایج جستجو</div>
-              {suggestions
-                .filter((s) => s.name) // filter by name
-                .map((suggestion, index) => (
-                  <div
-                    key={suggestion.id || index}
-                    className="suggestion-item"
-                    onClick={() => window.location.href = `/locations/${suggestion.id}`} // navigate on click
-                    style={{ cursor: "pointer" }}
+            <div className="search-container">
+              <form onSubmit={handleSearch}>
+                <div className="search-box">
+                  <svg
+                    className="search-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
                   >
-                    <svg
-                      className="suggestion-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                    >
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                      <circle cx="12" cy="10" r="3"></circle>
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                  </svg>
+                  <input
+                    type="text"
+                    className="search-input"
+                    placeholder="دنبال چه جایی می‌گردی؟"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() =>
+                      setTimeout(() => setShowSuggestions(false), 200)
+                    }
+                  />
+                  <button
+                    type="submit"
+                    className="search-submit-btn"
+                    aria-label="جستجو"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M5 12h14M12 5l7 7-7 7"></path>
                     </svg>
-                    <div className="suggestion-text">
-                      <div className="suggestion-name">{suggestion.name}</div>
-                      <div className="suggestion-address">{suggestion.address}</div>
-                      <div className="suggestion-Match_percentage">{suggestion.Match_percentage}</div>
-                    </div>
+                  </button>
+                </div>
+              </form>
+
+              {error && <div className="error-message">{error}</div>}
+              {loading && (
+                <div className="loading-container">
+                  <div className="loading-spinner"></div>
+                  <div className="loading-label">در حال جست و جو</div>
+                </div>
+              )}
+
+              {!loading &&
+                showSuggestions &&
+                searchQuery &&
+                suggestions.length > 0 && (
+                  <div
+                    className="search-suggestions"
+                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                  >
+                    <div className="suggestions-header">نتایج جستجو</div>
+                    {suggestions
+                      .filter((s) => s.name) // filter by name
+                      .map((suggestion, index) => (
+                        <div
+                          key={suggestion.id || index}
+                          className="suggestion-item"
+                          onClick={() =>
+                            (window.location.href = `/locations/${suggestion.id}`)
+                          } // navigate on click
+                          style={{ cursor: "pointer" }}
+                        >
+                          <svg
+                            className="suggestion-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                          >
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                          </svg>
+                          <div className="suggestion-text">
+                            <div className="suggestion-name">
+                              {suggestion.name}
+                            </div>
+                            <div className="suggestion-address">
+                              {suggestion.address}
+                            </div>
+                            <div className="suggestion-Match_percentage">
+                              {suggestion.Match_percentage}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                   </div>
-                ))}
+                )}
             </div>
-          )}
-
-
-        </div>
-      </div>
-    </section>
+          </div>
+        </section>
 
         <section className="content-section">
           <div className="section-container">
             <div className="two-column-layout">
               <div className="history-column">
                 <div className="column-header">
-                  <svg
-                    className="column-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                  >
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                  <h3>آخرین جاهایی که رفتی</h3>
+                  <div className="header-title-wrapper">
+                    <svg
+                      className="column-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <h3>آخرین جاهایی که رفتی</h3>
+                  </div>
                 </div>
 
                 {events.length > 0 ? (
-                  <div className="events-grid">
+                  <div className="locations-grid">
+                    {" "}
+                    {/* استفاده از کلاس جدید برای یکپارچگی */}
                     {events.map((event) => (
-                      <div key={event.id} className="event-card">
-                        <div className="event-details">
-                          <h4 className="event-text">{event.text}</h4>
-                          <p className="event-location">
-                            مکان: {event.location_name || event.location}
-                          </p>
-                          <p className="event-provider">
-                            ایجادکننده: {event.user_name || event.user}
-                          </p>
-                          <p className="event-date">
-                            تاریخ ایجاد: {new Date(event.created_at).toLocaleString("fa-IR")}
-                          </p>
+                      <div
+                        key={event.id}
+                        className="location-card event-variant"
+                      >
+                        <div className="location-image">
+                          {/* اگر تصویر در API دارید جایگزین کنید، در غیر این صورت از تصویر پیش‌فرض استفاده می‌شود */}
+                          <img
+                            src={
+                              event.image_url ||
+                              `https://api.dicebear.com/7.x/shapes/svg?seed=${event.id}`
+                            }
+                            alt={event.text}
+                            loading="lazy"
+                          />
+                        </div>
+                        <div className="location-details">
+                          <div>
+                            <h4 className="location-name">{event.text}</h4>
+                            <div className="location-address">
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                              >
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                              </svg>
+                              {event.location_name || event.location}
+                            </div>
+                          </div>
+
+                          <div className="location-meta">
+                            <span>
+                              {new Date(event.created_at).toLocaleDateString(
+                                "fa-IR",
+                              )}
+                            </span>
+                            <span>{event.user_name || "کاربر"}</span>
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="empty-state">
-                    <p>هیچ رویدادی یافت نشد!</p>
+                    <p>هنوز جایی نرفتی!</p>
                   </div>
                 )}
-
               </div>
 
               <div className="recommendations-column">
@@ -277,43 +344,37 @@ const Home = () => {
           </div>
         </section>
 
-        <section className="features-section">
+        <section className="discount-section">
           <div className="section-container">
-            <h2 className="section-title">چرا کجا برم؟</h2>
+            <div className="discount-header">
+              <h2>مکان‌ها و رویدادهای تخفیف‌دار</h2>
+              <p>پیشنهادهای ویژه‌ای که ممکنه دوست داشته باشی</p>
+            </div>
 
-            <div className="features-grid">
-              <div className="feature-card">
-                <div className="feature-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                </div>
-                <h3>اطلاعات دقیق مکان</h3>
-                <p>جزئیات کامل و به‌روز از هر مکان تفریحی و گردشگری</p>
-              </div>
+            <div className="discount-slider">
+              {discountedPlaces.map((item) => (
+                <div key={item.id} className="discount-card">
+                  <div className="discount-image">
+                    <img src={item.image} alt={item.title} />
 
-              <div className="feature-card">
-                <div className="feature-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                  </svg>
-                </div>
-                <h3>نظرات واقعی کاربران</h3>
-                <p>تجربه‌های واقعی دیگران رو قبل از بازدید بخون</p>
-              </div>
+                    <span className="discount-badge">
+                      {item.discount} تخفیف
+                    </span>
+                  </div>
 
-              <div className="feature-card">
-                <div className="feature-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                    <path d="M2 17l10 5 10-5"></path>
-                    <path d="M2 12l10 5 10-5"></path>
-                  </svg>
+                  <div className="discount-content">
+                    <h3>{item.title}</h3>
+
+                    <p>{item.location}</p>
+
+                    <div className="discount-footer">
+                      <span>⏳ {item.expires}</span>
+
+                      <button>مشاهده</button>
+                    </div>
+                  </div>
                 </div>
-                <h3>پیشنهاد هوشمند</h3>
-                <p>بر اساس سلیقه و تاریخچه‌ات، بهترین جاها رو پیشنهاد می‌دیم</p>
-              </div>
+              ))}
             </div>
           </div>
         </section>

@@ -1,5 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
 
+/* Define Light Travel theme colors */
+:root {
+  --color-primary: #2D9CDB; /* Main blue */
+  --color-primary-light: #87CEEB; /* Lighter blue */
+  --color-bg-primary: #f9f9f9; /* Light background */
+  --color-bg-secondary: #ffffff; /* White background */
+  --color-bg-tertiary: #f0f0f0; /* Light gray background */
+  --color-text-primary: #333333; /* Dark text */
+  --color-text-secondary: #555555; /* Medium text */
+  --color-text-tertiary: #777777; /* Light text */
+  --color-border: #dddddd; /* Light border */
+  --glass-border: rgba(0, 0, 0, 0.08); /* Subtle glass border */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* ========================================
    Auth Container
 ======================================== */
@@ -9,27 +24,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a0a0a;
-  background-image: 
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(255, 255, 255, 0.015) 2px,
-      rgba(255, 255, 255, 0.015) 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 2px,
-      rgba(255, 255, 255, 0.015) 2px,
-      rgba(255, 255, 255, 0.015) 4px
-    );
+  background: var(--color-bg-primary); /* Light background */
   padding: 1.5rem;
   font-family: 'Vazirmatn', sans-serif;
   direction: rtl;
   overflow: hidden;
+  position: relative; /* For potential background elements */
 }
+
+/* Optional: Add a subtle background pattern if desired, different from the dark theme */
+/*
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 1px,
+      rgba(45, 156, 219, 0.02) 1px,
+      rgba(45, 156, 219, 0.02) 2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 1px,
+      rgba(45, 156, 219, 0.02) 1px,
+      rgba(45, 156, 219, 0.02) 2px
+    );
+  opacity: 0.3;
+  z-index: 0;
+}
+*/
 
 /* ========================================
    Auth Box
@@ -38,27 +68,35 @@
   width: 100%;
   max-width: 500px;
   max-height: 95vh;
-  background: rgba(15, 15, 15, 0.6);
+  background: var(--color-bg-secondary); /* White background */
   backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px); /* Softer blur for light theme */
+  border: 1px solid var(--glass-border); /* Light subtle border */
   border-radius: 16px;
   padding: 2rem 2.25rem;
   overflow-y: auto;
   animation: fadeIn 0.5s ease-out;
+  position: relative; /* For z-index if needed */
+  z-index: 1; /* Ensure it's above background */
 }
 
+/* Light theme scrollbar */
 .auth-box::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 
 .auth-box::-webkit-scrollbar-track {
   background: transparent;
+  border-radius: 3px;
 }
 
 .auth-box::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.3);
-  border-radius: 4px;
+  background: var(--color-border); /* Light gray thumb */
+  border-radius: 3px;
+}
+
+.auth-box::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary); /* Primary color on hover */
 }
 
 @keyframes fadeIn {
@@ -83,7 +121,7 @@
 .auth-title {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #D4AF37;
+  color: var(--color-primary); /* Primary blue color */
   letter-spacing: -0.02em;
   font-family: 'Vazirmatn', sans-serif;
 }
@@ -122,13 +160,13 @@
 }
 
 .alert-error {
-  background: #dc2626;
-  border: 2px solid #b91c1c;
-  color: #ffffff;
+  background: rgba(239, 68, 68, 0.1); /* Lighter red background */
+  border: 2px solid rgba(239, 68, 68, 0.4); /* Lighter red border */
+  color: #ef4444; /* Red text */
 }
 
 .alert-error svg {
-  stroke: #ffffff;
+  stroke: #ef4444; /* Red icon */
 }
 
 /* ========================================
@@ -149,7 +187,7 @@
 .form-label {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #b8b8b8;
+  color: var(--color-text-tertiary); /* Lighter text for labels */
   margin-right: 0.15rem;
 }
 
@@ -165,32 +203,33 @@
 .form-input {
   width: 100%;
   padding: 0.75rem 0.9rem;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-bg-primary); /* Light input background */
+  border: 1px solid var(--color-border); /* Light border */
   border-radius: 10px;
   font-family: 'Vazirmatn', sans-serif;
   font-size: 0.9rem;
-  color: #d4d4d4;
-  transition: all 0.25s ease;
+  color: var(--color-text-primary); /* Dark text */
+  transition: var(--transition);
   outline: none;
 }
 
 .form-input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--color-text-tertiary); /* Light placeholder text */
 }
 
 .form-input:focus {
-  background: rgba(0, 0, 0, 0.4);
-  border-color: rgba(212, 175, 55, 0.4);
+  background: var(--color-bg-secondary); /* White background on focus */
+  border-color: var(--color-primary); /* Primary blue border on focus */
+  box-shadow: 0 0 0 3px rgba(45, 156, 219, 0.15); /* Subtle blue glow */
 }
 
 .form-input.input-error {
-  border-color: rgba(239, 68, 68, 0.4);
-  background: rgba(239, 68, 68, 0.04);
+  border-color: rgba(239, 68, 68, 0.4); /* Error red border */
+  background: rgba(239, 68, 68, 0.04); /* Light error background */
 }
 
 .form-input:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
@@ -199,7 +238,7 @@
 ======================================== */
 .form-error {
   font-size: 0.8rem;
-  color: #f87171;
+  color: #ef4444; /* Error red color */
   margin-top: 0.2rem;
   animation: fadeIn 0.25s ease;
 }
@@ -214,12 +253,12 @@
   font-family: 'Vazirmatn', sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #0a0a0a;
-  background: linear-gradient(135deg, #D4AF37 0%, #c49b2e 100%);
+  color: white; /* White text */
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%); /* Blue gradient */
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: var(--transition);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -227,8 +266,9 @@
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #ddb842 0%, #D4AF37 100%);
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%); /* Inverted blue gradient on hover */
   transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(45, 156, 219, 0.2);
 }
 
 .btn-submit:active:not(:disabled) {
@@ -246,8 +286,8 @@
 .loading-spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(10, 10, 10, 0.25);
-  border-top-color: #0a0a0a;
+  border: 2px solid rgba(45, 156, 219, 0.2); /* Light blue border */
+  border-top-color: var(--color-primary); /* Primary blue top */
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -263,9 +303,9 @@
   text-align: center;
   margin-top: 1.75rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--color-border); /* Light border */
   font-size: 0.85rem;
-  color: #a0a0a0;
+  color: var(--color-text-tertiary); /* Light text */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -273,17 +313,17 @@
 }
 
 .auth-link {
-  color: #D4AF37;
+  color: var(--color-primary); /* Primary blue color */
   text-decoration: none;
   font-weight: 600;
-  transition: all 0.25s ease;
+  transition: var(--transition);
   border-bottom: 1px solid transparent;
   cursor: pointer;
 }
 
 .auth-link:hover {
-  color: #FFD700;
-  border-bottom-color: #FFD700;
+  color: var(--color-primary-light); /* Lighter blue on hover */
+  border-bottom-color: var(--color-primary-light);
 }
 
 /* ========================================
@@ -339,7 +379,7 @@
 ======================================== */
 .form-input:focus-visible,
 .btn-submit:focus-visible {
-  outline: 2px solid rgba(212, 175, 55, 0.5);
+  outline: 2px solid rgba(45, 156, 219, 0.5); /* Blue focus outline */
   outline-offset: 2px;
 }
 
@@ -350,21 +390,21 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #0a0a0a inset !important;
-  -webkit-text-fill-color: #d4d4d4 !important;
+  -webkit-box-shadow: 0 0 0 30px var(--color-bg-primary) inset !important; /* Match input background */
+  -webkit-text-fill-color: var(--color-text-primary) !important; /* Match input text color */
   transition: background-color 5000s ease-in-out 0s;
 }
 
 input:-moz-autofill,
 input:-moz-autofill-preview {
-  background-color: #0a0a0a !important;
-  color: #d4d4d4 !important;
+  background-color: var(--color-bg-primary) !important;
+  color: var(--color-text-primary) !important;
 }
 
 /* Autocomplete dropdown */
 input::-webkit-contacts-auto-fill-button,
 input::-webkit-credentials-auto-fill-button {
-  background-color: #0a0a0a;
+  background-color: var(--color-bg-primary);
 }
 
 /* ========================================

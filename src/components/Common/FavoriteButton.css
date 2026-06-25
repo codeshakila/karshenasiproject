@@ -222,21 +222,6 @@
   outline-offset: 2px;
 }
 
-/* Dark Mode Support (optional) */
-@media (prefers-color-scheme: dark) {
-  .favorite-btn {
-    background: rgba(31, 41, 55, 0.95);
-  }
-
-  .favorite-btn:hover {
-    background: rgba(31, 41, 55, 1);
-  }
-
-  .favorite-label {
-    color: #f3f4f6;
-  }
-}
-
 /* Responsive */
 @media (max-width: 768px) {
   .favorite-btn-medium {

@@ -2,30 +2,39 @@
 
 /* CSS Variables */
 :root {
-  --color-bg-primary: #0a0a0a;
-  --color-bg-secondary: rgba(18, 18, 18, 0.6);
-  --color-bg-tertiary: rgba(26, 26, 26, 0.5);
-  --color-primary: #D4AF37;
-  --color-primary-dark: #A67C00;
-  --color-primary-light: #F5D76E;
-  --color-gold-shine: #FFD700;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: rgba(255, 255, 255, 0.75);
-  --color-text-tertiary: rgba(255, 255, 255, 0.5);
-  --color-border: rgba(212, 175, 55, 0.2);
-  --color-border-glass: rgba(255, 255, 255, 0.1);
-  --color-hover: rgba(212, 175, 55, 0.1);
+  --color-bg-primary: #F8FAFC;
+  --color-bg-secondary: rgba(255, 255, 255, 0.7);
+  --color-bg-tertiary: rgba(238, 244, 248, 0.8);
+
+  --color-primary: #2D9CDB;
+  --color-primary-dark: #1F7FB5;
+  --color-primary-light: #56CCF2;
+  --color-gold-shine: #27AE60;
+
+  --color-text-primary: #1F2937;
+  --color-text-secondary: rgba(31, 41, 55, 0.75);
+  --color-text-tertiary: rgba(31, 41, 55, 0.5);
+
+  --color-border: rgba(45, 156, 219, 0.25);
+  --color-border-glass: rgba(15, 23, 42, 0.08);
+  --color-hover: rgba(45, 156, 219, 0.08);
+
   --color-error: #ef4444;
   --color-success: #10b981;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 40px rgba(212, 175, 55, 0.25);
-  --shadow-gold: 0 4px 30px rgba(212, 175, 55, 0.15);
-  --glass-bg: rgba(10, 10, 10, 0.5);
-  --glass-bg-light: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.08);
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 16px 48px rgba(15, 23, 42, 0.16);
+
+  --shadow-glow: 0 0 40px rgba(45, 156, 219, 0.25);
+  --shadow-gold: 0 4px 30px rgba(45, 156, 219, 0.15);
+
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-bg-light: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(15, 23, 42, 0.08);
+
   --glass-blur: blur(20px);
+
   --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -91,7 +100,7 @@ body {
   height: 600px;
   background: radial-gradient(
     circle,
-    rgba(212, 175, 55, 0.12) 0%,
+    rgba(45, 156, 219, 0.12) 0%,
     transparent 70%
   );
   border-radius: 50%;
@@ -107,7 +116,7 @@ body {
   height: 500px;
   background: radial-gradient(
     circle,
-    rgba(212, 175, 55, 0.08) 0%,
+    rgba(45, 156, 219, 0.08) 0%,
     transparent 70%
   );
   border-radius: 50%;
@@ -120,7 +129,7 @@ body {
   background: radial-gradient(
     ellipse at center,
     transparent 0%,
-    rgba(10, 10, 10, 0.3) 100%
+    rgba(15, 23, 42, 0.15) 100%
   );
   z-index: 1;
 }
@@ -140,8 +149,8 @@ body {
   background: linear-gradient(
     135deg,
     var(--color-primary) 0%,
-    var(--color-gold-shine) 50%,
-    var(--color-primary-light) 100%
+    var(--color-primary-light) 50%,
+    var(--color-gold-shine) 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -192,7 +201,7 @@ body {
 
 .contact-info:hover {
   border-color: var(--color-border);
-  box-shadow: var(--shadow-lg), 0 0 30px rgba(212, 175, 55, 0.15);
+  box-shadow: var(--shadow-lg), 0 0 30px rgba(45, 156, 219, 0.15);
 }
 
 .contact-info h2 {
@@ -251,7 +260,7 @@ body {
 
 .info-item:hover .info-icon {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 0 20px rgba(45, 156, 219, 0.3);
 }
 
 .info-icon svg {
@@ -263,7 +272,7 @@ body {
 }
 
 .info-item:hover .info-icon svg {
-  stroke: var(--color-bg-primary);
+  stroke: #ffffff;
 }
 
 .info-text {
@@ -349,7 +358,7 @@ body {
 
 .contact-form-wrapper:hover {
   border-color: var(--color-border);
-  box-shadow: var(--shadow-lg), 0 0 30px rgba(212, 175, 55, 0.15);
+  box-shadow: var(--shadow-lg), 0 0 30px rgba(45, 156, 219, 0.15);
 }
 
 .contact-form-wrapper h2 {
@@ -437,7 +446,7 @@ body {
   outline: none;
   border-color: var(--color-primary);
   background: var(--color-hover);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+  box-shadow: 0 0 0 3px rgba(45, 156, 219, 0.1);
 }
 
 .form-group input::placeholder,
@@ -481,7 +490,7 @@ body {
   font-family: 'Vazirmatn', sans-serif;
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--color-bg-primary);
+  color: #ffffff;
   cursor: pointer;
   transition: var(--transition);
   display: flex;
@@ -493,7 +502,7 @@ body {
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lg), 0 0 30px rgba(212, 175, 55, 0.3);
+  box-shadow: var(--shadow-lg), 0 0 30px rgba(45, 156, 219, 0.3);
 }
 
 .submit-btn:active:not(:disabled) {
@@ -508,7 +517,7 @@ body {
 .submit-btn svg {
   width: 20px;
   height: 20px;
-  stroke: var(--color-bg-primary);
+  stroke: #ffffff;
   stroke-width: 2.5;
 }
 
@@ -516,7 +525,7 @@ body {
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2.5px solid var(--color-bg-primary);
+  border: 2.5px solid #ffffff;
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -574,6 +583,8 @@ body {
 /* ========================================
    Responsive Design
 ======================================== */
+/* (همه media query ها بدون تغییر باقی مانده‌اند) */
+
 @media (max-width: 1024px) {
   .contact-container {
     grid-template-columns: 1fr;
@@ -676,9 +687,7 @@ body {
   }
 }
 
-/* ========================================
-   Scrollbar Styling
-======================================== */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -696,21 +705,18 @@ body {
   background: var(--color-primary);
 }
 
-/* Firefox Scrollbar */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) var(--color-bg-primary);
 }
 
-/* ========================================
-   Selection Styling
-======================================== */
+/* Selection */
 ::selection {
   background: var(--color-primary);
-  color: var(--color-bg-primary);
+  color: #ffffff;
 }
 
 ::-moz-selection {
   background: var(--color-primary);
-  color: var(--color-bg-primary);
+  color: #ffffff;
 }

@@ -152,6 +152,51 @@ const LandingPage = () => {
         </div>
       </section>
 
+      {/* Why Kaja Beram */}
+      <section className="features">
+        <div className="container">
+          <div className="section-header">
+            <h2>چرا کجا برم؟</h2>
+            <p>همه چیز برای پیدا کردن بهترین تجربه</p>
+          </div>
+
+          <div className="features-grid">
+            <div className="feature-card">
+              <div className="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <h3>اطلاعات دقیق مکان</h3>
+              <p>جزئیات کامل و به‌روز از هر مکان تفریحی و گردشگری</p>
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </div>
+              <h3>نظرات واقعی کاربران</h3>
+              <p>تجربه‌های واقعی دیگران رو قبل از بازدید بخون</p>
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+              </div>
+              <h3>پیشنهاد هوشمند</h3>
+              <p>بر اساس سلیقه و تاریخچه‌ات، بهترین جاها رو پیشنهاد می‌دیم</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="cta">
         <div className="container">

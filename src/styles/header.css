@@ -8,20 +8,20 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(10, 10, 10, 0.3);
+  background: rgba(248, 250, 252, 0.3);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  border-bottom: 1px solid rgba(45, 156, 219, 0.1);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 1rem 0;
 }
 
 .app-header.scrolled {
-  background: rgba(10, 10, 10, 0.85);
+  background: rgba(248, 250, 252, 0.85);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  border-bottom: 1px solid rgba(45, 156, 219, 0.2);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   padding: 0.75rem 0;
 } */
 
@@ -31,20 +31,20 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(10, 10, 10, 0.2);
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+  background: rgba(248, 250, 252, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(45, 156, 219, 0.15);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 1rem 0;
 }
 
 .app-header.scrolled {
-  background: rgba(10, 10, 10, 0.6);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+  background: rgba(248, 250, 252, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(45, 156, 219, 0.25);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
   padding: 0.75rem 0;
 }
 
@@ -81,25 +81,25 @@
 .logo-icon {
   width: 32px;
   height: 32px;
-  color: #D4AF37;
+  color: #2D9CDB;
   transition: all 0.3s ease;
-  filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+  filter: drop-shadow(0 0 10px rgba(45,156,219,0.3));
 }
 
 .header-logo:hover .logo-icon {
-  color: #FFD700;
-  filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+  color: #56CCF2;
+  filter: drop-shadow(0 0 20px rgba(45,156,219,0.4));
 }
 
 .logo-text {
   font-size: 1.25rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(31,41,55,0.9);
   transition: all 0.3s ease;
 }
 
 .header-logo:hover .logo-text {
-  color: #D4AF37;
+  color: #2D9CDB;
 }
 
 /* ========================================
@@ -118,7 +118,7 @@
   padding: 0.5rem 1rem;
   font-size: 0.95rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(31,41,55,0.75);
   text-decoration: none;
   border-radius: 10px;
   transition: all 0.3s ease;
@@ -132,15 +132,15 @@
   left: 50%;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #D4AF37 0%, #FFD700 100%);
+  background: linear-gradient(90deg, #2D9CDB 0%, #56CCF2 100%);
   transform: translateX(-50%);
   transition: width 0.3s ease;
   border-radius: 2px;
 }
 
 .nav-link:hover {
-  color: #D4AF37;
-  background: rgba(212, 175, 55, 0.1);
+  color: #2D9CDB;
+  background: rgba(45,156,219,0.08);
 }
 
 .nav-link:hover::before {
@@ -166,8 +166,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(45,156,219,0.08);
+  border: 1px solid rgba(45,156,219,0.2);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -177,20 +177,20 @@
 .btn-icon svg {
   width: 20px;
   height: 20px;
-  stroke: #D4AF37;
+  stroke: #2D9CDB;
   stroke-width: 2;
   transition: all 0.3s ease;
 }
 
 .btn-icon:hover {
-  background: rgba(212, 175, 55, 0.2);
-  border-color: #D4AF37;
+  background: rgba(45,156,219,0.15);
+  border-color: #2D9CDB;
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+  box-shadow: 0 4px 15px rgba(45,156,219,0.25);
 }
 
 .btn-icon:hover svg {
-  stroke: #FFD700;
+  stroke: #56CCF2;
 }
 
 .btn-icon:active {
@@ -210,8 +210,8 @@
   padding: 0.5rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #0a0a0a;
-  background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+  color: #ffffff;
+  background: linear-gradient(135deg, #2D9CDB 0%, #56CCF2 100%);
   border: none;
   border-radius: 10px;
   cursor: pointer;
@@ -221,7 +221,7 @@
 
 .btn-login:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 4px 20px rgba(45,156,219,0.35);
 }
 
 .btn-login:active {
@@ -232,9 +232,9 @@
   padding: 0.5rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #D4AF37;
+  color: #2D9CDB;
   background: transparent;
-  border: 1px solid rgba(212, 175, 55, 0.4);
+  border: 1px solid rgba(45,156,219,0.4);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -242,8 +242,8 @@
 }
 
 .btn-signup:hover {
-  background: rgba(212, 175, 55, 0.1);
-  border-color: #D4AF37;
+  background: rgba(45,156,219,0.08);
+  border-color: #2D9CDB;
   transform: translateY(-2px);
 }
 
@@ -260,8 +260,8 @@
   height: 40px;
   align-items: center;
   justify-content: center;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(45,156,219,0.08);
+  border: 1px solid rgba(45,156,219,0.2);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -271,13 +271,13 @@
 .mobile-menu-toggle svg {
   width: 24px;
   height: 24px;
-  stroke: #D4AF37;
+  stroke: #2D9CDB;
   stroke-width: 2;
 }
 
 .mobile-menu-toggle:hover {
-  background: rgba(212, 175, 55, 0.2);
-  border-color: #D4AF37;
+  background: rgba(45,156,219,0.15);
+  border-color: #2D9CDB;
 }
 
 /* ========================================
@@ -313,17 +313,17 @@
     left: 0;
     right: 0;
     flex-direction: column;
-    background: rgba(10, 10, 10, 0.95);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    background: rgba(248,250,252,0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(45,156,219,0.2);
     padding: 1rem;
     gap: 0.5rem;
     transform: translateY(-100%);
     opacity: 0;
     visibility: hidden;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
   }
 
   .header-nav.mobile-open {

@@ -112,6 +112,29 @@
   margin: 0 auto;
 }
 
+.profile-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  background: rgba(45, 156, 219, 0.1);
+  font-size: 2.5rem;
+}
+
+/* حالت خطای کامل بارگذاری پروفایل، همراه با دکمه تلاش مجدد */
+.profile-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.profile-error-state .error-message {
+  margin-bottom: 0;
+}
+
 .spinner {
   width: 32px;
   height: 32px;

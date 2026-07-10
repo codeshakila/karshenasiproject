@@ -33,12 +33,15 @@ import Explore from "./pages/Explore";
 import Faves from "./pages/Faves";
 import TravelHistory from "./pages/TravelHistory";
 import CreateEvent from "./pages/CreateEvent";
+import NotFound from "./pages/NotFound";
+import ErrorBoundary from "./components/Common/ErrorBoundary";
 const PrivateRoute = ({ children }) => {
   return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
 };
 
 function App() {
   return (
+    <ErrorBoundary>
     <Router>
       <Routes>
         <Route path="/home" element={<Home />} />
@@ -88,8 +91,11 @@ function App() {
             </PrivateRoute>
           }
         />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
+    </ErrorBoundary>
   );
 }
 

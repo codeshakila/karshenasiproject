@@ -1,477 +1,124 @@
 // src/services/locationService.js
-const API_BASE_URL = 'http://127.0.0.1:8000';
+import apiRequest, { ApiError } from "./apiClient";
 
 class LocationService {
   // دریافت لیست لوکیشن‌ها با فیلترها
   async getRecreationalLocations() {
-    try {
-      const user_type = localStorage.getItem('user_type');
-      if (user_type !== "serviceprovider") {
-        throw new Error("شما خدمات دهنده نیستید!");
-      }
-      const response = await fetch(
-        `${API_BASE_URL}/location/locations`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        }
-      );
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'خطا در دریافت اطلاعات');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('خطا در دریافت لوکیشن‌ها:', error);
-      throw error;
+    const userType = localStorage.getItem("user_type");
+    if (userType !== "serviceprovider") {
+      throw new ApiError("شما خدمات دهنده نیستید!", 403, null);
     }
+    return apiRequest("/location/locations", { method: "GET" });
   }
+
   async getLocationTable() {
-  try {
-    const accessToken = localStorage.getItem('access_token');
-    if (!accessToken) {
-      throw new Error('برای دسترسی باید وارد شوید');
-    }
-
-    const response = await fetch(`${API_BASE_URL}/home/locationTable/`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'خطا در دریافت اطلاعات');
-    }
-
-    return data;
-  } catch (error) {
-    throw error;
+    return apiRequest("/home/locationTable/", { method: "GET" });
   }
-}
-async getAllLocation() {
-  try {
-    const accessToken = localStorage.getItem('access_token');
 
-    if (!accessToken) {
-      throw new Error('برای مشاهده محتوا باید وارد شوید');
-    }
-
-    const response = await fetch(`${API_BASE_URL}/home/locationTable/`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'خطا در دریافت لوکیشن‌ها');
-    }
-
-    return data;
-
-  } catch (error) {
-    throw error;
+  async getAllLocation() {
+    return apiRequest("/home/locationTable/", { method: "GET" });
   }
-}
 
-  async validateUser(){
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      if (!accessToken) {
-        throw new Error('برای دسترسی به این بخش باید وارد شوید');
-      }
-
-      const response = await fetch(`${API_BASE_URL}/accounts/authenticate`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || data.detail || 'خطا در اعتبارسنجی کاربر');
-      }
-
-      return {
-        isValid: true,
-        data: data
-      };
-    } catch (error) {
-      console.error('خطا در اعتبارسنجی:', error);
-      throw error;
-    }
+  async validateUser() {
+    const data = await apiRequest("/accounts/authenticate", { method: "GET" });
+    return { isValid: true, data };
   }
-  // async validateProviderUser() {
-  //   try {
-  //     const accessToken = localStorage.getItem('access_token');
-      
-  //     if (!accessToken) {
-  //       throw new Error('برای دسترسی به این بخش باید وارد شوید');
-  //     }
-
-  //     const response = await fetch(`${API_BASE_URL}/location/locations/create/`, {
-  //       method: 'GET',
-  //       headers: {
-  //         'Authorization': `Bearer ${accessToken}`,
-  //       },
-  //     });
-
-  //     const data = await response.json();
-
-  //     if (!response.ok) {
-  //       throw new Error(data.error || data.detail || 'خطا در اعتبارسنجی کاربر');
-  //     }
-
-  //     return {
-  //       isValid: true,
-  //       data: data
-  //     };
-  //   } catch (error) {
-  //     console.error('خطا در اعتبارسنجی:', error);
-  //     throw error;
-  //   }
-  // }
 
   // ایجاد لوکیشن جدید
   async createLocation(locationData) {
     try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('برای ایجاد مکان باید وارد شوید');
-      }
-
-      const response = await fetch(`${API_BASE_URL}/location/locations/create/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify(locationData),
+      return await apiRequest("/location/locations/create/", {
+        method: "POST",
+        body: locationData,
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 403) {
-          throw new Error('شما خدمات دهنده نیستید!');
-        }
-        throw new Error(data.error || data.detail || 'خطا در ایجاد مکان');
-      }
-
-      return data;
     } catch (error) {
-      console.error('خطا در ایجاد مکان:', error);
+      if (error instanceof ApiError && error.status === 403) {
+        throw new ApiError("شما خدمات دهنده نیستید!", 403, error.data);
+      }
       throw error;
     }
   }
 
-  // async authLocation() {
-  //   try {
-  //     const accessToken = localStorage.getItem('access_token');
-      
-  //     if (!accessToken) {
-  //       throw new Error('برای ایجاد مکان باید وارد شوید');
-  //     }
-
-  //     const response = await fetch(`${API_BASE_URL}/location/locations/provider`, {
-  //       method: 'GET',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         'Authorization': `Bearer ${accessToken}`,
-  //       },
-  //     });
-
-  //     const data = await response.json();
-  //     if (!response.ok) {
-  //       return false;
-  //     }
-  //     return true;
-  //   } catch (error) {
-  //     console.error('خطا در ایجاد مکان:', error);
-  //     throw error;
-  //   }
-  // }
-
   // به‌روزرسانی لوکیشن
   async updateLocation(id, locationData) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('برای ویرایش مکان باید وارد شوید');
-      }
-
-      const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify(locationData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || data.detail || 'خطا در به‌روزرسانی مکان');
-      }
-
-      return data;
-    } catch (error) {
-      console.error('خطا در به‌روزرسانی مکان:', error);
-      throw error;
-    }
+    return apiRequest(`/location/locations/${id}/`, {
+      method: "PUT",
+      body: locationData,
+    });
   }
 
   // حذف لوکیشن
   async deleteLocation(id) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('برای حذف مکان باید وارد شوید');
-      }
-
-      const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-        },
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || data.detail || 'خطا در حذف مکان');
-      }
-
-      return { message: 'مکان با موفقیت حذف شد' };
-    } catch (error) {
-      console.error('خطا در حذف مکان:', error);
-      throw error;
-    }
+    await apiRequest(`/location/locations/${id}/`, { method: "DELETE" });
+    return { message: "مکان با موفقیت حذف شد" };
   }
 
   // جستجوی لوکیشن‌ها
   async searchLocations(query) {
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/location/locations/?search=${encodeURIComponent(query)}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'خطا در جستجو');
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('خطا در جستجو:', error);
-      throw error;
-    }
+    return apiRequest(
+      `/location/locations/?search=${encodeURIComponent(query)}`,
+      { method: "GET" }
+    );
   }
 
   // دریافت جزئیات یک لوکیشن
-  async getLocationDetails(id , latitude , longitude) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/location/locations/${id}/`, {
-        method : "POST",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-        },
-        body: JSON.stringify({ latitude: latitude,
-                                longitude : longitude
-         }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'خطا در دریافت جزئیات');
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('خطا در دریافت جزئیات:', error);
-      throw error;
-    }
+  async getLocationDetails(id, latitude, longitude) {
+    return apiRequest(`/location/locations/${id}/`, {
+      method: "POST",
+      body: { latitude, longitude },
+    });
   }
 
   // فیلتر و مرتب‌سازی لوکیشن‌ها
   async filterLocations(filters = {}) {
-    try {
-      const params = new URLSearchParams();
-      
-      if (filters.search) params.append('search', filters.search);
-      if (filters.status) params.append('status', filters.status);
-      if (filters.verified !== undefined) params.append('verified', filters.verified);
-      if (filters.ordering) params.append('ordering', filters.ordering);
+    const params = new URLSearchParams();
+    if (filters.search) params.append("search", filters.search);
+    if (filters.status) params.append("status", filters.status);
+    if (filters.verified !== undefined)
+      params.append("verified", filters.verified);
+    if (filters.ordering) params.append("ordering", filters.ordering);
 
-      const response = await fetch(
-        `${API_BASE_URL}/location/locations/?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'خطا در فیلتر کردن');
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('خطا در فیلتر کردن:', error);
-      throw error;
-    }
+    return apiRequest(`/location/locations/?${params.toString()}`, {
+      method: "GET",
+    });
   }
 
   async getMyLocations(filters = {}) {
-    try {
-      const queryParams = new URLSearchParams(filters).toString();
-      const response = await fetch(
-        `${API_BASE_URL}/api/locations/my-locations/?${queryParams}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('خطا در دریافت مکان‌های شخصی');
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('خطا در دریافت مکان‌های شخصی:', error);
-      throw error;
-    }
+    const queryParams = new URLSearchParams(filters).toString();
+    return apiRequest(`/api/locations/my-locations/?${queryParams}`, {
+      method: "GET",
+    });
   }
-
-
 
   /**
    * دریافت لیست مکان‌های محبوب کاربر
    */
   async getFavorites() {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(`${API_BASE_URL}/location/favorites/`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در دریافت لیست علاقه‌مندی‌ها');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error fetching favorites:', error);
-      throw error;
-    }
+    return apiRequest("/location/favorites/", { method: "GET" });
   }
 
   /**
    * اضافه یا حذف کردن مکان از علاقه‌مندی‌ها
-   * @param {number} locationId - شناسه مکان
-   * @returns {Promise} - نتیجه عملیات
    */
   async toggleFavorite(locationId) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/locations/${locationId}/toggle-favorite/`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در تغییر وضعیت علاقه‌مندی');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error toggling favorite:', error);
-      throw error;
-    }
+    return apiRequest(`/location/locations/${locationId}/toggle-favorite/`, {
+      method: "POST",
+    });
   }
 
   /**
    * بررسی اینکه آیا مکان در لیست علاقه‌مندی‌ها هست یا نه
-   * @param {number} locationId - شناسه مکان
-   * @returns {Promise<boolean>}
+   * این متد عمدا خطا throw نمی‌کنه چون فقط برای نشون دادن یک آیکون استفاده میشه
    */
   async isFavorite(locationId) {
     try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        return false;
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/locations/${locationId}/is-favorite/`,
-        {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
+      if (!localStorage.getItem("access_token")) return false;
+      const data = await apiRequest(
+        `/location/locations/${locationId}/is-favorite/`,
+        { method: "GET" }
       );
-
-      if (!response.ok) {
-        return false;
-      }
-
-      const data = await response.json();
-      return data.is_favorite || false;
+      return data?.is_favorite || false;
     } catch (error) {
-      console.error('Error checking favorite status:', error);
       return false;
     }
   }
@@ -480,452 +127,106 @@ async getAllLocation() {
    * دریافت آمار علاقه‌مندی‌های کاربر
    */
   async getFavoritesStats() {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(`${API_BASE_URL}/location/favorites/stats/`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('خطا در دریافت آمار');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error fetching favorites stats:', error);
-      throw error;
-    }
+    return apiRequest("/location/favorites/stats/", { method: "GET" });
   }
-
 
   /**
    * دریافت تاریخچه سفرهای کاربر
    */
   async getTravelHistory(params = {}) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const queryParams = new URLSearchParams(params).toString();
-      const response = await fetch(
-        `${API_BASE_URL}/location/travels/history/?${queryParams}`,
-        {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در دریافت تاریخچه سفرها');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error fetching travel history:', error);
-      throw error;
-    }
+    const queryParams = new URLSearchParams(params).toString();
+    return apiRequest(`/location/travels/history/?${queryParams}`, {
+      method: "GET",
+    });
   }
 
   /**
    * دریافت آمار کلی سفرهای کاربر
    */
   async getTravelStats() {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/travels/stats/`,
-        {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در دریافت آمار سفرها');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error fetching travel stats:', error);
-      throw error;
-    }
+    return apiRequest("/location/travels/stats/", { method: "GET" });
   }
 
   /**
    * افزودن یادداشت به سفر
-   * @param {number} travelId - شناسه سفر
-   * @param {object} noteData - اطلاعات یادداشت
    */
   async addTravelNote(travelId, noteData) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/travels/${travelId}/`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ notes: noteData.notes }),
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در افزودن یادداشت');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error adding travel note:', error);
-      throw error;
-    }
+    return apiRequest(`/location/travels/${travelId}/`, {
+      method: "PATCH",
+      body: { notes: noteData.notes },
+    });
   }
 
   /**
    * امتیازدهی به تجربه سفر
-   * @param {number} travelId - شناسه سفر
-   * @param {number} rating - امتیاز (1-5)
    */
   async rateTravelExperience(travelId, rating) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      if (rating < 1 || rating > 5) {
-        throw new Error('امتیاز باید بین 1 تا 5 باشد');
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/travels/${travelId}/`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ rating: rating }),
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در ثبت امتیاز');
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error rating travel experience:', error);
-      throw error;
+    if (rating < 1 || rating > 5) {
+      throw new ApiError("امتیاز باید بین ۱ تا ۵ باشد", null, null);
     }
+    return apiRequest(`/location/travels/${travelId}/`, {
+      method: "PATCH",
+      body: { rating },
+    });
   }
 
   /**
    * حذف سفر از تاریخچه
-   * @param {number} travelId - شناسه سفر
    */
   async deleteTravelHistory(travelId) {
-    try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/travels/${travelId}/`,
-        {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در حذف سفر');
-      }
-
-      return { message: 'سفر با موفقیت حذف شد' };
-    } catch (error) {
-      console.error('Error deleting travel history:', error);
-      throw error;
-    }
+    await apiRequest(`/location/travels/${travelId}/`, { method: "DELETE" });
+    return { message: "سفر با موفقیت حذف شد" };
   }
-async increaseMediaView(mediaId) {
-  try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
 
-      const response = await fetch(
-        `${API_BASE_URL}/location/media/${mediaId}/view/`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در مشاهده');
-      }
-      const data = await response.json();
-      console.log(data)
-      return data;
-    } catch (error) {
-      console.error('Error deleting travel history:', error);
-      throw error;
-    }
-}
-
-
-async toggleLike(mediaId) {
-  try {
-      const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-
-      const response = await fetch(
-        `${API_BASE_URL}/location/media/${mediaId}/like/`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('توکن منقضی شده است. لطفا دوباره وارد شوید');
-        }
-        throw new Error('خطا در حذف لایک');
-      }
-      const data = await response.json();
-
-      return data;
-    } catch (error) {
-      console.error('Error deleting travel history:', error);
-      throw error;
-    }
-}
-
-async addToVisitedLocations(locationId) {
-  const accessToken = localStorage.getItem('access_token');
-      
-      if (!accessToken) {
-        throw new Error('لطفا ابتدا وارد شوید');
-      }
-  const response = await fetch(
-        `${API_BASE_URL}/location/locations/${locationId}/visit/`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${accessToken}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error('خطا در ثبت بازدید مکان');
+  async increaseMediaView(mediaId) {
+    return apiRequest(`/location/media/${mediaId}/view/`, { method: "POST" });
   }
-  return response.json();
-};
 
-
-
-
-async getVisitedLocations(){
-  const accessToken = localStorage.getItem('access_token');
-  if (!accessToken) {
-    throw new Error('لطفا ابتدا وارد شوید');
+  async toggleLike(mediaId) {
+    return apiRequest(`/location/media/${mediaId}/like/`, { method: "POST" });
   }
-  const response = await fetch(
-        `${API_BASE_URL}/location/locations/visited/`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${accessToken}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error('خطا در دریافت مکان‌های بازدید شده');
-  }
-  return response.json();
-};
 
-async getEventOfVisitedLocations(){
-  const accessToken = localStorage.getItem('access_token');
-  if (!accessToken) {
-    throw new Error('لطفا ابتدا وارد شوید');
-  }
-  const response = await fetch(`${API_BASE_URL}/location/locations/event/`, {
-      method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            // If using JWT auth:
-            Authorization: `Bearer ${accessToken}`,
-
-          },
-        }
-      );
-  if (!response.ok) {
-    throw new Error('خطا در دریافت مکان‌های بازدید شده');
-  }
-  return response.json();
-};
-
-async getSearchResult(query) {
-    const accessToken = localStorage.getItem("access_token");
-    if (!accessToken) {
-      throw new Error("لطفا ابتدا وارد شوید");
-    }
-
-    const response = await fetch(`${API_BASE_URL}/home/document/`, {
+  async addToVisitedLocations(locationId) {
+    return apiRequest(`/location/locations/${locationId}/visit/`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ query }),
     });
-
-    if (!response.ok) {
-      throw new Error("خطا در دریافت مکان‌ها");
-    }
-
-    return response.json(); // returns array of locations
   }
 
-async createEvent(location , text){
-  const accessToken = localStorage.getItem("access_token");
-    if (!accessToken) {
-      throw new Error("لطفا ابتدا وارد شوید");
-    }
-  const response = await fetch(`${API_BASE_URL}/location/locations/createevent/`, {
+  async getVisitedLocations() {
+    return apiRequest("/location/locations/visited/", { method: "GET" });
+  }
+
+  async getEventOfVisitedLocations() {
+    return apiRequest("/location/locations/event/", { method: "GET" });
+  }
+
+  async getSearchResult(query) {
+    return apiRequest("/home/document/", {
       method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            // If using JWT auth:
-            Authorization: `Bearer ${accessToken}`,
+      body: { query },
+    });
+  }
 
-          },
-          body : JSON.stringify({location , text})
-        }
-      );
-    if (!response.ok) {
-      throw new Error("خطا در دریافت مکان‌ها");
-    }
-
-    return response.json();
-}
-
-async addRateToLocation(locationId , rate){
-    const accessToken = localStorage.getItem("access_token");
-    if (!accessToken) {
-      throw new Error("لطفا ابتدا وارد شوید");
-    }
-    const response = await fetch(`${API_BASE_URL}/location/locations/rate/`, {
+  async createEvent(location, text) {
+    return apiRequest("/location/locations/createevent/", {
       method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
+      body: { location, text },
+    });
+  }
 
-          },
-          body : JSON.stringify({locationId , rate})
-        }
-      );
-    if (!response.ok) {
-      throw new Error("خطا در ثبت امتیاز");
-    }
-
-    return response.json();    
-}
-
-async getRateOfLocationByUser(locationId){
-    const accessToken = localStorage.getItem("access_token");
-    if (!accessToken) {
-      throw new Error("لطفا ابتدا وارد شوید");
-    }
-    const response = await fetch(`${API_BASE_URL}/home/rateoflocation/`, {
+  async addRateToLocation(locationId, rate) {
+    return apiRequest("/location/locations/rate/", {
       method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
+      body: { locationId, rate },
+    });
+  }
 
-          },
-          body : JSON.stringify({"location" : locationId})
-        }
-      );
-    if (!response.ok) {
-      throw new Error("خطا در ثبت امتیاز");
-    }
-
-    return response.json();    
+  async getRateOfLocationByUser(locationId) {
+    return apiRequest("/home/rateoflocation/", {
+      method: "POST",
+      body: { location: locationId },
+    });
+  }
 }
-
-
-}
-
-
-
-
 
 export default new LocationService();

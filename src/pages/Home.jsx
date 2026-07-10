@@ -4,9 +4,7 @@ import Footer from "../components/Layout/Footer";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
 import locationService from "../services/locationService";
-import maImage from "../img/ma1.jpg";
-import cafeImage from "../img/rash.png";
-import cinemaImge from "../img/hs.jpg";
+
 const Home = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -20,32 +18,9 @@ const Home = () => {
   const [error, setError] = useState(null);
   const [events, setEvents] = useState([]);
 
-  const [discountedPlaces] = useState([
-    {
-      id: 1,
-      title: "موج های آبی",
-      location: "مشهد",
-      discount: "40%",
-      image: maImage,
-      expires: "امروز",
-    },
-    {
-      id: 2,
-      title: "سینما هویزه",
-      location: "مشهد",
-      discount: "25%",
-      image: cinemaImge,
-      expires: "2 روز",
-    },
-    {
-      id: 3,
-      title: "کافه راش",
-      location: "شاندیز",
-      discount: "35%",
-      image: cafeImage,
-      expires: "5 ساعت",
-    },
-  ]);
+  const [discountedPlaces, setDiscountedPlaces] = useState([]);
+  const [loadingDiscounts, setLoadingDiscounts] = useState(true);
+  const [discountError, setDiscountError] = useState(null);
 
   const checkProviderAccess = async () => {
     try {
@@ -84,10 +59,26 @@ const Home = () => {
     }
   };
 
+  const fetchDiscountedPlaces = async () => {
+    setLoadingDiscounts(true);
+    try {
+      const data = await locationService.getDiscountedPlaces();
+      setDiscountedPlaces(data);
+      setDiscountError(null);
+    } catch (err) {
+      console.error("خطا در دریافت مکان‌های تخفیف‌دار:", err);
+      setDiscountError("دریافت اطلاعات تخفیف‌ها با مشکل مواجه شد");
+      setDiscountedPlaces([]);
+    } finally {
+      setLoadingDiscounts(false);
+    }
+  };
+
   useEffect(() => {
     checkProviderAccess();
     fetchUserHistory();
     fetchEventofVisitedLocations();
+    fetchDiscountedPlaces();
   }, [navigate]);
 
   // Handle search submit
@@ -351,31 +342,64 @@ const Home = () => {
               <p>پیشنهادهای ویژه‌ای که ممکنه دوست داشته باشی</p>
             </div>
 
-            <div className="discount-slider">
-              {discountedPlaces.map((item) => (
-                <div key={item.id} className="discount-card">
-                  <div className="discount-image">
-                    <img src={item.image} alt={item.title} />
+            {loadingDiscounts && (
+              <div className="loading-container">
+                <div className="loading-spinner"></div>
+                <div className="loading-label">در حال دریافت تخفیف‌ها</div>
+              </div>
+            )}
 
-                    <span className="discount-badge">
-                      {item.discount} تخفیف
-                    </span>
-                  </div>
+            {!loadingDiscounts && discountError && (
+              <div className="error-message">{discountError}</div>
+            )}
 
-                  <div className="discount-content">
-                    <h3>{item.title}</h3>
+            {!loadingDiscounts &&
+              !discountError &&
+              (discountedPlaces.length > 0 ? (
+                <div className="discount-slider">
+                  {discountedPlaces.map((item) => (
+                    <div key={item.id} className="discount-card">
+                      <div className="discount-image">
+                        <img
+                          src={
+                            item.image_url ||
+                            item.image ||
+                            `https://api.dicebear.com/7.x/shapes/svg?seed=${item.id}`
+                          }
+                          alt={item.title}
+                          loading="lazy"
+                        />
 
-                    <p>{item.location}</p>
+                        <span className="discount-badge">
+                          {item.discount} تخفیف
+                        </span>
+                      </div>
 
-                    <div className="discount-footer">
-                      <span>⏳ {item.expires}</span>
+                      <div className="discount-content">
+                        <h3>{item.title}</h3>
 
-                      <button>مشاهده</button>
+                        <p>{item.location}</p>
+
+                        <div className="discount-footer">
+                          <span>⏳ {item.expires}</span>
+
+                          <button
+                            onClick={() =>
+                              navigate(`/locations/${item.id}`)
+                            }
+                          >
+                            مشاهده
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <p>در حال حاضر تخفیفی فعال نیست!</p>
                 </div>
               ))}
-            </div>
           </div>
         </section>
       </main>

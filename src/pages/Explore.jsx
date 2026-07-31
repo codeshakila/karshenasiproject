@@ -87,29 +87,6 @@ const Explore = () => {
   const selectedMedia = allMedia.find((item) => item.id === selectedMediaId);
 
   // ─── Auth check ────────────────────────────────────────────────────────────
-  useEffect(() => {
-    const checkProviderAccess = async () => {
-      try {
-        await locationService.validateUser();
-        setLoading(true);
-        const user_type = localStorage.getItem("user_type");
-        if (user_type === "serviceprovider") {
-          setErrorMessage("شما دسترسی به این بخش ندارید");
-          navigate("/home1");
-          return;
-        } else if (user_type !== "serviceuser") {
-          navigate("/landing");
-        }
-      } catch (error) {
-        setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-        navigate("/landing");
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkProviderAccess();
-  }, [navigate]);
-
   // ─── Fetch ──────────────────────────────────────────────────────────────────
   useEffect(() => {
     fetchMediaContent();

@@ -74,29 +74,6 @@ const Home1 = () => {
   ]);
 
   useEffect(() => {
-    const checkProviderAccess = async () => {
-      try {
-        await locationService.validateUser();
-        setLoading(true);
-
-        const user_type = localStorage.getItem("user_type");
-        if (user_type !== "serviceprovider") {
-          setErrorMessage("شما دسترسی به این بخش ندارید");
-          navigate("/home");
-          return;
-        }
-      } catch (error) {
-        setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-        navigate("/landing");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkProviderAccess();
-  }, [navigate]);
-
-  useEffect(() => {
     fetchData();
     fetchRankings();
   }, []);

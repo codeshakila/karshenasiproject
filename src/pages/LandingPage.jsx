@@ -250,19 +250,6 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="cta">
-        <div className="container">
-          <div className="cta-content">
-            <h2>آماده شروع هستید؟</h2>
-            <p>همین الان عضو شوید و مکان‌های جذاب شهرتون رو کشف کنید</p>
-            <button className="btn-large" onClick={handleEnterSite}>
-              شروع کنید
-            </button>
-          </div>
-        </div>
-      </section>
-
       <Footer />
     </div>
   );

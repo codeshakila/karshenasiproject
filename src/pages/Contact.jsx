@@ -20,6 +20,7 @@ const ContactUs = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  /* Front-end access is intentionally unrestricted.
   useEffect(() => {
     const checkProviderAccess = async () => {
       try {
@@ -45,7 +46,7 @@ const ContactUs = () => {
     };
 
     checkProviderAccess();
-  }, [navigate]);
+  }, [navigate]); */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({

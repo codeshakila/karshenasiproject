@@ -43,9 +43,6 @@ const CustomerProfile = () => {
       });
     } catch (error) {
       setErrorMessage(error.message || 'خطا در دریافت اطلاعات پروفایل');
-      if (error.message.includes('توکن')) {
-        setTimeout(() => navigate('/login'), 2000);
-      }
     } finally {
       setLoading(false);
     }

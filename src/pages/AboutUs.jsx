@@ -11,6 +11,7 @@ const AboutUs = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   
+  /* Front-end access is intentionally unrestricted.
   useEffect(() => {
     const checkProviderAccess = async () => {
       try {
@@ -31,12 +32,12 @@ const AboutUs = () => {
     };
 
     checkProviderAccess();
-  }, [navigate]);
+  }, [navigate]); */
   const usertype = localStorage.getItem("user_type");
 
   return (
     <>
-    {usertype === "serviceuser" && <Header />}
+    {usertype !== "serviceprovider" && <Header />}
     {usertype === "serviceprovider" && <Header1 />}
 
     <div className="aboutus-page">

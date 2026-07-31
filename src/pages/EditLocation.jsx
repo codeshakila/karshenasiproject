@@ -33,6 +33,7 @@ const EditLocation = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  /* Front-end access is intentionally unrestricted.
   useEffect(() => {
     const checkProviderAccess = async () => {
       try {
@@ -56,7 +57,7 @@ const EditLocation = () => {
     };
 
     checkProviderAccess();
-  }, [navigate]);
+  }, [navigate]); */
 
   useEffect(() => {
     fetchLocationData();

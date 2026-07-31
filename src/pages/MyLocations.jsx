@@ -13,6 +13,7 @@ const MyLocations = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [sortBy, setSortBy] = useState('created_at');
     const [filterStatus, setFilterStatus] = useState('all');
+    /* Front-end access is intentionally unrestricted.
     useEffect(() => {
   const checkProviderAccess = async () => {
     try {
@@ -41,7 +42,7 @@ const MyLocations = () => {
   };
 
   checkProviderAccess();
-}, [navigate]);
+}, [navigate]); */
     useEffect(() => {
         fetchMyLocations();
     }, [sortBy, filterStatus]);
@@ -60,16 +61,7 @@ const MyLocations = () => {
 
             setLocations(data);
         } catch (error) {
-            if(error.message == "Given token not valid for any token type"){
-                alert("گوساله لاگین کن");
-                navigate(`/landing`);
-                
-            }else if(error.message == "شما خدمات دهنده نیستید!"){
-                navigate(`/home`)
-            }
-            else{
-                setError(error.message);
-            }
+            setError(error.message);
         } finally {
             setLoading(false);
         }

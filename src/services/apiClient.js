@@ -14,24 +14,6 @@ export class ApiError extends Error {
   }
 }
 
-function clearSession() {
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
-  localStorage.removeItem("user_id");
-  localStorage.removeItem("user_type");
-}
-
-// هر جای اپ که 401 بگیریم یعنی توکن نامعتبره؛ کاربر رو با یه پیام مشخص به لاگین می‌فرستیم
-function handleUnauthorized() {
-  clearSession();
-  if (
-    typeof window !== "undefined" &&
-    !window.location.pathname.startsWith("/login")
-  ) {
-    window.location.href = "/login?expired=1";
-  }
-}
-
 /**
  * @param {string} path - مسیر نسبی API، مثل '/accounts/profile'
  * @param {object} options
@@ -43,7 +25,7 @@ function handleUnauthorized() {
  */
 export async function apiRequest(
   path,
-  { method = "GET", body, formData, auth = true, requireAuth = true, headers = {} } = {}
+  { method = "GET", body, formData, auth = true, requireAuth = false, headers = {} } = {}
 ) {
   const finalHeaders = { ...headers };
   let requestBody;
@@ -97,9 +79,8 @@ export async function apiRequest(
     const serverMessage = data && (data.error || data.detail || data.message);
 
     if (response.status === 401) {
-      handleUnauthorized();
       throw new ApiError(
-        serverMessage || "نشست شما منقضی شده است. لطفا دوباره وارد شوید",
+        serverMessage || "انجام این عملیات از سمت سرور نیاز به احراز هویت دارد",
         401,
         data
       );

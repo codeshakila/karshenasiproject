@@ -19,7 +19,6 @@ import ProviderProfile from "./components/Profile/ProviderProfile";
 import Logout from "./components/Auth/Logout";
 import CustomerProfile from "./components/Profile/CustomerProfile";
 import CreateLocation from "./pages/CreateLocation";
-import authService from "./services/authService";
 import MyLocations from "./pages/MyLocations";
 import EditLocation from "./pages/EditLocation";
 import LandingPage from "./pages/LandingPage";
@@ -35,10 +34,6 @@ import TravelHistory from "./pages/TravelHistory";
 import CreateEvent from "./pages/CreateEvent";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "./components/Common/ErrorBoundary";
-const PrivateRoute = ({ children }) => {
-  return authService.isAuthenticated() ? children : <Navigate to="/landing" />;
-};
-
 function App() {
   return (
     <ErrorBoundary>
@@ -65,32 +60,9 @@ function App() {
         <Route path="/logout" element={<Logout />} />
         <Route path="/createevent" element={<CreateEvent />} />
 
-        <Route
-          path="/create-location"
-          element={
-            <PrivateRoute>
-              <CreateLocation />
-            </PrivateRoute>
-          }
-        />
-
-        <Route
-          path="/my-locations"
-          element={
-            <PrivateRoute>
-              <MyLocations />
-            </PrivateRoute>
-          }
-        />
-
-        <Route
-          path="/edit-location"
-          element={
-            <PrivateRoute>
-              <EditLocation />
-            </PrivateRoute>
-          }
-        />
+        <Route path="/create-location" element={<CreateLocation />} />
+        <Route path="/my-locations" element={<MyLocations />} />
+        <Route path="/edit-location/:id" element={<EditLocation />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

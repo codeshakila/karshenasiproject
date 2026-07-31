@@ -11,31 +11,6 @@ const CreateLocation = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  useEffect(() => {
-    const checkProviderAccess = async () => {
-      try {
-        await locationService.validateUser();
-        setLoading(true);
-
-        const user_type = localStorage.getItem("user_type");
-        if (user_type === "serviceuser") {
-          setErrorMessage("شما دسترسی به این بخش ندارید");
-          navigate("/home");
-          return;
-        } else if (user_type !== "serviceprovider") {
-          navigate("/landing");
-        }
-      } catch (error) {
-        setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-        navigate("/landing");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkProviderAccess();
-  }, [navigate]);
-
   // useEffect(() => {
   //   window.scrollTo(0, 0);
   // }, []);

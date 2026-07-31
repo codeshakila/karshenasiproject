@@ -48,9 +48,7 @@ const Header = () => {
         {/* Navigation - Center */}
         <nav className={`header-nav ${mobileMenuOpen ? 'mobile-open' : ''}`}>
           <a href="/home" className="nav-link">خانه</a>
-          {isAuthenticated && (
-            <a href="/explore" className="nav-link">اکسپلور</a>
-          )}
+          <a href="/explore" className="nav-link">اکسپلور</a>
           <a href="/trips" className="nav-link">پلن سفر</a>
           <a href="/faves" className="nav-link">علاقه‌مندی‌ها</a>
           <a href="/travel-history" className="nav-link">سابقه</a>

@@ -21,12 +21,6 @@ const ResetPassword = () => {
   const [successMessage, setSuccessMessage] = useState('');
 
   // بررسی لاگین بودن کاربر
-  useEffect(() => {
-    if (!authService.isAuthenticated()) {
-      navigate('/login');
-    }
-  }, [navigate]);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({

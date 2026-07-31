@@ -22,24 +22,6 @@ const Home = () => {
   const [loadingDiscounts, setLoadingDiscounts] = useState(true);
   const [discountError, setDiscountError] = useState(null);
 
-  const checkProviderAccess = async () => {
-    try {
-      await locationService.validateUser();
-      setLoading(true);
-
-      const user_type = localStorage.getItem("user_type");
-      if (user_type === "serviceprovider") {
-        setErrorMessage("شما دسترسی به این بخش ندارید");
-        navigate("/home1");
-        return;
-      }
-    } catch (error) {
-      // کاربر مهمان (بدون ورود) هم اجازه دارد صفحه home را ببیند
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const fetchUserHistory = async () => {
     try {
       // TODO: فراخوانی API برای دریافت تاریخچه و پیشنهادات
@@ -75,7 +57,6 @@ const Home = () => {
   };
 
   useEffect(() => {
-    checkProviderAccess();
     fetchUserHistory();
     fetchEventofVisitedLocations();
     fetchDiscountedPlaces();

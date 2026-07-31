@@ -27,6 +27,7 @@ const ProviderProfile = () => {
     business_address: '',
     business_description: '',
   });
+  /* Front-end access is intentionally unrestricted.
   useEffect(() => {
   const checkProviderAccess = async () => {
     try {
@@ -55,7 +56,7 @@ const ProviderProfile = () => {
   };
 
   checkProviderAccess();
-}, [navigate]);
+}, [navigate]); */
   useEffect(() => {
     fetchProfile();
   }, []);

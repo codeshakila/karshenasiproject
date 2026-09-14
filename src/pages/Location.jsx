@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import locationService from "../services/locationService";
-import apiRequest from "../services/apiClient";
+import apiRequest, { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/location.css";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
-import { useNavigate } from "react-router-dom";
 
 const LocationPage = () => {
   const { id } = useParams();
@@ -18,7 +17,6 @@ const LocationPage = () => {
   const [rate, setRate] = useState();
   const [rateSubmit, setRateSubmit] = useState(false);
   const currentUserType = localStorage.getItem("user_type");
-  const navigate = useNavigate();
 
   const fetchLocation = async () => {
     try {
@@ -35,7 +33,7 @@ const LocationPage = () => {
       }
       setLocation(data);
     } catch (err) {
-      setError(err.message);
+      setError(getFriendlyErrorMessage(err, "دریافت اطلاعات مکان انجام نشد"));
     } finally {
       setLoading(false);
     }
@@ -53,6 +51,7 @@ const LocationPage = () => {
       },
       (error) => {
         console.error("Error getting location:", error);
+        setError("دسترسی به موقعیت مکانی ممکن نیست؛ می‌توانید بدون آن ادامه دهید.");
       }
     );
   } else {
@@ -61,7 +60,7 @@ const LocationPage = () => {
 
 
     } catch (err) {
-      setError(err.message);
+      setError(getFriendlyErrorMessage(err, "دریافت موقعیت مکانی انجام نشد"));
     } finally {
       setLoading(false);
     }

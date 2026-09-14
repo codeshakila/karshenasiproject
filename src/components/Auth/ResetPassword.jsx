@@ -1,8 +1,9 @@
 // src/components/Auth/ResetPassword.jsx
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -87,7 +88,9 @@ const ResetPassword = () => {
       setSuccessMessage('احراز هویت موفق! اکنون رمز عبور جدید را وارد کنید.');
     } catch (error) {
       console.error('❌ خطا در احراز هویت:', error);
-      setErrorMessage(error.message || 'نام کاربری یا رمز عبور اشتباه است.');
+      setErrorMessage(
+        getFriendlyErrorMessage(error, 'نام کاربری یا رمز عبور اشتباه است')
+      );
     } finally {
       setVerifying(false);
     }
@@ -121,7 +124,9 @@ const ResetPassword = () => {
       }, 2000);
     } catch (error) {
       console.error('❌ خطا در تغییر رمز:', error);
-      setErrorMessage(error.message || 'خطا در تغییر رمز عبور.');
+      setErrorMessage(
+        getFriendlyErrorMessage(error, 'تغییر رمز عبور انجام نشد')
+      );
     } finally {
       setLoading(false);
     }

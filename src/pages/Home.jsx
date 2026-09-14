@@ -4,6 +4,7 @@ import Footer from "../components/Layout/Footer";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -72,7 +73,7 @@ const Home = () => {
       setShowSuggestions(true);
       setError(null);
     } catch (err) {
-      setError(err.message);
+      setError(getFriendlyErrorMessage(err, "جستجو انجام نشد"));
       setSuggestions([]);
     } finally {
       setLoading(false); // stop loading

@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import Footer from "../components/Layout/Footer";
 import "../styles/contactus.css";
-import locationService from "../services/locationService";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
 
@@ -14,10 +12,7 @@ const ContactUs = () => {
     message: "",
   });
 
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   /* Front-end access is intentionally unrestricted.
@@ -118,10 +113,10 @@ const ContactUs = () => {
     }, 1500);
   };
   const usertype = localStorage.getItem("user_type");
+  const isProvider = ["provider", "serviceprovider"].includes(usertype);
   return (
     <>
-    {usertype === "serviceuser" && <Header />}
-    {usertype === "serviceprovider" && <Header1 />}
+    {isProvider ? <Header1 /> : <Header />}
 
     <div className="contactus-page">
       <main className="contactus-main">

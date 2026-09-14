@@ -1,6 +1,18 @@
 // src/services/authService.js
 import apiRequest, { ApiError } from "./apiClient";
 
+export const normalizeUserType = (userType) => {
+  const normalized = String(userType || "user").toLowerCase();
+  return ["provider", "serviceprovider", "service-provider"].includes(normalized)
+    ? "provider"
+    : "user";
+};
+
+export const toUiUserType = (userType) =>
+  normalizeUserType(userType) === "provider"
+    ? "serviceprovider"
+    : "serviceuser";
+
 class AuthService {
   // ========================================
   // 🔐 احراز هویت اولیه
@@ -11,10 +23,11 @@ class AuthService {
       method: "POST",
       auth: false,
       body: {
-        username: userData.username,
-        email: userData.email,
+        username: String(userData.username || "").trim(),
+        email: String(userData.email || "").trim(),
         password: userData.password,
-        user_type: userData.user_type || "customer",
+        user_type: normalizeUserType(userData.user_type),
+        phone_number: String(userData.phone_number || "").trim(),
       },
     });
   }
@@ -24,9 +37,9 @@ class AuthService {
       method: "POST",
       auth: false,
       body: {
-        username: credentials.username,
+        username: String(credentials.username || "").trim(),
         password: credentials.password,
-        user_type: credentials.user_type || "customer",
+        user_type: normalizeUserType(credentials.user_type),
       },
     });
   }

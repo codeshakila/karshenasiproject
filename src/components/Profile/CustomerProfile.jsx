@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import profileService from '../../services/profileService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 import Header from '../Layout/Header';
 import Footer from '../Layout/Footer';
 // import '../../styles/profile.css';
@@ -42,7 +43,9 @@ const CustomerProfile = () => {
         bio: data.bio || '',
       });
     } catch (error) {
-      setErrorMessage(error.message || 'خطا در دریافت اطلاعات پروفایل');
+      setErrorMessage(
+        getFriendlyErrorMessage(error, 'دریافت اطلاعات پروفایل انجام نشد')
+      );
     } finally {
       setLoading(false);
     }
@@ -80,7 +83,7 @@ const CustomerProfile = () => {
       
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {
-      setErrorMessage(error.message || 'خطا در آپلود تصویر');
+      setErrorMessage(getFriendlyErrorMessage(error, 'آپلود تصویر انجام نشد'));
     } finally {
       setImageLoading(false);
     }
@@ -101,7 +104,9 @@ const CustomerProfile = () => {
       
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {
-      setErrorMessage(error.message || 'خطا در به‌روزرسانی اطلاعات');
+      setErrorMessage(
+        getFriendlyErrorMessage(error, 'به‌روزرسانی اطلاعات انجام نشد')
+      );
     } finally {
       setUpdateLoading(false);
     }

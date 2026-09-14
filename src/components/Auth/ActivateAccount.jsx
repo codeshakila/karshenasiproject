@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import authService from '../../services/authService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 
 const ActivateAccount = () => {
   const [searchParams] = useSearchParams();
@@ -22,7 +23,7 @@ const ActivateAccount = () => {
       }
 
       try {
-        const response = await authService.activateAccount(code);
+        await authService.activateAccount(code);
         setSuccess(true);
         
         // بعد از 3 ثانیه به صفحه لاگین برو
@@ -30,7 +31,9 @@ const ActivateAccount = () => {
           navigate('/login');
         }, 3000);
       } catch (err) {
-        setError(err.message || 'خطا در فعال‌سازی حساب کاربری.');
+        setError(
+          getFriendlyErrorMessage(err, 'فعال‌سازی حساب کاربری انجام نشد')
+        );
       } finally {
         setLoading(false);
       }

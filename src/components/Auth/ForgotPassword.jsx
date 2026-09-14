@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -92,7 +93,9 @@ const ForgotPassword = () => {
 
     } catch (error) {
       console.error('❌ خطا:', error);
-      setErrorMessage(error.message || 'خطا در ارسال کد بازیابی');
+      setErrorMessage(
+        getFriendlyErrorMessage(error, 'ارسال کد بازیابی انجام نشد')
+      );
     } finally {
       setLoading(false);
       console.log('⏹️ loading به false تغییر کرد');
@@ -130,7 +133,9 @@ const ForgotPassword = () => {
 
     } catch (error) {
       console.error('❌ خطا در تغییر رمز:', error);
-      setErrorMessage(error.message || 'خطا در تغییر رمز عبور');
+      setErrorMessage(
+        getFriendlyErrorMessage(error, 'تغییر رمز عبور انجام نشد')
+      );
     } finally {
       setLoading(false);
     }

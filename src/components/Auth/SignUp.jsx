@@ -1,19 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import authService from "../../services/authService";
+import authService, { toUiUserType } from "../../services/authService";
+import { getFriendlyErrorMessage } from "../../services/apiClient";
 import "../../styles/signup.css";
 
 const SignUp = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const userType = searchParams.get("type");
+  const selectedUserType = toUiUserType(userType);
 
   const [formData, setFormData] = useState({
     username: "",
     email: "",
+    phone_number: "",
     password: "",
     confirmPassword: "",
-    user_type: userType || "serviceuser",
+    user_type: selectedUserType,
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -24,10 +27,8 @@ const SignUp = () => {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   useEffect(() => {
-    if (userType) {
-      setFormData((prev) => ({ ...prev, user_type: userType }));
-    }
-  }, [userType]);
+    setFormData((prev) => ({ ...prev, user_type: selectedUserType }));
+  }, [selectedUserType]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -59,6 +60,12 @@ const SignUp = () => {
       newErrors.email = "ایمیل الزامی است";
     } else if (!validateEmail(formData.email)) {
       newErrors.email = "ایمیل معتبر نیست";
+    }
+
+    if (!formData.phone_number.trim()) {
+      newErrors.phone_number = "شماره تماس الزامی است";
+    } else if (!/^\+?[0-9\s()-]{7,20}$/.test(formData.phone_number.trim())) {
+      newErrors.phone_number = "شماره تماس معتبر نیست";
     }
 
     if (!formData.password) {
@@ -94,9 +101,10 @@ const SignUp = () => {
     setSuccessMessage("");
 
     try {
-      const response = await authService.register({
+      await authService.register({
         username: formData.username,
         email: formData.email,
+        phone_number: formData.phone_number,
         password: formData.password,
         user_type: formData.user_type,
       });
@@ -108,7 +116,10 @@ const SignUp = () => {
       }, 2000);
     } catch (error) {
       setErrorMessage(
-        error.message || "خطا در ثبت نام. لطفا دوباره تلاش کنید."
+        getFriendlyErrorMessage(
+          error,
+          "ثبت‌نام انجام نشد. اطلاعات واردشده را بررسی کنید"
+        )
       );
     } finally {
       setLoading(false);
@@ -173,6 +184,23 @@ const SignUp = () => {
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
+            <label htmlFor="user_type" className="form-label">
+              نوع حساب
+            </label>
+            <select
+              id="user_type"
+              name="user_type"
+              className="form-input"
+              value={formData.user_type}
+              onChange={handleChange}
+              disabled={loading}
+            >
+              <option value="serviceuser">کاربر</option>
+              <option value="serviceprovider">ارائه‌دهنده خدمات</option>
+            </select>
+          </div>
+
+          <div className="form-group">
             <label htmlFor="username" className="form-label">
               نام کاربری
             </label>
@@ -208,6 +236,27 @@ const SignUp = () => {
               autoComplete="email"
             />
             {errors.email && <span className="form-error">{errors.email}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="phone_number" className="form-label">
+              شماره تماس
+            </label>
+            <input
+              type="tel"
+              id="phone_number"
+              name="phone_number"
+              className={`form-input ${errors.phone_number ? "input-error" : ""}`}
+              placeholder="مثلاً +989121234567"
+              value={formData.phone_number}
+              onChange={handleChange}
+              disabled={loading}
+              autoComplete="tel"
+              dir="ltr"
+            />
+            {errors.phone_number && (
+              <span className="form-error">{errors.phone_number}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -383,9 +432,12 @@ const SignUp = () => {
 
         <div className="auth-footer">
           حساب کاربری دارید؟
-          <span className="auth-link" onClick={() => {}}>
+          <a
+            href={`/login?type=${formData.user_type}`}
+            className="auth-link"
+          >
             ورود
-          </span>
+          </a>
         </div>
       </div>
     </div>

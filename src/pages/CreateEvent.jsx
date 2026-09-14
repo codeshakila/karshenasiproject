@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import Header from "../components/Layout/Header1";
 import Footer from "../components/Layout/Footer";
 import "../styles/createevent.css";
@@ -34,17 +35,13 @@ const CreateEvent = () => {
     setSuccess(null);
 
     try {
-      const event = await locationService.createEvent(selectedLocation, text);
+      await locationService.createEvent(selectedLocation, text);
 
       setSuccess("رویداد با موفقیت ایجاد شد ✅");
       setSelectedLocation("");   // ✅ use setter, not value
       setText("");
     } catch (err) {
-      if (err.response) {
-        setError(err.response.data.error || "خطا در ایجاد رویداد");
-      } else {
-        setError(err.message || "مشکلی در ارتباط با سرور رخ داد");
-      }
+      setError(getFriendlyErrorMessage(err, "ایجاد رویداد انجام نشد"));
     } finally {
       setLoading(false);
     }

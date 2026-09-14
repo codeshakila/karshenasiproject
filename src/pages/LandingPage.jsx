@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Layout/Footer";
+import authService from "../services/authService";
 import "../styles/landing.css";
 
 /* ================== Data ================== */
@@ -82,7 +83,7 @@ const LandingPage = () => {
   }, []);
 
   const handleEnterSite = () => {
-    navigate("/home");
+    navigate(authService.isAuthenticated() ? "/home" : "/login");
   };
 
   return (
@@ -100,6 +101,12 @@ const LandingPage = () => {
               <span>کجا برم؟</span>
             </div>
             <div className="nav-actions">
+              <button className="btn-outline" onClick={() => navigate("/login")}>
+                ورود
+              </button>
+              <button className="btn-primary" onClick={() => navigate("/signup")}>
+                ثبت‌نام
+              </button>
               <button className="btn-outline" onClick={() => navigate("/aboutus")}>
                 درباره ما
               </button>

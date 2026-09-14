@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Layout/Header1";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/locationForm.css";
 
 const CreateLocation = () => {
@@ -130,7 +131,7 @@ const CreateLocation = () => {
         navigate("/my-locations");
       }, 2000);
     } catch (error) {
-      setErrorMessage(error.message || "خطا در ایجاد مکان");
+      setErrorMessage(getFriendlyErrorMessage(error, "ایجاد مکان انجام نشد"));
     } finally {
       setLoading(false);
     }

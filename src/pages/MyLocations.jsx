@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
+import { getFriendlyErrorMessage } from '../services/apiClient';
 // import '../styles/myLocations.css';
 
 const MyLocations = () => {
@@ -61,7 +62,7 @@ const MyLocations = () => {
 
             setLocations(data);
         } catch (error) {
-            setError(error.message);
+            setError(getFriendlyErrorMessage(error, 'دریافت مکان‌های شما انجام نشد'));
         } finally {
             setLoading(false);
         }

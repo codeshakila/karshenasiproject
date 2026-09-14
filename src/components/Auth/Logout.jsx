@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 
 const Logout = () => {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ const Logout = () => {
     setError('');
 
     try {
-      const response = await authService.logout();
+      await authService.logout();
       
       // نمایش پیام موفقیت
       setMessage('خروج با موفقیت انجام شد');
@@ -31,7 +32,7 @@ const Logout = () => {
 
     } catch (err) {
       console.error('Logout error:', err);
-      setError(err.message || 'خطا در خروج از حساب');
+      setError(getFriendlyErrorMessage(err, 'خروج از حساب انجام نشد'));
       
       // حتی در صورت خطا، کاربر را خارج کن
       localStorage.clear();

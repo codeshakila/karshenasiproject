@@ -4,10 +4,82 @@
 
 export const API_BASE_URL = "http://127.0.0.1:8000";
 
+const FIELD_LABELS = {
+  username: "نام کاربری",
+  password: "رمز عبور",
+  email: "ایمیل",
+  user_type: "نوع کاربر",
+  phone_number: "شماره تماس",
+  non_field_errors: "خطا",
+  detail: "خطا",
+};
+
+const getFieldLabel = (field) =>
+  FIELD_LABELS[field] ||
+  field
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+
+const formatErrorValue = (value) => {
+  if (value === null || value === undefined) return "";
+
+  if (typeof value === "string") {
+    const message = value.trim();
+    if (message === "Failed to fetch") {
+      return "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت یا وضعیت سرور را بررسی کنید";
+    }
+
+    const normalizedMessage = message.toLowerCase();
+    if (
+      normalizedMessage === "invalid credentials" ||
+      normalizedMessage === "invalid username or password"
+    ) {
+      return "نام کاربری یا رمز عبور اشتباه است";
+    }
+    if (normalizedMessage.includes("already exists")) {
+      return "این اطلاعات قبلاً ثبت شده است";
+    }
+
+    return message;
+  }
+
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(formatErrorValue).filter(Boolean).join("، ");
+  }
+
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([field, fieldValue]) => {
+        const message = formatErrorValue(fieldValue);
+        return message ? `${getFieldLabel(field)}: ${message}` : "";
+      })
+      .filter(Boolean)
+      .join(" | ");
+  }
+
+  return "";
+};
+
+export const getFriendlyErrorMessage = (
+  error,
+  fallback = "خطایی رخ داد. لطفاً دوباره تلاش کنید"
+) => {
+  const serverData = error?.data;
+  const rawMessage =
+    serverData &&
+    (serverData.error || serverData.detail || serverData.message || serverData);
+  const message = formatErrorValue(rawMessage || error?.message || error);
+  return message || fallback;
+};
+
 // خطای سفارشی که همیشه پیام قابل‌نمایش به کاربر + کد وضعیت HTTP رو همراه خودش داره
 export class ApiError extends Error {
   constructor(message, status = null, data = null) {
-    super(message);
+    super(formatErrorValue(message) || "خطایی رخ داد. لطفاً دوباره تلاش کنید");
     this.name = "ApiError";
     this.status = status; // null یعنی خطای شبکه (سرور اصلا جواب نداده)
     this.data = data; // بدنه‌ی خام پاسخ سرور (در صورت وجود)
@@ -76,7 +148,9 @@ export async function apiRequest(
   }
 
   if (!response.ok) {
-    const serverMessage = data && (data.error || data.detail || data.message);
+    const serverMessage = formatErrorValue(
+      data && (data.error || data.detail || data.message || data)
+    );
 
     if (response.status === 401) {
       throw new ApiError(

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/locationForm.css";
 
 const EditLocation = () => {
@@ -82,7 +83,7 @@ const EditLocation = () => {
         status: data.status || "open",
       });
     } catch (err) {
-      setError("خطا در بارگذاری اطلاعات مکان");
+      setError(getFriendlyErrorMessage(error, "بارگذاری اطلاعات مکان انجام نشد"));
       console.error(err);
     } finally {
       setLoading(false);
@@ -166,7 +167,7 @@ const EditLocation = () => {
         navigate("/my-locations");
       }, 2000);
     } catch (err) {
-      setError(err.message || "خطا در به‌روزرسانی مکان");
+      setError(getFriendlyErrorMessage(err, "به‌روزرسانی مکان انجام نشد"));
       console.error(err);
     } finally {
       setSubmitting(false);

@@ -1,17 +1,19 @@
 // src/components/Auth/Login.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import authService from "../../services/authService";
+import authService, { toUiUserType } from "../../services/authService";
+import { getFriendlyErrorMessage } from "../../services/apiClient";
 
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const userType = searchParams.get("type");
+  const selectedUserType = toUiUserType(userType);
 
   const [formData, setFormData] = useState({
     username: "",
     password: "",
-    user_type: userType || "serviceuser",
+    user_type: selectedUserType,
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -19,10 +21,8 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (userType) {
-      setFormData((prev) => ({ ...prev, user_type: userType }));
-    }
-  }, [userType]);
+    setFormData((prev) => ({ ...prev, user_type: selectedUserType }));
+  }, [selectedUserType]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -71,24 +71,27 @@ const Login = () => {
         user_type: formData.user_type,
       });
 
+      const uiUserType = toUiUserType(response.user_type || formData.user_type);
+
       localStorage.setItem("access_token", response.access);
       localStorage.setItem("refresh_token", response.refresh);
       localStorage.setItem("user_id", response.user_id);
-      localStorage.setItem("user_type", formData.user_type);
+      localStorage.setItem("user_type", uiUserType);
 
-      if (formData.user_type === "serviceuser") {
+      if (uiUserType === "serviceuser") {
         navigate("/home");
-      } else if (formData.user_type === "serviceprovider") {
+      } else if (uiUserType === "serviceprovider") {
         navigate("/home1");
       } else {
         navigate("/landing");
       }
     } catch (error) {
-      if (error.message == "Failed to fetch") {
-        setErrorMessage("خطا در برقراری ارتباط با سرور");
-      } else {
-        setErrorMessage(error.message);
-      }
+      setErrorMessage(
+        getFriendlyErrorMessage(
+          error,
+          "ورود انجام نشد. نام کاربری و رمز عبور را بررسی کنید"
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -121,6 +124,23 @@ const Login = () => {
         )}
 
         <form onSubmit={handleSubmit} className="auth-form">
+          <div className="form-group">
+            <label htmlFor="user_type" className="form-label">
+              نوع حساب
+            </label>
+            <select
+              id="user_type"
+              name="user_type"
+              className="form-input"
+              value={formData.user_type}
+              onChange={handleChange}
+              disabled={loading}
+            >
+              <option value="serviceuser">کاربر</option>
+              <option value="serviceprovider">ارائه‌دهنده خدمات</option>
+            </select>
+          </div>
+
           <div className="form-group">
             <label htmlFor="username" className="form-label">
               نام کاربری

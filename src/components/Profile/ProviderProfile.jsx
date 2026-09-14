@@ -1,11 +1,10 @@
 // src/pages/ProviderProfile.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../Layout/Header';
+import Header1 from '../Layout/Header1';
 import Footer from '../Layout/Footer';
 import authService from '../../services/authService';
 // import '../../styles/profile.css';
-import locationService from '../../services/locationService';
 import "../../styles/providerprofile.css";
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
@@ -16,16 +15,13 @@ const ProviderProfile = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
     email: '',
-    phone: '',
-    bio: '',
-    business_name: '',
-    business_address: '',
-    business_description: '',
+    phone_number: '',
+    service_name: '',
+    description: '',
   });
   /* Front-end access is intentionally unrestricted.
   useEffect(() => {
@@ -65,16 +61,14 @@ const ProviderProfile = () => {
     try {
       setLoading(true);
       const data = await authService.getProfile();
-      setProfile(data.profile_image);
+      setProfile(data);
       setFormData({
         first_name: data.first_name || '',
         last_name: data.last_name || '',
         email: data.email || '',
-        phone: data.phone || '',
-        bio: data.bio || '',
-        business_name: data.business_name || '',
-        business_address: data.business_address || '',
-        business_description: data.business_description || '',
+        phone_number: data.phone_number || data.phone || '',
+        service_name: data.service_name || data.business_name || '',
+        description: data.description || data.business_description || '',
       });
     } catch (err) {
       setError('خطا در دریافت اطلاعات پروفایل');
@@ -126,7 +120,7 @@ const ProviderProfile = () => {
   if (loading) {
     return (
       <div className="profile-page">
-        <Header />
+        <Header1 />
         <div className="loading-container">
           <div className="spinner"></div>
           <p>در حال بارگذاری...</p>
@@ -138,7 +132,7 @@ const ProviderProfile = () => {
 
   return (
     <div className="profile-page">
-      <Header />
+      <Header1 />
 
       <div className="profile-container">
         <div className="profile-header">
@@ -154,16 +148,16 @@ const ProviderProfile = () => {
           <div className="profile-sidebar">
             <div className="profile-image-section">
               <div className="profile-image-wrapper">
-                {profile ? (
+                {profile?.profile_image ? (
                   <img 
-                    src={`${API_BASE_URL}${profile}`} 
+                    src={`${API_BASE_URL}${profile.profile_image}`}
                     alt="Profile" 
                     className="profile-image"
                   />
                 ) : (
                   <div className="profile-image-placeholder provider">
                     <span className="profile-initials">
-                      {profile?.first_name?.[0]}
+                      {profile?.first_name?.[0] || profile?.username?.[0]}
                       {profile?.last_name?.[0]}
                     </span>
                   </div>
@@ -181,8 +175,10 @@ const ProviderProfile = () => {
                 style={{ display: 'none' }}
               />
 
-              {profile?.business_name && (
-                <h3 className="business-name">{profile.business_name}</h3>
+              {(profile?.service_name || profile?.business_name) && (
+                <h3 className="business-name">
+                  {profile.service_name || profile.business_name}
+                </h3>
               )}
             </div>
 
@@ -296,22 +292,12 @@ const ProviderProfile = () => {
                       <label>شماره تماس</label>
                       <input
                         type="tel"
-                        name="phone"
-                        value={formData.phone}
+                        name="phone_number"
+                        value={formData.phone_number}
                         onChange={handleInputChange}
                         required
                       />
                     </div>
-                  </div>
-
-                  <div className="form-group">
-                    <label>درباره من</label>
-                    <textarea
-                      name="bio"
-                      value={formData.bio}
-                      onChange={handleInputChange}
-                      placeholder="توضیحات کوتاه درباره خودتان..."
-                    />
                   </div>
 
                   <hr className="form-divider" />
@@ -322,29 +308,18 @@ const ProviderProfile = () => {
                     <label>نام کسب‌وکار</label>
                     <input
                       type="text"
-                      name="business_name"
-                      value={formData.business_name}
+                      name="service_name"
+                      value={formData.service_name}
                       onChange={handleInputChange}
                       placeholder="نام شرکت یا کسب‌وکار خود را وارد کنید"
                     />
                   </div>
 
                   <div className="form-group">
-                    <label>آدرس کسب‌وکار</label>
-                    <input
-                      type="text"
-                      name="business_address"
-                      value={formData.business_address}
-                      onChange={handleInputChange}
-                      placeholder="آدرس دقیق محل کسب‌وکار"
-                    />
-                  </div>
-
-                  <div className="form-group">
                     <label>توضیحات کسب‌وکار</label>
                     <textarea
-                      name="business_description"
-                      value={formData.business_description}
+                      name="description"
+                      value={formData.description}
                       onChange={handleInputChange}
                       placeholder="توضیحات کامل درباره کسب‌وکار و خدمات خود..."
                     />
@@ -385,15 +360,10 @@ const ProviderProfile = () => {
 
                     <div className="info-item">
                       <span className="info-label">شماره تماس:</span>
-                      <span className="info-value">{profile?.phone}</span>
+                      <span className="info-value">
+                        {profile?.phone_number || profile?.phone || '-'}
+                      </span>
                     </div>
-
-                    {profile?.bio && (
-                      <div className="info-item bio">
-                        <span className="info-label">درباره من:</span>
-                        <span className="info-value">{profile.bio}</span>
-                      </div>
-                    )}
                   </div>
 
                   <hr className="info-divider" />
@@ -401,29 +371,20 @@ const ProviderProfile = () => {
                   <div className="info-section">
                     <h4>اطلاعات کسب‌وکار</h4>
 
-                    {profile?.business_name && (
+                    {(profile?.service_name || profile?.business_name) && (
                       <div className="info-item">
                         <span className="info-label">نام کسب‌وکار:</span>
                         <span className="info-value">
-                          {profile.business_name}
+                          {profile.service_name || profile.business_name}
                         </span>
                       </div>
                     )}
 
-                    {profile?.business_address && (
-                      <div className="info-item">
-                        <span className="info-label">آدرس:</span>
-                        <span className="info-value">
-                          {profile.business_address}
-                        </span>
-                      </div>
-                    )}
-
-                    {profile?.business_description && (
+                    {(profile?.description || profile?.business_description) && (
                       <div className="info-item bio">
                         <span className="info-label">توضیحات کسب‌وکار:</span>
                         <span className="info-value">
-                          {profile.business_description}
+                          {profile.description || profile.business_description}
                         </span>
                       </div>
                     )}

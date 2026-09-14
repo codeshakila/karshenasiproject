@@ -2,10 +2,10 @@
 import apiRequest, { ApiError } from "./apiClient";
 
 export const normalizeUserType = (userType) => {
-  const normalized = String(userType || "user").toLowerCase();
+  const normalized = String(userType || "normal").toLowerCase();
   return ["provider", "serviceprovider", "service-provider"].includes(normalized)
     ? "provider"
-    : "user";
+    : "normal";
 };
 
 export const toUiUserType = (userType) =>
@@ -144,7 +144,14 @@ class AuthService {
   async updateProfile(profileData) {
     return apiRequest("/profile/update/", {
       method: "PUT",
-      body: profileData,
+      body: {
+        first_name: profileData.first_name || "",
+        last_name: profileData.last_name || "",
+        email: profileData.email || "",
+        phone_number: profileData.phone_number || profileData.phone || "",
+        service_name: profileData.service_name || profileData.business_name || "",
+        description: profileData.description || profileData.business_description || "",
+      },
     });
   }
 

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import profileService from '../../services/profileService';
 import { getFriendlyErrorMessage } from '../../services/apiClient';
 import Header from '../Layout/Header';
@@ -9,7 +8,6 @@ import "../../styles/userprofile.css";
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
 const CustomerProfile = () => {
-  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -23,7 +21,6 @@ const CustomerProfile = () => {
     last_name: '',
     email: '',
     phone_number: '',
-    bio: '',
   });
 
   useEffect(() => {
@@ -34,13 +31,12 @@ const CustomerProfile = () => {
     try {
       setLoading(true);
       const data = await profileService.getProfile();
-      setProfile(data.profile_image);
+      setProfile(data);
       setFormData({
         first_name: data.first_name || '',
         last_name: data.last_name || '',
         email: data.email || '',
         phone_number: data.phone_number || '',
-        bio: data.bio || '',
       });
     } catch (error) {
       setErrorMessage(
@@ -76,7 +72,7 @@ const CustomerProfile = () => {
     try {
       setImageLoading(true);
       setErrorMessage('');
-      const response = await profileService.uploadProfileImage(file);
+      await profileService.uploadProfileImage(file);
       setSuccessMessage('تصویر پروفایل با موفقیت آپلود شد');
       
       await fetchProfile();
@@ -118,7 +114,6 @@ const CustomerProfile = () => {
       last_name: profile.last_name || '',
       email: profile.email || '',
       phone_number: profile.phone_number || '',
-      bio: profile.bio || '',
     });
     setIsEditing(false);
     setErrorMessage('');
@@ -158,12 +153,19 @@ const CustomerProfile = () => {
                   <div className="image-loading">
                     <div className="spinner"></div>
                   </div>
-                ) : (
-                  <img 
-                    src={`${API_BASE_URL}${profile}`} 
-                    alt="Profile" 
+                ) : profile?.profile_image ? (
+                  <img
+                    src={`${API_BASE_URL}${profile.profile_image}`}
+                    alt="Profile"
                     className="profile-image"
                   />
+                ) : (
+                  <div className="profile-image-placeholder">
+                    <span>
+                      {profile?.first_name?.[0]}
+                      {profile?.last_name?.[0]}
+                    </span>
+                  </div>
                 )}
               </div>
               
@@ -268,19 +270,6 @@ const CustomerProfile = () => {
                     </div>
                   </div>
 
-                  <div className="form-group">
-                    <label htmlFor="bio" className="form-label">درباره من</label>
-                    <textarea
-                      id="bio"
-                      name="bio"
-                      className="form-textarea"
-                      value={formData.bio}
-                      onChange={handleChange}
-                      placeholder="چند خط درباره خودتان بنویسید..."
-                      rows="4"
-                    />
-                  </div>
-
                   <div className="form-actions">
                     <button 
                       type="submit" 
@@ -328,11 +317,6 @@ const CustomerProfile = () => {
                       <span className="info-label">شماره تماس</span>
                       <span className="info-value">{profile?.phone_number || '-'}</span>
                     </div>
-                  </div>
-
-                  <div className="info-item full-width">
-                    <span className="info-label">درباره من</span>
-                    <span className="info-value">{profile?.bio || 'اطلاعاتی وارد نشده است'}</span>
                   </div>
                 </div>
               )}

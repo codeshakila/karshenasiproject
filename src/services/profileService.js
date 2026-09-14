@@ -11,7 +11,12 @@ class ProfileService {
   async updateProfile(profileData) {
     return apiRequest("/profile/update/", {
       method: "PUT",
-      body: profileData,
+      body: {
+        first_name: profileData.first_name || "",
+        last_name: profileData.last_name || "",
+        email: profileData.email || "",
+        phone_number: profileData.phone_number || "",
+      },
     });
   }
 

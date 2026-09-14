@@ -30,6 +30,7 @@ const asList = (data) => {
     data?.locations ||
     data?.visited_locations ||
     data?.favorites ||
+    data?.recommendations ||
     data?.ratings ||
     []
   );
@@ -217,10 +218,10 @@ class LocationService {
   }
 
   async getSearchResult(query) {
-    const data = await apiRequest(
-      `/locations/${toQueryString({ search: query })}`,
-      { method: "GET" }
-    );
+    const data = await apiRequest("/recommendations/recommend/", {
+      method: "POST",
+      body: { query },
+    });
     return asList(data);
   }
 

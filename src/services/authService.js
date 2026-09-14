@@ -7,23 +7,20 @@ class AuthService {
   // ========================================
 
   async register(userData) {
-    return apiRequest(
-      `/accounts/${userData.user_type}/register?type=${userData.user_type}`,
-      {
-        method: "POST",
-        auth: false,
-        body: {
-          username: userData.username,
-          email: userData.email,
-          password: userData.password,
-          user_type: userData.user_type || "customer",
-        },
-      }
-    );
+    return apiRequest("/accounts/register/", {
+      method: "POST",
+      auth: false,
+      body: {
+        username: userData.username,
+        email: userData.email,
+        password: userData.password,
+        user_type: userData.user_type || "customer",
+      },
+    });
   }
 
   async login(credentials) {
-    return apiRequest(`/accounts/${credentials.user_type}/login`, {
+    return apiRequest("/accounts/login/", {
       method: "POST",
       auth: false,
       body: {
@@ -71,7 +68,7 @@ class AuthService {
   }
 
   async resetPasswordWithCode(username, code, newPassword) {
-    return apiRequest("/accounts/forget-password/", {
+    return apiRequest("/accounts/reset-password/", {
       method: "PUT",
       auth: false,
       body: { username, code, new_password: newPassword },
@@ -84,7 +81,7 @@ class AuthService {
 
   async verifyOldPassword(username, oldPassword) {
     return apiRequest(
-      `/accounts/reset-password?username=${encodeURIComponent(
+      `/accounts/reset-password/?username=${encodeURIComponent(
         username
       )}&old_password=${encodeURIComponent(oldPassword)}`,
       { method: "GET" }
@@ -104,7 +101,7 @@ class AuthService {
   // ========================================
 
   async activateAccount(code) {
-    return apiRequest(`/accounts/activate-email/${code}`, {
+    return apiRequest(`/accounts/activate/${encodeURIComponent(code)}/`, {
       method: "GET",
       auth: false,
     });
@@ -117,7 +114,7 @@ class AuthService {
   async uploadProfileImage(imageFile) {
     const formData = new FormData();
     formData.append("profile_image", imageFile);
-    return apiRequest("/accounts/upload-profile-image/", {
+    return apiRequest("/profile/update/", {
       method: "POST",
       formData,
     });
@@ -128,11 +125,11 @@ class AuthService {
   // ========================================
 
   async getProfile() {
-    return apiRequest("/accounts/profile", { method: "GET" });
+    return apiRequest("/profile/", { method: "GET" });
   }
 
   async updateProfile(profileData) {
-    return apiRequest("/accounts/profile", {
+    return apiRequest("/profile/update/", {
       method: "PUT",
       body: profileData,
     });

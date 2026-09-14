@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import locationService from "../services/locationService";
+import apiRequest from "../services/apiClient";
 import "../styles/location.css";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
 import { useNavigate } from "react-router-dom";
-
-const API_BASE_URL = "http://127.0.0.1:8000";
 
 const LocationPage = () => {
   const { id } = useParams();
@@ -79,19 +78,13 @@ useEffect(() => {
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
     try {
-      const response = await fetch(`${API_BASE_URL}/home/comment/`, {
+      const data = await apiRequest("/comment/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-        },
-        body: JSON.stringify({
+        body: {
           location_id: id,
           text: newComment,
-        }),
+        },
       });
-      if (!response.ok) throw new Error("خطا در ارسال نظر");
-      const data = await response.json();
       setLocation((prev) => ({
         ...prev,
         comments: [data, ...(prev.comments || [])],
@@ -106,20 +99,14 @@ useEffect(() => {
     const text = replyText[commentId];
     if (!text || !text.trim()) return;
     try {
-      const response = await fetch(`${API_BASE_URL}/home/comment`, {
+      const data = await apiRequest("/comment/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-        },
-        body: JSON.stringify({
+        body: {
           location_id: id,
           text,
           parent_id: commentId,
-        }),
+        },
       });
-      if (!response.ok) throw new Error("خطا در ارسال پاسخ");
-      const data = await response.json();
       setLocation((prev) => ({
         ...prev,
         comments: prev.comments.map((c) =>
@@ -136,8 +123,7 @@ useEffect(() => {
 
   const addRateToLocation = async () => {
     try {
-      const response = await locationService.addRateToLocation(id, rate);
-      if (!response.ok) throw new Error("خطا در امتیازدهی");
+      await locationService.addRateToLocation(id, rate);
       setRateSubmit(true);
       fetchLocation();
     } catch (error) {

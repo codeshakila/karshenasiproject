@@ -142,7 +142,7 @@ const Home1 = () => {
   };
 
   const handleViewLocation = (locationId) => {
-    navigate(`/location/${locationId}`);
+    navigate(`/locations/${locationId}`);
   };
 
   const handleDeleteLocation = async (locationId) => {

@@ -4,12 +4,12 @@ import apiRequest from "./apiClient";
 class ProfileService {
   // دریافت اطلاعات پروفایل
   async getProfile() {
-    return apiRequest("/accounts/profile", { method: "GET" });
+    return apiRequest("/profile/", { method: "GET" });
   }
 
   // ویرایش اطلاعات پروفایل
   async updateProfile(profileData) {
-    return apiRequest("/accounts/profile", {
+    return apiRequest("/profile/update/", {
       method: "PUT",
       body: profileData,
     });
@@ -19,7 +19,7 @@ class ProfileService {
   async uploadProfileImage(imageFile) {
     const formData = new FormData();
     formData.append("profile_image", imageFile);
-    return apiRequest("/accounts/upload-profile-image", {
+    return apiRequest("/profile/update/", {
       method: "POST",
       formData,
     });

@@ -37,7 +37,7 @@ const Faves = () => {
 
   const handleRemoveFavorite = async (locationId) => {
     try {
-      await locationService.toggleFavorite(locationId);
+      await locationService.toggleFavorite(locationId, true);
       setFavorites(favorites.filter((fav) => fav.id !== locationId));
     } catch (err) {
       alert("خطا در حذف از علاقه‌مندی‌ها");

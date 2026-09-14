@@ -1,33 +1,68 @@
 // src/services/locationService.js
 import apiRequest, { ApiError } from "./apiClient";
 
+const toQueryString = (params = {}) => {
+  if (typeof params === "string") {
+    return params ? (params.startsWith("?") ? params : `?${params}`) : "";
+  }
+
+  if (params instanceof URLSearchParams) {
+    const queryString = params.toString();
+    return queryString ? `?${queryString}` : "";
+  }
+
+  const query = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      query.append(key, value);
+    }
+  });
+
+  const queryString = query.toString();
+  return queryString ? `?${queryString}` : "";
+};
+
+const asList = (data) => {
+  if (Array.isArray(data)) return data;
+  return (
+    data?.results ||
+    data?.locations ||
+    data?.visited_locations ||
+    data?.favorites ||
+    data?.ratings ||
+    []
+  );
+};
+
 class LocationService {
   // دریافت لیست لوکیشن‌ها با فیلترها
-  async getRecreationalLocations() {
-    const userType = localStorage.getItem("user_type");
-    if (userType !== "serviceprovider") {
-      throw new ApiError("شما خدمات دهنده نیستید!", 403, null);
-    }
-    return apiRequest("/location/locations", { method: "GET" });
+  async getRecreationalLocations(filters = {}) {
+    const data = await apiRequest(`/locations/${toQueryString(filters)}`, {
+      method: "GET",
+    });
+    return asList(data);
   }
 
   async getLocationTable() {
-    return apiRequest("/home/locationTable/", { method: "GET" });
+    const data = await apiRequest("/locations/", { method: "GET" });
+    return asList(data);
   }
 
   async getAllLocation() {
-    return apiRequest("/home/locationTable/", { method: "GET" });
+    const data = await apiRequest("/locations/", { method: "GET" });
+    return asList(data);
   }
 
   async validateUser() {
-    const data = await apiRequest("/accounts/authenticate", { method: "GET" });
+    const data = await apiRequest("/profile/", { method: "GET" });
     return { isValid: true, data };
   }
 
   // ایجاد لوکیشن جدید
   async createLocation(locationData) {
     try {
-      return await apiRequest("/location/locations/create/", {
+      return await apiRequest("/locations/", {
         method: "POST",
         body: locationData,
       });
@@ -41,7 +76,7 @@ class LocationService {
 
   // به‌روزرسانی لوکیشن
   async updateLocation(id, locationData) {
-    return apiRequest(`/location/locations/${id}/`, {
+    return apiRequest(`/locations/${id}/`, {
       method: "PUT",
       body: locationData,
     });
@@ -49,183 +84,176 @@ class LocationService {
 
   // حذف لوکیشن
   async deleteLocation(id) {
-    await apiRequest(`/location/locations/${id}/`, { method: "DELETE" });
+    await apiRequest(`/locations/${id}/`, { method: "DELETE" });
     return { message: "مکان با موفقیت حذف شد" };
   }
 
   // جستجوی لوکیشن‌ها
   async searchLocations(query) {
-    return apiRequest(
-      `/location/locations/?search=${encodeURIComponent(query)}`,
+    const data = await apiRequest(
+      `/locations/${toQueryString({ search: query })}`,
       { method: "GET" }
     );
+    return asList(data);
   }
 
   // دریافت جزئیات یک لوکیشن
   async getLocationDetails(id, latitude, longitude) {
-    return apiRequest(`/location/locations/${id}/`, {
-      method: "POST",
-      body: { latitude, longitude },
-    });
+    return apiRequest(
+      `/locations/${id}/${toQueryString({ latitude, longitude })}`,
+      { method: "GET" }
+    );
   }
 
   // فیلتر و مرتب‌سازی لوکیشن‌ها
   async filterLocations(filters = {}) {
-    const params = new URLSearchParams();
-    if (filters.search) params.append("search", filters.search);
-    if (filters.status) params.append("status", filters.status);
-    if (filters.verified !== undefined)
-      params.append("verified", filters.verified);
-    if (filters.ordering) params.append("ordering", filters.ordering);
-
-    return apiRequest(`/location/locations/?${params.toString()}`, {
+    const data = await apiRequest(`/locations/${toQueryString(filters)}`, {
       method: "GET",
     });
+    return asList(data);
   }
 
   async getMyLocations(filters = {}) {
-    const queryParams = new URLSearchParams(filters).toString();
-    return apiRequest(`/api/locations/my-locations/?${queryParams}`, {
-      method: "GET",
-    });
+    const data = await apiRequest(
+      `/users/service-provider/locations/${toQueryString(filters)}`,
+      { method: "GET" }
+    );
+    return asList(data);
   }
 
   /**
-   * دریافت لیست مکان‌های محبوب کاربر
+   * بک‌اند در مسیرهای اعلام‌شده endpoint جداگانه‌ای برای favorite ندارد.
+   * صفحه علاقه‌مندی‌ها بر اساس فهرست مکان‌های ذخیره‌شده کاربر پیاده‌سازی می‌شود.
    */
   async getFavorites() {
-    return apiRequest("/location/favorites/", { method: "GET" });
+    return this.getVisitedLocations();
   }
 
-  /**
-   * اضافه یا حذف کردن مکان از علاقه‌مندی‌ها
-   */
-  async toggleFavorite(locationId) {
-    return apiRequest(`/location/locations/${locationId}/toggle-favorite/`, {
-      method: "POST",
-    });
+  async toggleFavorite(locationId, isFavorite = false) {
+    const data = await (isFavorite
+      ? this.removeFromVisitedLocations(locationId)
+      : this.addToVisitedLocations(locationId));
+
+    return {
+      ...(data || {}),
+      is_favorite: !isFavorite,
+    };
   }
 
-  /**
-   * بررسی اینکه آیا مکان در لیست علاقه‌مندی‌ها هست یا نه
-   * این متد عمدا خطا throw نمی‌کنه چون فقط برای نشون دادن یک آیکون استفاده میشه
-   */
   async isFavorite(locationId) {
     try {
-      if (!localStorage.getItem("access_token")) return false;
-      const data = await apiRequest(
-        `/location/locations/${locationId}/is-favorite/`,
-        { method: "GET" }
+      const locations = await this.getVisitedLocations();
+      return locations.some(
+        (location) =>
+          String(location.id) === String(locationId) ||
+          String(location.location_id) === String(locationId) ||
+          String(location.location?.id) === String(locationId)
       );
-      return data?.is_favorite || false;
-    } catch (error) {
+    } catch (_) {
       return false;
     }
   }
 
-  /**
-   * دریافت آمار علاقه‌مندی‌های کاربر
-   */
   async getFavoritesStats() {
-    return apiRequest("/location/favorites/stats/", { method: "GET" });
+    const favorites = await this.getFavorites();
+    return { total: favorites.length };
   }
 
-  /**
-   * دریافت تاریخچه سفرهای کاربر
-   */
+  // دریافت تاریخچه بازدیدهای کاربر
   async getTravelHistory(params = {}) {
-    const queryParams = new URLSearchParams(params).toString();
-    return apiRequest(`/location/travels/history/?${queryParams}`, {
-      method: "GET",
-    });
+    const data = await apiRequest(
+      `/users/visited-locations/${toQueryString(params)}`,
+      { method: "GET" }
+    );
+    return asList(data);
   }
 
-  /**
-   * دریافت آمار کلی سفرهای کاربر
-   */
   async getTravelStats() {
-    return apiRequest("/location/travels/stats/", { method: "GET" });
-  }
-
-  /**
-   * افزودن یادداشت به سفر
-   */
-  async addTravelNote(travelId, noteData) {
-    return apiRequest(`/location/travels/${travelId}/`, {
-      method: "PATCH",
-      body: { notes: noteData.notes },
-    });
-  }
-
-  /**
-   * امتیازدهی به تجربه سفر
-   */
-  async rateTravelExperience(travelId, rating) {
-    if (rating < 1 || rating > 5) {
-      throw new ApiError("امتیاز باید بین ۱ تا ۵ باشد", null, null);
-    }
-    return apiRequest(`/location/travels/${travelId}/`, {
-      method: "PATCH",
-      body: { rating },
-    });
-  }
-
-  /**
-   * حذف سفر از تاریخچه
-   */
-  async deleteTravelHistory(travelId) {
-    await apiRequest(`/location/travels/${travelId}/`, { method: "DELETE" });
-    return { message: "سفر با موفقیت حذف شد" };
+    const travels = await this.getTravelHistory();
+    return { total_visits: travels.length };
   }
 
   async increaseMediaView(mediaId) {
-    return apiRequest(`/location/media/${mediaId}/view/`, { method: "POST" });
+    return apiRequest(`/locations/media/${mediaId}/view/`, { method: "POST" });
   }
 
   async toggleLike(mediaId) {
-    return apiRequest(`/location/media/${mediaId}/like/`, { method: "POST" });
+    return apiRequest(`/locations/media/${mediaId}/like/`, { method: "POST" });
   }
 
   async addToVisitedLocations(locationId) {
-    return apiRequest(`/location/locations/${locationId}/visit/`, {
+    return apiRequest(`/users/visited-locations/add/${locationId}/`, {
+      method: "POST",
+    });
+  }
+
+  async removeFromVisitedLocations(locationId) {
+    return apiRequest(`/users/visited-locations/remove/${locationId}/`, {
+      method: "POST",
+    });
+  }
+
+  async recordLocationVisit(locationId) {
+    return apiRequest(`/locations/${locationId}/visit/`, {
       method: "POST",
     });
   }
 
   async getVisitedLocations() {
-    return apiRequest("/location/locations/visited/", { method: "GET" });
+    const data = await apiRequest("/users/visited-locations/", {
+      method: "GET",
+    });
+    return asList(data);
+  }
+
+  async getVisitedLocationSummaries() {
+    const data = await apiRequest("/locations/visited/", { method: "GET" });
+    return asList(data);
   }
 
   async getEventOfVisitedLocations() {
-    return apiRequest("/location/locations/event/", { method: "GET" });
+    const data = await apiRequest("/event/", { method: "GET" });
+    return asList(data);
   }
 
   async getSearchResult(query) {
-    return apiRequest("/home/document/", {
-      method: "POST",
-      body: { query },
-    });
+    const data = await apiRequest(
+      `/locations/${toQueryString({ search: query })}`,
+      { method: "GET" }
+    );
+    return asList(data);
+  }
+
+  async getDiscountedPlaces() {
+    const data = await apiRequest(
+      `/locations/${toQueryString({ discounted: true })}`,
+      { method: "GET" }
+    );
+    return asList(data);
   }
 
   async createEvent(location, text) {
-    return apiRequest("/location/locations/createevent/", {
+    return apiRequest("/event/", {
       method: "POST",
       body: { location, text },
     });
   }
 
   async addRateToLocation(locationId, rate) {
-    return apiRequest("/location/locations/rate/", {
+    return apiRequest("/rate/", {
       method: "POST",
       body: { locationId, rate },
     });
   }
 
   async getRateOfLocationByUser(locationId) {
-    return apiRequest("/home/rateoflocation/", {
-      method: "POST",
-      body: { location: locationId },
-    });
+    const data = await apiRequest(
+      `/locations/ratings/${toQueryString({ location_id: locationId })}`,
+      { method: "GET" }
+    );
+
+    if (Array.isArray(data)) return data[0] || { rate: "" };
+    return data?.ratings?.[0] || data || { rate: "" };
   }
 }
 

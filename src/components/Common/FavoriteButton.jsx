@@ -32,7 +32,7 @@ const FavoriteButton = ({ locationId, initialIsFavorite = false, size = 'medium'
       setIsLoading(true);
       setIsAnimating(true);
 
-      const result = await locationService.toggleFavorite(locationId);
+      const result = await locationService.toggleFavorite(locationId, isFavorite);
       setIsFavorite(result.is_favorite);
 
       // ارسال event سفارشی برای به‌روزرسانی سایر کامپوننت‌ها

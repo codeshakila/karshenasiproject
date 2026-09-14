@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 /**
- * @param {string} path - مسیر نسبی API، مثل '/accounts/profile'
+ * @param {string} path - مسیر نسبی API، مثل '/profile/'
  * @param {object} options
  * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [options.method]
  * @param {object} [options.body] - برای JSON بدنه‌ها (خودکار stringify میشه)

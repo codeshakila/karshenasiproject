@@ -31,6 +31,7 @@ import Location from "./pages/Location";
 import Explore from "./pages/Explore";
 import Faves from "./pages/Faves";
 import TravelHistory from "./pages/TravelHistory";
+import TripPlan from "./pages/TripPlan";
 import CreateEvent from "./pages/CreateEvent";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "./components/Common/ErrorBoundary";
@@ -57,6 +58,7 @@ function App() {
         <Route path="/explore" element={<Explore />} />
         <Route path="/faves" element={<Faves />} />
         <Route path="/travel-history" element={<TravelHistory />} />
+        <Route path="/trips" element={<TripPlan />} />
         <Route path="/logout" element={<Logout />} />
         <Route path="/createevent" element={<CreateEvent />} />
 

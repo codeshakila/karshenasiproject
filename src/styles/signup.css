@@ -255,6 +255,31 @@
   color: var(--color-text-tertiary); /* Light placeholder text */
 }
 
+/* ایمیل و شماره تماس در فرم فارسی باید از چپ خوانده شوند. */
+.form-input-ltr,
+.form-input-ltr::placeholder {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: bidi-override;
+}
+
+/* متن placeholder رمز فارسی است، اما خود رمز هنگام تایپ چپ‌چین می‌ماند. */
+.form-input.password-input {
+  box-sizing: border-box;
+  padding-left: 4rem !important;
+}
+
+.form-input.password-input::placeholder {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext;
+}
+
+.input-wrapper .toggle-password {
+  left: 0.7rem;
+  z-index: 2;
+}
+
 .form-input:focus {
   background: var(--color-bg-secondary); /* White background on focus */
   border-color: var(--color-primary); /* Primary blue border on focus */
@@ -318,6 +343,12 @@
 
 .terms-error {
   margin-top: 0.35rem;
+}
+
+.terms-hint {
+  margin-top: 0.35rem;
+  color: var(--color-text-tertiary);
+  font-size: 0.76rem;
 }
 
 /* ========================================

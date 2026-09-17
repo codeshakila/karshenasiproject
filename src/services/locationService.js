@@ -145,6 +145,8 @@ class LocationService {
           locationId: location.id,
           name: location.name,
           address: location.address,
+          latitude: location.latitude,
+          longitude: location.longitude,
           category: location.category,
           satisfaction_rate: location.satisfaction_rate,
           likes: media.likes,

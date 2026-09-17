@@ -217,6 +217,52 @@
   color: var(--color-text-tertiary); /* Light placeholder text */
 }
 
+/* متن واقعی رمز چپ‌چین است، اما placeholder فارسی راست‌چین نمایش داده می‌شود. */
+.form-input-ltr {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: bidi-override;
+}
+
+.form-input.password-input {
+  box-sizing: border-box;
+  padding-left: 4rem !important;
+}
+
+.form-input.password-input::placeholder {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext;
+}
+
+.input-wrapper .toggle-password {
+  position: absolute;
+  left: 0.7rem;
+  z-index: 2;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.input-wrapper .toggle-password svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+}
+
+.input-wrapper .toggle-password:hover {
+  background: rgba(45, 156, 219, 0.1);
+  color: var(--color-primary);
+}
+
 .form-input:focus {
   background: var(--color-bg-secondary); /* White background on focus */
   border-color: var(--color-primary); /* Primary blue border on focus */

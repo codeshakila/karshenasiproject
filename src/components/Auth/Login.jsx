@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import authService, { toUiUserType } from "../../services/authService";
 import { getFriendlyErrorMessage } from "../../services/apiClient";
+import AccountTypeSelect from "../Common/AccountTypeSelect";
+import "../../styles/login.css";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -128,17 +130,13 @@ const Login = () => {
             <label htmlFor="user_type" className="form-label">
               نوع حساب
             </label>
-            <select
+            <AccountTypeSelect
               id="user_type"
               name="user_type"
-              className="form-input"
               value={formData.user_type}
               onChange={handleChange}
               disabled={loading}
-            >
-              <option value="serviceuser">کاربر</option>
-              <option value="serviceprovider">ارائه‌دهنده خدمات</option>
-            </select>
+            />
           </div>
 
           <div className="form-group">
@@ -169,11 +167,12 @@ const Login = () => {
                 type={showPassword ? "text" : "password"}
                 id="password"
                 name="password"
-                className="form-input"
+                className="form-input form-input-ltr password-input"
                 placeholder="رمز عبور خود را وارد کنید"
                 value={formData.password}
                 onChange={handleChange}
                 disabled={loading}
+                dir="ltr"
               />
               <button
                 type="button"

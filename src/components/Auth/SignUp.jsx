@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import authService, { toUiUserType } from "../../services/authService";
 import { getFriendlyErrorMessage } from "../../services/apiClient";
+import AccountTypeSelect from "../Common/AccountTypeSelect";
 import "../../styles/signup.css";
 
 const SignUp = () => {
@@ -187,17 +188,13 @@ const SignUp = () => {
             <label htmlFor="user_type" className="form-label">
               نوع حساب
             </label>
-            <select
+            <AccountTypeSelect
               id="user_type"
               name="user_type"
-              className="form-input"
               value={formData.user_type}
               onChange={handleChange}
               disabled={loading}
-            >
-              <option value="serviceuser">کاربر</option>
-              <option value="serviceprovider">ارائه‌دهنده خدمات</option>
-            </select>
+            />
           </div>
 
           <div className="form-group">
@@ -228,12 +225,13 @@ const SignUp = () => {
               type="email"
               id="email"
               name="email"
-              className={`form-input ${errors.email ? "input-error" : ""}`}
+              className={`form-input form-input-ltr ${errors.email ? "input-error" : ""}`}
               placeholder="example@email.com"
               value={formData.email}
               onChange={handleChange}
               disabled={loading}
               autoComplete="email"
+              dir="ltr"
             />
             {errors.email && <span className="form-error">{errors.email}</span>}
           </div>
@@ -246,8 +244,8 @@ const SignUp = () => {
               type="tel"
               id="phone_number"
               name="phone_number"
-              className={`form-input ${errors.phone_number ? "input-error" : ""}`}
-              placeholder="مثلاً +989121234567"
+              className={`form-input form-input-ltr ${errors.phone_number ? "input-error" : ""}`}
+              placeholder="+989121234567"
               value={formData.phone_number}
               onChange={handleChange}
               disabled={loading}
@@ -268,12 +266,13 @@ const SignUp = () => {
                 type={showPassword ? "text" : "password"}
                 id="password"
                 name="password"
-                className={`form-input ${errors.password ? "input-error" : ""}`}
+                className={`form-input form-input-ltr password-input ${errors.password ? "input-error" : ""}`}
                 placeholder="رمز عبور قوی انتخاب کنید"
                 value={formData.password}
                 onChange={handleChange}
                 disabled={loading}
                 autoComplete="new-password"
+                dir="ltr"
               />
               <button
                 type="button"
@@ -333,7 +332,7 @@ const SignUp = () => {
                 type={showConfirmPassword ? "text" : "password"}
                 id="confirmPassword"
                 name="confirmPassword"
-                className={`form-input ${
+                className={`form-input form-input-ltr password-input ${
                   errors.confirmPassword ? "input-error" : ""
                 }`}
                 placeholder="رمز عبور را دوباره وارد کنید"
@@ -341,6 +340,7 @@ const SignUp = () => {
                 onChange={handleChange}
                 disabled={loading}
                 autoComplete="new-password"
+                dir="ltr"
               />
               <button
                 type="button"
@@ -416,9 +416,19 @@ const SignUp = () => {
             {errors.terms && (
               <span className="form-error terms-error">{errors.terms}</span>
             )}
+            {!agreedToTerms && !errors.terms && (
+              <span className="terms-hint">
+                برای ادامه، ابتدا شرایط و قوانین را تأیید کنید.
+              </span>
+            )}
           </div>
 
-          <button type="submit" className="btn-submit" disabled={loading}>
+          <button
+            type="submit"
+            className="btn-submit"
+            disabled={loading || !agreedToTerms}
+            aria-disabled={loading || !agreedToTerms}
+          >
             {loading ? (
               <>
                 <span className="loading-spinner"></span>

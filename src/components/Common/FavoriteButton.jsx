@@ -1,16 +1,20 @@
 // src/components/Common/FavoriteButton.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import locationService from '../../services/locationService';
+import authService from '../../services/authService';
 import { getFriendlyErrorMessage } from '../../services/apiClient';
 // import './FavoriteButton.css';
 
 const FavoriteButton = ({ locationId, initialIsFavorite = false, size = 'medium', showLabel = false }) => {
+  const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite);
   const [isLoading, setIsLoading] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
-    // بررسی وضعیت اولیه
+    if (!authService.isAuthenticated()) return;
+
     checkFavoriteStatus();
   }, [locationId]);
 
@@ -28,6 +32,15 @@ const FavoriteButton = ({ locationId, initialIsFavorite = false, size = 'medium'
     e.stopPropagation();
 
     if (isLoading) return;
+
+    if (!authService.isAuthenticated()) {
+      navigate(`/login?next=${encodeURIComponent(`/locations/${locationId}`)}`, {
+        state: {
+          authMessage: 'برای افزودن مکان به علاقه‌مندی‌ها ابتدا وارد حساب کاربری خود شوید.',
+        },
+      });
+      return;
+    }
 
     try {
       setIsLoading(true);

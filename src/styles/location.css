@@ -1285,3 +1285,37 @@
 .location-header-badges {
   animation: slideInLeft 0.5s ease-out;
 }
+.guest-action-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1px dashed rgba(45, 156, 219, 0.35);
+  border-radius: 12px;
+  background: rgba(45, 156, 219, 0.06);
+  text-align: center;
+}
+
+.guest-action-prompt p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.guest-action-prompt button {
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: #2d9cdb;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.guest-action-prompt button:hover {
+  background: #1976ad;
+}

@@ -4,7 +4,9 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
+import authService from "./services/authService";
 import Login from "./components/Auth/Login";
 import Home1 from "./pages/Home1";
 import SignUp from "./components/Auth/SignUp";
@@ -35,6 +37,26 @@ import TripPlan from "./pages/TripPlan";
 import CreateEvent from "./pages/CreateEvent";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "./components/Common/ErrorBoundary";
+
+const ProtectedRoute = ({ children }) => {
+  const location = useLocation();
+
+  if (!authService.isAuthenticated()) {
+    const nextPath = `${location.pathname}${location.search}`;
+    return (
+      <Navigate
+        to={`/login?next=${encodeURIComponent(nextPath)}`}
+        replace
+        state={{
+          authMessage: "برای دسترسی به این بخش ابتدا وارد حساب کاربری خود شوید.",
+        }}
+      />
+    );
+  }
+
+  return children;
+};
+
 function App() {
   return (
     <ErrorBoundary>
@@ -47,24 +69,24 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/activate/:code" element={<ActivateAccount />} />
-        <Route path="/profile/customer" element={<CustomerProfile />} />
-        <Route path="/profile/provider" element={<ProviderProfile />} />
+        <Route path="/profile/customer" element={<ProtectedRoute><CustomerProfile /></ProtectedRoute>} />
+        <Route path="/profile/provider" element={<ProtectedRoute><ProviderProfile /></ProtectedRoute>} />
         <Route path="/" element={<Navigate to="/landing" replace />} />
         <Route path="/aboutus" element={<AboutUs />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/home1" element={<Home1 />} />
+        <Route path="/home1" element={<ProtectedRoute><Home1 /></ProtectedRoute>} />
         <Route path="/locations" element={<Locations />} />
         <Route path="/locations/:id" element={<Location />} />
         <Route path="/explore" element={<Explore />} />
-        <Route path="/faves" element={<Faves />} />
-        <Route path="/travel-history" element={<TravelHistory />} />
-        <Route path="/trips" element={<TripPlan />} />
-        <Route path="/logout" element={<Logout />} />
-        <Route path="/createevent" element={<CreateEvent />} />
+        <Route path="/faves" element={<ProtectedRoute><Faves /></ProtectedRoute>} />
+        <Route path="/travel-history" element={<ProtectedRoute><TravelHistory /></ProtectedRoute>} />
+        <Route path="/trips" element={<ProtectedRoute><TripPlan /></ProtectedRoute>} />
+        <Route path="/logout" element={<ProtectedRoute><Logout /></ProtectedRoute>} />
+        <Route path="/createevent" element={<ProtectedRoute><CreateEvent /></ProtectedRoute>} />
 
-        <Route path="/create-location" element={<CreateLocation />} />
-        <Route path="/my-locations" element={<MyLocations />} />
-        <Route path="/edit-location/:id" element={<EditLocation />} />
+        <Route path="/create-location" element={<ProtectedRoute><CreateLocation /></ProtectedRoute>} />
+        <Route path="/my-locations" element={<ProtectedRoute><MyLocations /></ProtectedRoute>} />
+        <Route path="/edit-location/:id" element={<ProtectedRoute><EditLocation /></ProtectedRoute>} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import locationService from "../services/locationService";
+import authService from "../services/authService";
 import apiRequest, { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/location.css";
 import Header from "../components/Layout/Header";
@@ -8,6 +9,7 @@ import Header1 from "../components/Layout/Header1";
 
 const LocationPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [location, setLocation] = useState(null);
   const [currentLocation, setCurrentLocation] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -18,7 +20,8 @@ const LocationPage = () => {
   const [replyText, setReplyText] = useState({});
   const [rate, setRate] = useState();
   const [rateSubmit, setRateSubmit] = useState(false);
-  const currentUserType = localStorage.getItem("user_type");
+  const isAuthenticated = authService.isAuthenticated();
+  const currentUserType = isAuthenticated ? localStorage.getItem("user_type") : null;
 
   const fetchLocation = async () => {
     try {
@@ -144,8 +147,7 @@ useEffect(() => {
 
   return (
     <>
-      {currentUserType === "serviceuser" && <Header />}
-      {currentUserType === "serviceprovider" && <Header1 />}
+      {currentUserType === "serviceprovider" ? <Header1 /> : <Header />}
       
       <div className="location-page">
         {/* Header Section */}
@@ -295,7 +297,7 @@ useEffect(() => {
             {/* Rating Section */}
             <div className="rating-container">
               <h3 className="subsection-title">امتیاز شما</h3>
-              {rateSubmit ? (
+              {currentUserType === "serviceuser" ? (rateSubmit ? (
                 <div className="rating-input-section">
                   <div className="rate-input-group">
                     <input
@@ -322,6 +324,22 @@ useEffect(() => {
                   <span className="user-rate-value">{rate}</span>
                   <span className="rate-max">از 100</span>
                 </div>
+              )) : !isAuthenticated ? (
+                <div className="guest-action-prompt">
+                  <p>برای ثبت امتیاز و نظر، وارد حساب کاربری شوید.</p>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/login?next=${encodeURIComponent(`/locations/${id}`)}`, {
+                      state: { authMessage: "برای ثبت امتیاز و نظر ابتدا وارد حساب کاربری خود شوید." },
+                    })}
+                  >
+                    ورود به حساب
+                  </button>
+                </div>
+              ) : (
+                <p className="rating-not-available">
+                  امتیازدهی فقط برای کاربران عادی امکان‌پذیر است.
+                </p>
               )}
             </div>
           </section>
@@ -420,6 +438,19 @@ useEffect(() => {
                     ارسال نظر
                   </button>
                 </div>
+              </div>
+            )}
+            {!isAuthenticated && (
+              <div className="guest-action-prompt comment-login-prompt">
+                <p>برای ثبت نظر درباره‌ی این مکان، ابتدا وارد حساب کاربری شوید.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/login?next=${encodeURIComponent(`/locations/${id}`)}`, {
+                    state: { authMessage: "برای ثبت نظر ابتدا وارد حساب کاربری خود شوید." },
+                  })}
+                >
+                  ورود برای ثبت نظر
+                </button>
               </div>
             )}
 

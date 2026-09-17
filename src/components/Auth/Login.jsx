@@ -1,6 +1,6 @@
 // src/components/Auth/Login.jsx
 import React, { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import authService, { toUiUserType } from "../../services/authService";
 import { getFriendlyErrorMessage } from "../../services/apiClient";
 import AccountTypeSelect from "../Common/AccountTypeSelect";
@@ -8,9 +8,11 @@ import "../../styles/login.css";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const userType = searchParams.get("type");
   const selectedUserType = toUiUserType(userType);
+  const authMessage = location.state?.authMessage;
 
   const [formData, setFormData] = useState({
     username: "",
@@ -80,7 +82,10 @@ const Login = () => {
       localStorage.setItem("user_id", response.user_id);
       localStorage.setItem("user_type", uiUserType);
 
-      if (uiUserType === "serviceuser") {
+      const nextPath = searchParams.get("next");
+      if (nextPath && nextPath.startsWith("/")) {
+        navigate(nextPath, { replace: true });
+      } else if (uiUserType === "serviceuser") {
         navigate("/home");
       } else if (uiUserType === "serviceprovider") {
         navigate("/home1");
@@ -122,6 +127,12 @@ const Login = () => {
               />
             </svg>
             {errorMessage}
+          </div>
+        )}
+
+        {authMessage && !errorMessage && (
+          <div className="alert alert-info" role="status">
+            {authMessage}
           </div>
         )}
 

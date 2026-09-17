@@ -878,6 +878,64 @@ body {
   max-width: 280px;
 }
 
+.guest-feature-card {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 2rem 1.5rem;
+  border: 1px dashed rgba(45, 156, 219, 0.35);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(45, 156, 219, 0.06), rgba(255, 255, 255, 0.7));
+  text-align: center;
+}
+
+.guest-feature-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.35rem;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(45, 156, 219, 0.12);
+  font-size: 1.35rem;
+}
+
+.guest-feature-card p {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.guest-feature-card span {
+  max-width: 300px;
+  color: var(--color-text-tertiary);
+  font-size: 0.82rem;
+  line-height: 1.9;
+}
+
+.guest-feature-card button {
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.guest-feature-card button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(45, 156, 219, 0.2);
+}
+
 /* ========================================
    Features Section
 ======================================== */

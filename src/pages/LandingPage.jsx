@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Layout/Footer";
-import authService from "../services/authService";
 import "../styles/landing.css";
 
 /* ================== Data ================== */
@@ -83,7 +82,7 @@ const LandingPage = () => {
   }, []);
 
   const handleEnterSite = () => {
-    navigate(authService.isAuthenticated() ? "/home" : "/login");
+    navigate("/home");
   };
 
   return (

@@ -36,6 +36,21 @@ const Header = () => {
     }
   };
 
+  const handleProtectedNavigation = (event, path, featureName) => {
+    event.preventDefault();
+
+    if (authService.isAuthenticated()) {
+      navigate(path);
+      return;
+    }
+
+    navigate(`/login?next=${encodeURIComponent(path)}`, {
+      state: {
+        authMessage: `برای استفاده از ${featureName} ابتدا وارد حساب کاربری خود شوید.`,
+      },
+    });
+  };
+
   return (
     <header className={`app-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="header-container">
@@ -51,9 +66,9 @@ const Header = () => {
         <nav className={`header-nav ${mobileMenuOpen ? 'mobile-open' : ''}`}>
           <a href="/home" className="nav-link">خانه</a>
           <a href="/explore" className="nav-link">اکسپلور</a>
-          <a href="/trips" className="nav-link">پلن سفر</a>
-          <a href="/faves" className="nav-link">علاقه‌مندی‌ها</a>
-          <a href="/travel-history" className="nav-link">سابقه</a>
+          <a href="/trips" className="nav-link" onClick={(event) => handleProtectedNavigation(event, "/trips", "پلن سفر")}>پلن سفر</a>
+          <a href="/faves" className="nav-link" onClick={(event) => handleProtectedNavigation(event, "/faves", "علاقه‌مندی‌ها")}>علاقه‌مندی‌ها</a>
+          <a href="/travel-history" className="nav-link" onClick={(event) => handleProtectedNavigation(event, "/travel-history", "سابقه سفرها")}>سابقه</a>
           <a href="/aboutus" className="nav-link">درباره ما</a>
           <a href="/contact" className="nav-link">تماس با ما</a>
         </nav>

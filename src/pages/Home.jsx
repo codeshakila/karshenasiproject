@@ -4,10 +4,12 @@ import Footer from "../components/Layout/Footer";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
 import locationService from "../services/locationService";
+import authService from "../services/authService";
 import { getFriendlyErrorMessage } from "../services/apiClient";
 
 const Home = () => {
   const navigate = useNavigate();
+  const isAuthenticated = authService.isAuthenticated();
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -72,9 +74,19 @@ const Home = () => {
 
   useEffect(() => {
     fetchUserHistory();
-    fetchEventofVisitedLocations();
+    if (isAuthenticated) {
+      fetchEventofVisitedLocations();
+    } else {
+      setLoadingHistory(false);
+    }
     fetchDiscountedPlaces();
-  }, [navigate]);
+  }, [navigate, isAuthenticated]);
+
+  const goToLoginForPersonalizedFeature = (message) => {
+    navigate(`/login?next=${encodeURIComponent("/home")}`, {
+      state: { authMessage: message },
+    });
+  };
 
   // Handle search submit
   const handleSearch = async (e) => {
@@ -213,7 +225,19 @@ const Home = () => {
                   </div>
                 </div>
 
-                {historyError ? (
+                {!isAuthenticated ? (
+                  <div className="guest-feature-card">
+                    <div className="guest-feature-icon" aria-hidden="true">🔐</div>
+                    <p>تاریخچه‌ی سفرهایت را اینجا ببین</p>
+                    <span>برای ثبت مکان‌های بازدیدشده، ابتدا وارد حساب کاربری شو.</span>
+                    <button
+                      type="button"
+                      onClick={() => goToLoginForPersonalizedFeature("برای ثبت مکان‌های بازدیدشده ابتدا وارد حساب کاربری خود شوید.")}
+                    >
+                      ورود به حساب
+                    </button>
+                  </div>
+                ) : historyError ? (
                   <div className="global-error-message" role="alert">
                     {historyError}
                   </div>
@@ -288,7 +312,19 @@ const Home = () => {
                   <h3>پیشنهاد می‌کنیم بری</h3>
                 </div>
 
-                {recommendations.length > 0 ? (
+                {!isAuthenticated ? (
+                  <div className="guest-feature-card">
+                    <div className="guest-feature-icon" aria-hidden="true">✨</div>
+                    <p>پیشنهادهای مخصوص تو</p>
+                    <span>بعد از ورود، پیشنهادها بر اساس سلیقه و سابقه‌ی سفرت شخصی‌سازی می‌شوند.</span>
+                    <button
+                      type="button"
+                      onClick={() => goToLoginForPersonalizedFeature("برای دیدن پیشنهادهای شخصی‌سازی‌شده ابتدا وارد حساب کاربری خود شوید.")}
+                    >
+                      ورود و دریافت پیشنهادها
+                    </button>
+                  </div>
+                ) : recommendations.length > 0 ? (
                   <div className="locations-list">
                     {recommendations.map((location, index) => (
                       <div key={index} className="location-item">

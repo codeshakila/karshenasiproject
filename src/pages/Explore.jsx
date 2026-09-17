@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import authService from "../services/authService";
 import { getFriendlyErrorMessage } from "../services/apiClient";
 import '../styles/explore.css';
 
@@ -95,6 +96,7 @@ const Explore = () => {
 
   useEffect(() => {
     if (selectedMedia?.id) {
+      if (!authService.isAuthenticated()) return;
       locationService.increaseMediaView(selectedMedia.id).catch((error) => {
         setErrorMessage(
           getFriendlyErrorMessage(
@@ -177,7 +179,20 @@ const Explore = () => {
   }, [filter, activeMediaType, allMedia]);
 
   // ─── Handlers ───────────────────────────────────────────────────────────────
+  const requireAuthForAction = (actionName) => {
+    if (authService.isAuthenticated()) return true;
+
+    navigate(`/login?next=${encodeURIComponent("/explore")}`, {
+      state: {
+        authMessage: `برای ${actionName} ابتدا وارد حساب کاربری خود شوید.`,
+      },
+    });
+    return false;
+  };
+
   const handleAddToVisited = async (locationId) => {
+    if (!requireAuthForAction("ثبت مکان‌های بازدیدشده")) return;
+
     try {
       setErrorMessage("");
       await locationService.addToVisitedLocations(locationId);
@@ -194,6 +209,8 @@ const Explore = () => {
   };
 
   const handleLike = async (mediaId) => {
+    if (!requireAuthForAction("لایک‌کردن محتوا")) return;
+
     setAllMedia((prev) =>
       prev.map((item) =>
         item.id === mediaId

@@ -21,7 +21,7 @@ const CreateEvent = () => {
         
         setLocations(locationsData);
       } catch (err) {
-        setError("خطا در دریافت لیست مکان‌ها");
+        setError(getFriendlyErrorMessage(err, "دریافت لیست مکان‌ها انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."));
       }
     };
     fetchLocations();
@@ -41,7 +41,7 @@ const CreateEvent = () => {
       setSelectedLocation("");   // ✅ use setter, not value
       setText("");
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, "ایجاد رویداد انجام نشد"));
+      setError(getFriendlyErrorMessage(err, "ایجاد رویداد انجام نشد. مکان، متن رویداد و سطح دسترسی خود را بررسی کنید."));
     } finally {
       setLoading(false);
     }

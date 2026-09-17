@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/faves.css";
 
 const Faves = () => {
@@ -24,23 +25,25 @@ const Faves = () => {
       setLoading(true);
       setError("");
 
-      // دریافت لیست مکان‌های محبوب از API
-      const data = await locationService.getFavorites();
+      // دریافت پست‌هایی که کاربر لایک کرده است
+      const data = await locationService.getLikedMedia();
       setFavorites(data);
     } catch (err) {
-      setError("خطا در دریافت لیست علاقه‌مندی‌ها");
+      setError(getFriendlyErrorMessage(err, "دریافت علاقه‌مندی‌ها انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."));
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRemoveFavorite = async (locationId) => {
+  const handleRemoveFavorite = async (mediaId) => {
     try {
-      await locationService.toggleFavorite(locationId, true);
-      setFavorites(favorites.filter((fav) => fav.id !== locationId));
+      await locationService.toggleLike(mediaId);
+      setFavorites((currentFavorites) =>
+        currentFavorites.filter((favorite) => favorite.id !== mediaId)
+      );
     } catch (err) {
-      alert("خطا در حذف از علاقه‌مندی‌ها");
+      alert(getFriendlyErrorMessage(err, "حذف پست از علاقه‌مندی‌ها انجام نشد. لطفاً دوباره تلاش کنید."));
       console.error(err);
     }
   };
@@ -62,7 +65,7 @@ const Faves = () => {
     const shareData = {
       title: location.name,
       text: `${location.name} - مشهد گردی`,
-      url: `${window.location.origin}/locations/${location.id}`,
+      url: `${window.location.origin}/locations/${location.locationId}`,
     };
 
     try {
@@ -74,6 +77,7 @@ const Faves = () => {
         alert("لینک کپی شد!");
       }
     } catch (err) {
+      alert(getFriendlyErrorMessage(err, "اشتراک‌گذاری انجام نشد. مجوز دسترسی به اشتراک‌گذاری را بررسی کنید."));
       console.error("خطا در اشتراک‌گذاری:", err);
     }
   };
@@ -86,8 +90,8 @@ const Faves = () => {
     if (searchQuery) {
       filtered = filtered.filter(
         (fav) =>
-          fav.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          fav.address?.toLowerCase().includes(searchQuery.toLowerCase())
+          (fav.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (fav.address || "").toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
@@ -162,7 +166,7 @@ const Faves = () => {
                 علاقه‌مندی‌های من
               </h1>
               <p className="faves-subtitle">
-                {favorites.length} مکان محبوب شما
+                {favorites.length} پست محبوب شما
               </p>
             </div>
           </div>
@@ -276,11 +280,11 @@ const Faves = () => {
                 />
               </svg>
             </div>
-            <h3>هنوز مکانی به علاقه‌مندی‌ها اضافه نکرده‌اید</h3>
-            <p>مکان‌های مورد علاقه خود را با کلیک بر روی قلب ذخیره کنید</p>
+            <h3>هنوز پستی به علاقه‌مندی‌ها اضافه نکرده‌اید</h3>
+            <p>پست‌های مورد علاقه خود را با کلیک بر روی قلب ذخیره کنید</p>
             <button
               className="btn-explore"
-              onClick={() => navigate("/locations")}
+              onClick={() => navigate("/explore")}
             >
               <svg
                 width="20"
@@ -313,6 +317,13 @@ const Faves = () => {
                       src={location.image}
                       alt={location.name}
                       className="fave-image"
+                    />
+                  ) : location.type === "video" && location.url ? (
+                    <video
+                      src={location.url}
+                      className="fave-image"
+                      muted
+                      playsInline
                     />
                   ) : (
                     <div className="fave-placeholder">
@@ -362,6 +373,11 @@ const Faves = () => {
                     {location.category && (
                       <span className="fave-category">{location.category}</span>
                     )}
+                    {!location.category && (
+                      <span className="fave-category">
+                        {location.type === "video" ? "ویدئو" : "عکس"}
+                      </span>
+                    )}
                   </div>
 
                   {location.address && (
@@ -383,24 +399,6 @@ const Faves = () => {
                     </div>
                   )}
 
-                  {location.phone_number && (
-                    <div className="fave-detail">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                      >
-                        <path
-                          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                          strokeWidth="2"
-                        />
-                      </svg>
-                      <span>{location.phone_number}</span>
-                    </div>
-                  )}
-
                   {/* Rating & Stats */}
                   <div className="fave-stats">
                     {location.satisfaction_rate && (
@@ -416,11 +414,14 @@ const Faves = () => {
                         <span>{location.satisfaction_rate}%</span>
                       </div>
                     )}
-                    {location.average_cost && (
+                    {location.likes !== undefined && (
                       <div className="stat-item cost">
-                        <span>
-                          {location.average_cost.toLocaleString("fa-IR")} تومان
-                        </span>
+                        <span>❤️ {location.likes}</span>
+                      </div>
+                    )}
+                    {location.views !== undefined && (
+                      <div className="stat-item cost">
+                        <span>👁️ {location.views}</span>
                       </div>
                     )}
                   </div>
@@ -430,7 +431,7 @@ const Faves = () => {
                 <div className="fave-actions">
                   <button
                     className="fave-action-btn primary"
-                    onClick={() => handleViewLocation(location.id)}
+                    onClick={() => handleViewLocation(location.locationId)}
                   >
                     <svg
                       width="18"

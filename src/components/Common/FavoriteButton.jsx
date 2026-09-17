@@ -1,6 +1,7 @@
 // src/components/Common/FavoriteButton.jsx
 import React, { useState, useEffect } from 'react';
 import locationService from '../../services/locationService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 // import './FavoriteButton.css';
 
 const FavoriteButton = ({ locationId, initialIsFavorite = false, size = 'medium', showLabel = false }) => {
@@ -42,14 +43,18 @@ const FavoriteButton = ({ locationId, initialIsFavorite = false, size = 'medium'
 
       setTimeout(() => setIsAnimating(false), 600);
     } catch (error) {
-      console.error('Error toggling favorite:', error);
+      const message = getFriendlyErrorMessage(
+        error,
+        'تغییر وضعیت علاقه‌مندی انجام نشد. لطفاً دوباره تلاش کنید.'
+      );
+      console.error('خطا در تغییر وضعیت علاقه‌مندی:', error);
       
       // اگر توکن منقضی شده، کاربر را به صفحه ورود هدایت کن
-      if (error.message.includes('توکن')) {
-        alert('لطفا دوباره وارد شوید');
+      if (error.status === 401 || error.status === 403) {
+        alert(`${message}\n\nلطفاً دوباره وارد حساب شوید.`);
         window.location.href = '/login';
       } else {
-        alert('خطا در تغییر وضعیت علاقه‌مندی');
+        alert(message);
       }
     } finally {
       setIsLoading(false);

@@ -12,6 +12,8 @@ const LocationPage = () => {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [locationError, setLocationError] = useState(null);
+  const [actionError, setActionError] = useState("");
   const [newComment, setNewComment] = useState("");
   const [replyText, setReplyText] = useState({});
   const [rate, setRate] = useState();
@@ -33,7 +35,7 @@ const LocationPage = () => {
       }
       setLocation(data);
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, "دریافت اطلاعات مکان انجام نشد"));
+      setError(getFriendlyErrorMessage(err, "دریافت اطلاعات مکان انجام نشد. شناسه مکان، اتصال به سرور و وضعیت دسترسی را بررسی کنید."));
     } finally {
       setLoading(false);
     }
@@ -51,16 +53,16 @@ const LocationPage = () => {
       },
       (error) => {
         console.error("Error getting location:", error);
-        setError("دسترسی به موقعیت مکانی ممکن نیست؛ می‌توانید بدون آن ادامه دهید.");
+        setLocationError("دسترسی به موقعیت مکانی ممکن نیست؛ می‌توانید بدون آن ادامه دهید. مجوز مکان‌یابی مرورگر را بررسی کنید.");
       }
     );
   } else {
-    setError("Geolocation not supported by this browser.");
+    setLocationError("مرورگر شما از مکان‌یابی پشتیبانی نمی‌کند؛ می‌توانید بدون موقعیت فعلی ادامه دهید.");
   }
 
 
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, "دریافت موقعیت مکانی انجام نشد"));
+      setLocationError(getFriendlyErrorMessage(err, "دریافت موقعیت مکانی انجام نشد. مجوز مکان‌یابی مرورگر را بررسی کنید."));
     } finally {
       setLoading(false);
     }
@@ -77,6 +79,7 @@ useEffect(() => {
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
     try {
+      setActionError("");
       const data = await apiRequest("/comment/", {
         method: "POST",
         body: {
@@ -90,6 +93,7 @@ useEffect(() => {
       }));
       setNewComment("");
     } catch (err) {
+      setActionError(getFriendlyErrorMessage(err, "ثبت نظر انجام نشد. برای ثبت نظر باید وارد حساب کاربری باشید."));
       console.error(err);
     }
   };
@@ -98,6 +102,7 @@ useEffect(() => {
     const text = replyText[commentId];
     if (!text || !text.trim()) return;
     try {
+      setActionError("");
       const data = await apiRequest("/comment/", {
         method: "POST",
         body: {
@@ -116,16 +121,19 @@ useEffect(() => {
       }));
       setReplyText((prev) => ({ ...prev, [commentId]: "" }));
     } catch (err) {
+      setActionError(getFriendlyErrorMessage(err, "ثبت پاسخ انجام نشد. برای پاسخ‌دادن باید وارد حساب کاربری باشید."));
       console.error(err);
     }
   };
 
   const addRateToLocation = async () => {
     try {
+      setActionError("");
       await locationService.addRateToLocation(id, rate);
       setRateSubmit(true);
       fetchLocation();
     } catch (error) {
+      setActionError(getFriendlyErrorMessage(error, "ثبت امتیاز انجام نشد. لطفاً امتیاز را انتخاب و وضعیت ورود خود را بررسی کنید."));
       console.error(error);
     }
   };
@@ -156,6 +164,11 @@ useEffect(() => {
             {location.address}
           </p>
         </header>
+        {actionError && (
+          <div className="global-error-message" role="alert">
+            {actionError}
+          </div>
+        )}
 
         {/* Main Content Grid */}
         <div className="location-content">
@@ -167,8 +180,8 @@ useEffect(() => {
                   <strong>موقعیت فعلی شما:</strong> 
                   {currentLocation.latitude.toFixed(6)}, {currentLocation.longitude.toFixed(6)}
                 </p>
-              ) : error ? (
-                <p className="location-error">خطا در دریافت موقعیت: {error}</p>
+              ) : locationError ? (
+                <p className="location-error">{locationError}</p>
               ) : (
                 <p className="location-loading">در حال دریافت موقعیت...</p>
               )}

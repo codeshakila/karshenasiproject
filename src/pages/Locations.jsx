@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header1 from '../components/Layout/Header1';
 import Footer from '../components/Layout/Footer';
 import locationService from '../services/locationService';
+import { getFriendlyErrorMessage } from '../services/apiClient';
 import '../styles/locations.css';
 
 const Locations = () => {
@@ -53,7 +54,7 @@ const Locations = () => {
 
       setLocations(filteredData);
     } catch (err) {
-      setError('خطا در دریافت لیست لوکیشن‌ها');
+      setError(getFriendlyErrorMessage(err, 'دریافت لیست مکان‌ها انجام نشد. اتصال به سرور و فیلترهای انتخاب‌شده را بررسی کنید.'));
       console.error(err);
     } finally {
       setLoading(false);

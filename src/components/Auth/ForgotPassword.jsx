@@ -94,7 +94,7 @@ const ForgotPassword = () => {
     } catch (error) {
       console.error('❌ خطا:', error);
       setErrorMessage(
-        getFriendlyErrorMessage(error, 'ارسال کد بازیابی انجام نشد')
+        getFriendlyErrorMessage(error, 'ارسال کد بازیابی انجام نشد. نام کاربری و اتصال ایمیل/سرور را بررسی کنید.')
       );
     } finally {
       setLoading(false);
@@ -134,7 +134,7 @@ const ForgotPassword = () => {
     } catch (error) {
       console.error('❌ خطا در تغییر رمز:', error);
       setErrorMessage(
-        getFriendlyErrorMessage(error, 'تغییر رمز عبور انجام نشد')
+        getFriendlyErrorMessage(error, 'تغییر رمز عبور انجام نشد. کد بازیابی و شرایط رمز عبور را بررسی کنید.')
       );
     } finally {
       setLoading(false);

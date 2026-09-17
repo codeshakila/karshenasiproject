@@ -7,6 +7,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.global-error-message {
+  direction: rtl;
+  width: min(100% - 32px, 900px);
+  margin: 16px auto;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  border: 1px solid #f3a6a6;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: #a61b1b;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  text-align: right;
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;

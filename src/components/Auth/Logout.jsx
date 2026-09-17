@@ -32,7 +32,7 @@ const Logout = () => {
 
     } catch (err) {
       console.error('Logout error:', err);
-      setError(getFriendlyErrorMessage(err, 'خروج از حساب انجام نشد'));
+      setError(getFriendlyErrorMessage(err, 'خروج از حساب انجام نشد؛ نشست محلی شما پاک شد و می‌توانید دوباره وارد شوید.'));
       
       // حتی در صورت خطا، کاربر را خارج کن
       localStorage.clear();

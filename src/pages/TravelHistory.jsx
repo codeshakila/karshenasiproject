@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/travelHistory.css";
 
 const TravelHistory = () => {
@@ -28,7 +29,7 @@ const TravelHistory = () => {
       const data = await locationService.getVisitedLocations();
       setTravels(data);
     } catch (err) {
-      setError("خطا در دریافت تاریخچه سفرها");
+      setError(getFriendlyErrorMessage(err, "دریافت تاریخچه سفرها انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."));
       console.error(err);
     } finally {
       setLoading(false);
@@ -40,7 +41,8 @@ const TravelHistory = () => {
       const data = await locationService.getTravelStats();
       setStats(data);
     } catch (err) {
-      console.error("Error fetching stats:", err);
+      setError(getFriendlyErrorMessage(err, "دریافت آمار سفرها انجام نشد. لطفاً دوباره تلاش کنید."));
+      console.error("خطا در دریافت آمار سفرها:", err);
     }
   };
 

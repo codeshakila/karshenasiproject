@@ -83,7 +83,7 @@ const EditLocation = () => {
         status: data.status || "open",
       });
     } catch (err) {
-      setError(getFriendlyErrorMessage(error, "بارگذاری اطلاعات مکان انجام نشد"));
+      setError(getFriendlyErrorMessage(err, "بارگذاری اطلاعات مکان انجام نشد. اتصال به سرور و شناسه مکان را بررسی کنید."));
       console.error(err);
     } finally {
       setLoading(false);
@@ -167,7 +167,7 @@ const EditLocation = () => {
         navigate("/my-locations");
       }, 2000);
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, "به‌روزرسانی مکان انجام نشد"));
+      setError(getFriendlyErrorMessage(err, "به‌روزرسانی مکان انجام نشد. اطلاعات فرم و مالکیت مکان را بررسی کنید."));
       console.error(err);
     } finally {
       setSubmitting(false);

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import '../styles/explore.css';
 
 const FILTERS = [
@@ -94,7 +95,14 @@ const Explore = () => {
 
   useEffect(() => {
     if (selectedMedia?.id) {
-      locationService.increaseMediaView(selectedMedia.id);
+      locationService.increaseMediaView(selectedMedia.id).catch((error) => {
+        setErrorMessage(
+          getFriendlyErrorMessage(
+            error,
+            "ثبت بازدید انجام نشد، اما می‌توانید همچنان محتوا را مشاهده کنید."
+          )
+        );
+      });
     }
   }, [selectedMedia?.id]);
 
@@ -124,6 +132,12 @@ const Explore = () => {
       setAllMedia(media);
       setMediaItems(media);
     } catch (error) {
+      setErrorMessage(
+        getFriendlyErrorMessage(
+          error,
+          "دریافت محتوا انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."
+        )
+      );
       console.error("Error fetching media:", error);
     } finally {
       setLoading(false);
@@ -165,9 +179,16 @@ const Explore = () => {
   // ─── Handlers ───────────────────────────────────────────────────────────────
   const handleAddToVisited = async (locationId) => {
     try {
+      setErrorMessage("");
       await locationService.addToVisitedLocations(locationId);
       setVisitedIds((prev) => new Set([...prev, locationId]));
     } catch (error) {
+      setErrorMessage(
+        getFriendlyErrorMessage(
+          error,
+          "افزودن مکان به بازدیدها انجام نشد. برای این کار باید وارد حساب کاربری باشید."
+        )
+      );
       console.error(error);
     }
   };
@@ -181,13 +202,20 @@ const Explore = () => {
       )
     );
     try {
+      setErrorMessage("");
       const res = await locationService.toggleLike(mediaId);
       setAllMedia((prev) =>
         prev.map((item) =>
           item.id === mediaId ? { ...item, likes: res.likes, isLiked: res.liked } : item
         )
       );
-    } catch {
+    } catch (error) {
+      setErrorMessage(
+        getFriendlyErrorMessage(
+          error,
+          "تغییر وضعیت لایک انجام نشد. برای لایک‌کردن باید وارد حساب کاربری باشید."
+        )
+      );
       setAllMedia((prev) =>
         prev.map((item) =>
           item.id === mediaId
@@ -252,6 +280,12 @@ const Explore = () => {
           </div>
         </div>
       </div>
+
+      {errorMessage && (
+        <div className="global-error-message" role="alert">
+          {errorMessage}
+        </div>
+      )}
 
       <div className="explore-container">
         {/* ── Category Filter Bar ── */}

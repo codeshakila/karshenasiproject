@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Layout/Header1";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
+import { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/home1.css";
 
 const Home1 = () => {
@@ -83,7 +84,8 @@ const Home1 = () => {
       const locationTable = await locationService.getLocationTable();
       setRankings(locationTable);
     } catch (error) {
-      console.error(error.message);
+      setErrorMessage(getFriendlyErrorMessage(error, "دریافت رتبه‌بندی انجام نشد. لطفاً دوباره تلاش کنید."));
+      console.error(error);
     }
   }
 
@@ -131,6 +133,7 @@ const Home1 = () => {
         totalReviews: totalRevs,
       });
     } catch (error) {
+      setErrorMessage(getFriendlyErrorMessage(error, "دریافت اطلاعات داشبورد انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."));
       console.error("خطا در دریافت اطلاعات:", error);
     } finally {
       setLoading(false);
@@ -155,7 +158,7 @@ const Home1 = () => {
           totalLocations: prev.totalLocations - 1,
         }));
       } catch (error) {
-        alert("خطا در حذف لوکیشن");
+        alert(getFriendlyErrorMessage(error, "حذف لوکیشن انجام نشد. ممکن است دسترسی لازم را نداشته باشید یا مکان قبلاً حذف شده باشد."));
         console.error(error);
       }
     }
@@ -209,6 +212,11 @@ const Home1 = () => {
   return (
     <div className="home1-page-container">
       <Header />
+      {errorMessage && (
+        <div className="global-error-message" role="alert">
+          {errorMessage}
+        </div>
+      )}
 
       <main className="home1-main">
         {/* Hero Section with Stats */}

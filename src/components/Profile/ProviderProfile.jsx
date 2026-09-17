@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Header1 from '../Layout/Header1';
 import Footer from '../Layout/Footer';
 import authService from '../../services/authService';
+import { getFriendlyErrorMessage } from '../../services/apiClient';
 // import '../../styles/profile.css';
 import "../../styles/providerprofile.css";
 const API_BASE_URL = 'http://127.0.0.1:8000';
@@ -71,7 +72,7 @@ const ProviderProfile = () => {
         description: data.description || data.business_description || '',
       });
     } catch (err) {
-      setError('خطا در دریافت اطلاعات پروفایل');
+      setError(getFriendlyErrorMessage(err, 'دریافت اطلاعات پروفایل انجام نشد. وضعیت ورود و اتصال به سرور را بررسی کنید.'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -96,7 +97,7 @@ const ProviderProfile = () => {
       setIsEditing(false);
       fetchProfile();
     } catch (err) {
-      setError('خطا در به‌روزرسانی اطلاعات');
+      setError(getFriendlyErrorMessage(err, 'به‌روزرسانی اطلاعات پروفایل انجام نشد. مقادیر فرم را بررسی کنید.'));
       console.error(err);
     }
   };
@@ -111,7 +112,7 @@ const ProviderProfile = () => {
         setSuccess('تصویر با موفقیت آپلود شد');
         fetchProfile();
       } catch (err) {
-        setError('خطا در آپلود تصویر');
+        setError(getFriendlyErrorMessage(err, 'آپلود تصویر انجام نشد. فرمت و حجم فایل را بررسی کنید.'));
         console.error(err);
       }
     }

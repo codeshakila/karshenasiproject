@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import authService from "../../services/authService";
+import { getFriendlyErrorMessage } from "../../services/apiClient";
 import "../../styles/header.css";
 
 const Header = () => {
@@ -27,6 +28,7 @@ const Header = () => {
       await authService.logout();
       navigate("/landing");
     } catch (error) {
+      alert(getFriendlyErrorMessage(error, "خروج از حساب انجام نشد؛ نشست محلی شما پاک شد."));
       console.error("خطا در خروج:", error);
     }
   };

@@ -32,7 +32,7 @@ const ActivateAccount = () => {
         }, 3000);
       } catch (err) {
         setError(
-          getFriendlyErrorMessage(err, 'فعال‌سازی حساب کاربری انجام نشد')
+          getFriendlyErrorMessage(err, 'فعال‌سازی حساب کاربری انجام نشد. کد فعال‌سازی را بررسی کنید یا دوباره کد بگیرید.')
         );
       } finally {
         setLoading(false);

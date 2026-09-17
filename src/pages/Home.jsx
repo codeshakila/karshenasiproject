@@ -17,6 +17,7 @@ const Home = () => {
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [suggestions, setSuggestions] = useState([]);
   const [error, setError] = useState(null);
+  const [historyError, setHistoryError] = useState("");
   const [events, setEvents] = useState([]);
 
   const [discountedPlaces, setDiscountedPlaces] = useState([]);
@@ -33,9 +34,16 @@ const Home = () => {
 
   const fetchEventofVisitedLocations = async () => {
     try {
+      setHistoryError("");
       const data = await locationService.getEventOfVisitedLocations();
       setEvents(data);
     } catch (err) {
+      setHistoryError(
+        getFriendlyErrorMessage(
+          err,
+          "دریافت رویدادهای مکان‌های بازدیدشده انجام نشد. اتصال به سرور را بررسی کنید."
+        )
+      );
       console.error("خطا در دریافت لوکیشن‌های بازدید شده", err);
     } finally {
       setLoadingHistory(false);
@@ -50,7 +58,12 @@ const Home = () => {
       setDiscountError(null);
     } catch (err) {
       console.error("خطا در دریافت مکان‌های تخفیف‌دار:", err);
-      setDiscountError("دریافت اطلاعات تخفیف‌ها با مشکل مواجه شد");
+      setDiscountError(
+        getFriendlyErrorMessage(
+          err,
+          "دریافت اطلاعات تخفیف‌ها انجام نشد. اتصال به سرور را بررسی کنید."
+        )
+      );
       setDiscountedPlaces([]);
     } finally {
       setLoadingDiscounts(false);
@@ -73,7 +86,7 @@ const Home = () => {
       setShowSuggestions(true);
       setError(null);
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, "جستجو انجام نشد"));
+      setError(getFriendlyErrorMessage(err, "جستجو انجام نشد. عبارت جستجو و اتصال به سرور را بررسی کنید."));
       setSuggestions([]);
     } finally {
       setLoading(false); // stop loading
@@ -200,7 +213,11 @@ const Home = () => {
                   </div>
                 </div>
 
-                {events.length > 0 ? (
+                {historyError ? (
+                  <div className="global-error-message" role="alert">
+                    {historyError}
+                  </div>
+                ) : events.length > 0 ? (
                   <div className="locations-grid">
                     {" "}
                     {/* استفاده از کلاس جدید برای یکپارچگی */}

@@ -122,12 +122,36 @@ class LocationService {
     return asList(data);
   }
 
-  /**
-   * بک‌اند در مسیرهای اعلام‌شده endpoint جداگانه‌ای برای favorite ندارد.
-   * صفحه علاقه‌مندی‌ها بر اساس فهرست مکان‌های ذخیره‌شده کاربر پیاده‌سازی می‌شود.
-   */
+  // علاقه‌مندی‌های قدیمیِ مکان‌ها؛ علاقه‌مندی پست‌ها در getLikedMedia است.
   async getFavorites() {
     return this.getVisitedLocations();
+  }
+
+  /**
+   * دریافت پست‌هایی که کاربر لایک کرده است.
+   * بک‌اند وضعیت لایک هر مدیا را داخل پاسخ /locations/ با is_liked برمی‌گرداند.
+   */
+  async getLikedMedia() {
+    const locations = await this.getAllLocation();
+
+    return locations.flatMap((location) =>
+      (location.media || [])
+        .filter((media) => media.is_liked)
+        .map((media) => ({
+          id: media.id,
+          type: media.type,
+          url: media.url,
+          image: media.thumbnail || (media.type === "image" ? media.url : null),
+          locationId: location.id,
+          name: location.name,
+          address: location.address,
+          category: location.category,
+          satisfaction_rate: location.satisfaction_rate,
+          likes: media.likes,
+          views: media.views,
+          favorited_at: media.uploaded_at,
+        }))
+    );
   }
 
   async toggleFavorite(locationId, isFavorite = false) {

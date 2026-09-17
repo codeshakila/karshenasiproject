@@ -62,7 +62,7 @@ const MyLocations = () => {
 
             setLocations(data);
         } catch (error) {
-            setError(getFriendlyErrorMessage(error, 'دریافت مکان‌های شما انجام نشد'));
+            setError(getFriendlyErrorMessage(error, 'دریافت مکان‌های شما انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید.'));
         } finally {
             setLoading(false);
         }
@@ -79,7 +79,7 @@ const MyLocations = () => {
                 await locationService.deleteLocation(locationId);
                 setLocations(locations.filter(loc => loc.id !== locationId));
             } catch (err) {
-                alert('خطا در حذف مکان');
+                alert(getFriendlyErrorMessage(err, 'حذف مکان انجام نشد. ممکن است دسترسی لازم را نداشته باشید یا مکان قبلاً حذف شده باشد.'));
                 console.error(err);
             }
         }

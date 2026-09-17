@@ -125,7 +125,7 @@ const ResetPassword = () => {
     } catch (error) {
       console.error('❌ خطا در تغییر رمز:', error);
       setErrorMessage(
-        getFriendlyErrorMessage(error, 'تغییر رمز عبور انجام نشد')
+        getFriendlyErrorMessage(error, 'تغییر رمز عبور انجام نشد. رمز جدید و وضعیت احراز هویت را بررسی کنید.')
       );
     } finally {
       setLoading(false);

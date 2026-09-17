@@ -131,7 +131,7 @@ const CreateLocation = () => {
         navigate("/my-locations");
       }, 2000);
     } catch (error) {
-      setErrorMessage(getFriendlyErrorMessage(error, "ایجاد مکان انجام نشد"));
+      setErrorMessage(getFriendlyErrorMessage(error, "ایجاد مکان انجام نشد. اطلاعات فرم و دسترسی ارائه‌دهنده خدمات را بررسی کنید."));
     } finally {
       setLoading(false);
     }

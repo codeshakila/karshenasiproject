@@ -7,6 +7,52 @@ import locationService from "../services/locationService";
 import authService from "../services/authService";
 import { getFriendlyErrorMessage } from "../services/apiClient";
 
+const homeValueProps = [
+  {
+    icon: "⌖",
+    title: "اطلاعات کامل مکان‌ها",
+    description: "آدرس، وضعیت، امتیاز و جزئیات هر مکان را یک‌جا ببین.",
+  },
+  {
+    icon: "★",
+    title: "انتخاب با خیال راحت",
+    description: "امتیازها و نظرهای واقعی به تو کمک می‌کنند بهتر انتخاب کنی.",
+  },
+  {
+    icon: "✦",
+    title: "پیشنهاد متناسب با تو",
+    description: "با جستجو و کشف مکان‌های تازه، سریع‌تر به انتخاب مناسب برس.",
+  },
+  {
+    icon: "◷",
+    title: "به‌روز و کاربردی",
+    description: "وضعیت مکان‌ها و اطلاعات مهم را قبل از رفتن بررسی کن.",
+  },
+];
+
+const homeCategories = [
+  { name: "رستوران‌ها", search: "رستوران", icon: "🍽️" },
+  { name: "کافه‌ها", search: "کافه", icon: "☕" },
+  { name: "تفریحی", search: "تفریحی", icon: "🎡" },
+  { name: "گردشگری", search: "گردشگری", icon: "🧭" },
+];
+
+const homeServiceItems = [
+  "جست‌وجوی سریع بر اساس نام و آدرس",
+  "مقایسه‌ی مکان‌ها با امتیاز و نظر کاربران",
+  "مشاهده‌ی وضعیت و جزئیات پیش از مراجعه",
+  "دسترسی به رویدادها و پیشنهادهای ویژه",
+];
+
+const getHomeLocationImage = (location) => {
+  if (location.image || location.image_url) return location.image || location.image_url;
+  const imageMedia = (location.media || []).find((item) => item.type === "image");
+  return imageMedia?.thumbnail || imageMedia?.url || null;
+};
+
+const formatHomeNumber = (value) =>
+  new Intl.NumberFormat("fa-IR").format(Number(value) || 0);
+
 const Home = () => {
   const navigate = useNavigate();
   const isAuthenticated = authService.isAuthenticated();
@@ -25,6 +71,8 @@ const Home = () => {
   const [discountedPlaces, setDiscountedPlaces] = useState([]);
   const [loadingDiscounts, setLoadingDiscounts] = useState(true);
   const [discountError, setDiscountError] = useState(null);
+  const [homeLocations, setHomeLocations] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
 
   const fetchUserHistory = async () => {
     try {
@@ -72,6 +120,19 @@ const Home = () => {
     }
   };
 
+  const fetchHomeLocations = async () => {
+    setLoadingLocations(true);
+    try {
+      const data = await locationService.getAllLocation();
+      setHomeLocations(data);
+    } catch (err) {
+      console.error("خطا در دریافت مکان‌های صفحه اصلی:", err);
+      setHomeLocations([]);
+    } finally {
+      setLoadingLocations(false);
+    }
+  };
+
   useEffect(() => {
     fetchUserHistory();
     if (isAuthenticated) {
@@ -80,6 +141,7 @@ const Home = () => {
       setLoadingHistory(false);
     }
     fetchDiscountedPlaces();
+    fetchHomeLocations();
   }, [navigate, isAuthenticated]);
 
   const goToLoginForPersonalizedFeature = (message) => {
@@ -113,7 +175,12 @@ const Home = () => {
         <section className="hero-section">
           <div className="hero-overlay"></div>
           <div className="hero-content">
-            <h2 className="hero-question">چی تو حالته؟</h2>
+            <span className="home-hero-overline">کجا برم؟؛ راهنمای انتخاب جای بعدی تو</span>
+            <h1 className="hero-question">دغدغه‌ی جای تفریح نداری!</h1>
+            <p className="home-hero-description">
+              بهترین مکان‌های تفریحی، رستوران‌ها، کافه‌ها و تجربه‌های تازه را
+              پیدا کن و قبل از رفتن با خیال راحت انتخاب کن.
+            </p>
 
             <div className="search-container">
               <form onSubmit={handleSearch}>
@@ -202,6 +269,28 @@ const Home = () => {
                       ))}
                   </div>
                 )}
+            </div>
+
+            <div className="home-hero-stats">
+              <div>
+                <strong>{formatHomeNumber(homeLocations.length)}</strong>
+                <span>مکان در سامانه</span>
+              </div>
+              <div>
+                <strong>{formatHomeNumber(events.length)}</strong>
+                <span>رویداد قابل مشاهده</span>
+              </div>
+              <div>
+                <strong>
+                  {formatHomeNumber(
+                    homeLocations.reduce(
+                      (sum, location) => sum + (location.review_count || 0),
+                      0
+                    )
+                  )}
+                </strong>
+                <span>نظر ثبت‌شده</span>
+              </div>
             </div>
           </div>
         </section>
@@ -435,6 +524,155 @@ const Home = () => {
                   <p>در حال حاضر تخفیفی فعال نیست!</p>
                 </div>
               ))}
+          </div>
+        </section>
+
+        <section className="home-value-section" id="home-features">
+          <div className="home-section-container">
+            <div className="home-section-heading">
+              <span>چرا کجا برم؟</span>
+              <h2>انتخاب بهتر، قبل از بیرون رفتن</h2>
+              <p>همه‌چیز را ساده کرده‌ایم تا پیدا کردن جای مناسب، خودش یک تجربه‌ی خوب باشد.</p>
+            </div>
+            <div className="home-value-grid">
+              {homeValueProps.map((item) => (
+                <article className="home-value-card" key={item.title}>
+                  <div className="home-value-icon" aria-hidden="true">{item.icon}</div>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="home-featured-section" id="home-discover">
+          <div className="home-section-container">
+            <div className="home-section-heading home-section-heading-row">
+              <div>
+                <span>از همین‌جا شروع کن</span>
+                <h2>مکان‌های پیشنهادی برای کشف</h2>
+                <p>چند انتخاب واقعی از مکان‌های ثبت‌شده در سامانه.</p>
+              </div>
+            </div>
+
+            {loadingLocations ? (
+              <div className="home-inline-loading">
+                <div className="loading-spinner"></div>
+                <span>در حال دریافت مکان‌ها...</span>
+              </div>
+            ) : homeLocations.length > 0 ? (
+              <div className="home-featured-grid">
+                {homeLocations.slice(0, 6).map((location) => {
+                  const image = getHomeLocationImage(location);
+                  return (
+                    <article
+                      className="home-featured-card"
+                      key={location.id}
+                      onClick={() => navigate(`/locations/${location.id}`)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          navigate(`/locations/${location.id}`);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                    >
+                      <div className="home-featured-image">
+                        {image ? (
+                          <img src={image} alt={location.name} loading="lazy" />
+                        ) : (
+                          <div className="home-featured-placeholder" aria-hidden="true">⌖</div>
+                        )}
+                        {location.status && (
+                          <span className={`home-featured-status home-status-${location.status}`}>
+                            {location.status === "open" ? "باز" : location.status === "closed" ? "بسته" : location.status}
+                          </span>
+                        )}
+                      </div>
+                      <div className="home-featured-content">
+                        <h3>{location.name}</h3>
+                        <p className="home-featured-address">⌖ {location.address}</p>
+                        <div className="home-featured-meta">
+                          <span>★ {location.satisfaction_rate ?? 0}</span>
+                          <span>◌ {location.review_count ?? 0} نظر</span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="home-empty-panel">هنوز مکانی برای نمایش ثبت نشده است.</div>
+            )}
+          </div>
+        </section>
+
+        <section className="home-category-section">
+          <div className="home-section-container">
+            <div className="home-section-heading">
+              <span>سریع‌تر پیدا کن</span>
+              <h2>دسته‌بندی‌های محبوب</h2>
+              <p>مسیر کشف را با حال‌وهوای امروزت شروع کن.</p>
+            </div>
+            <div className="home-category-grid">
+              {homeCategories.map((category) => (
+                <button
+                  type="button"
+                  className="home-category-card"
+                  key={category.name}
+                  onClick={() => navigate(`/locations?search=${encodeURIComponent(category.search)}`)}
+                >
+                  <span className="home-category-icon" aria-hidden="true">{category.icon}</span>
+                  <span className="home-category-name">{category.name}</span>
+                  <span className="home-category-link">مشاهده مکان‌ها ←</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="home-service-section">
+          <div className="home-section-container home-service-grid">
+            <div className="home-service-copy">
+              <span className="home-section-kicker">چطور کار می‌کنیم؟</span>
+              <h2>همه‌ی مسیر انتخاب، در یک تجربه‌ی ساده</h2>
+              <p>
+                از جست‌وجوی سریع تا بررسی امتیاز و جزئیات؛ کجا برم کمک می‌کند
+                قبل از تصمیم، تصویر واضحی از مقصدت داشته باشی.
+              </p>
+              <ul>
+                {homeServiceItems.map((item) => (
+                  <li key={item}>
+                    <span aria-hidden="true">✓</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="home-service-visual" aria-hidden="true">
+              <div className="home-service-orbit orbit-one"></div>
+              <div className="home-service-orbit orbit-two"></div>
+              <div className="home-service-card service-card-back"></div>
+              <div className="home-service-card service-card-front">
+                <span className="home-service-card-icon">⌖</span>
+                <strong>انتخاب هوشمند</strong>
+                <span>امتیازها، نظرها و جزئیات واقعی</span>
+                <div className="home-service-card-line"></div>
+                <div className="home-service-card-line short"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="home-cta-section">
+          <div className="home-section-container">
+            <div>
+              <span>وقتشه جای بعدی رو پیدا کنی</span>
+              <h2>حالا دوست داری کجا بری؟</h2>
+              <p>جستجو کن، مقایسه کن و تجربه‌ی بعدی‌ات را با خیال راحت بساز.</p>
+            </div>
           </div>
         </section>
       </main>

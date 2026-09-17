@@ -29,13 +29,13 @@ const MyLocations = () => {
         navigate('/home');
         return;
       }else if(user_type != "serviceprovider"){
-        navigate('/landing');
+        navigate('/home');
       }
       
       // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
     } catch (error) {
       setErrorMessage(error.message || 'شما دسترسی به این بخش ندارید');
-      navigate('/landing');
+      navigate('/home');
       
     } finally {
       setLoading(false);

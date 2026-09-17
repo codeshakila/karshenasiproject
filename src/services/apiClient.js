@@ -293,6 +293,40 @@ export class ApiError extends Error {
   }
 }
 
+const refreshAccessToken = async () => {
+  const refreshToken = localStorage.getItem("refresh_token");
+  if (!refreshToken || refreshToken === "undefined" || refreshToken === "null") {
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/accounts/token/refresh/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh: refreshToken }),
+    });
+
+    const rawText = await response.text();
+    const payload = rawText ? JSON.parse(rawText) : null;
+    const data = payload?.data || payload || {};
+    const accessToken = data.access || data.access_token;
+
+    if (!response.ok || !accessToken) {
+      throw new Error("Token refresh failed");
+    }
+
+    localStorage.setItem("access_token", accessToken);
+    if (data.refresh) {
+      localStorage.setItem("refresh_token", data.refresh);
+    }
+    return true;
+  } catch (_) {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    return false;
+  }
+};
+
 /**
  * @param {string} path - مسیر نسبی API، مثل '/profile/'
  * @param {object} options
@@ -304,7 +338,15 @@ export class ApiError extends Error {
  */
 export async function apiRequest(
   path,
-  { method = "GET", body, formData, auth = true, requireAuth = false, headers = {} } = {}
+  {
+    method = "GET",
+    body,
+    formData,
+    auth = true,
+    requireAuth = false,
+    headers = {},
+    retryOnAuthError = true,
+  } = {}
 ) {
   const finalHeaders = { ...headers };
   let requestBody;
@@ -355,6 +397,27 @@ export async function apiRequest(
   }
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      auth &&
+      retryOnAuthError &&
+      path !== "/accounts/token/refresh/" &&
+      path !== "/accounts/login/"
+    ) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        return apiRequest(path, {
+          method,
+          body,
+          formData,
+          auth,
+          requireAuth,
+          headers,
+          retryOnAuthError: false,
+        });
+      }
+    }
+
     const serverMessage = formatErrorValue(
       data && (data.error || data.detail || data.message || data)
     );

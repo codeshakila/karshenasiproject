@@ -24,14 +24,15 @@ const toQueryString = (params = {}) => {
 };
 
 const asList = (data) => {
-  if (Array.isArray(data)) return data;
+  const payload = data?.data ?? data;
+  if (Array.isArray(payload)) return payload;
   return (
-    data?.results ||
-    data?.locations ||
-    data?.visited_locations ||
-    data?.favorites ||
-    data?.recommendations ||
-    data?.ratings ||
+    payload?.results ||
+    payload?.locations ||
+    payload?.visited_locations ||
+    payload?.favorites ||
+    payload?.recommendations ||
+    payload?.ratings ||
     []
   );
 };
@@ -47,6 +48,11 @@ class LocationService {
 
   async getLocationTable() {
     const data = await apiRequest("/locations/", { method: "GET" });
+    return asList(data);
+  }
+
+  async getProviderRankings() {
+    const data = await apiRequest("/locations/ratings/", { method: "GET" });
     return asList(data);
   }
 

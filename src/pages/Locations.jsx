@@ -6,6 +6,13 @@ import locationService from '../services/locationService';
 import { getFriendlyErrorMessage } from '../services/apiClient';
 import '../styles/locations.css';
 
+const getLocationImage = (location) => {
+  if (location.image) return location.image;
+
+  const imageMedia = (location.media || []).find((item) => item.type === 'image');
+  return imageMedia?.thumbnail || imageMedia?.url || null;
+};
+
 const Locations = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -88,15 +95,15 @@ const Locations = () => {
   };
 
   const getStatusClass = (status) => {
-    return `status-badge status-${status}`;
+    return `location-status-badge status-${status}`;
   };
 
   if (loading) {
     return (
-      <div className="page-container">
+      <div className="locations-page-shell">
         <Header1 />
-        <div className="loading-container">
-          <div className="spinner"></div>
+        <div className="locations-loading-container">
+          <div className="locations-spinner"></div>
           <p>در حال بارگذاری...</p>
         </div>
         <Footer />
@@ -105,34 +112,37 @@ const Locations = () => {
   }
 
   return (
-    <div className="page-container">
+    <div className="locations-page-shell">
       <Header1 />
 
       <div className="locations-page-container">
-        {/* Hero Section با جستجو */}
-        { <div className="locations-hero">
-          {/* <h1>کشف مکان‌های تفریحی</h1>
-          <p>بهترین مکان‌ها را برای تفریح و سرگرمی پیدا کنید</p>
-          
-          <form onSubmit={handleSearch} className="search-form">
-            <div className="search-box-large">
-              <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.35-4.35"></path>
+        <section className="locations-hero">
+          <div className="locations-hero-copy">
+            <span className="locations-eyebrow">کشف تجربه‌های تازه</span>
+            <h1>مکان‌های تفریحی ایران</h1>
+            <p>
+              مکان مناسب خودت را پیدا کن، جزئیاتش را ببین و برای تجربه‌ای بهتر
+              برنامه‌ریزی کن.
+            </p>
+          </div>
+
+          <form onSubmit={handleSearch} className="locations-search-form">
+            <label className="locations-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" strokeWidth="2" />
+                <path d="m20 20-4-4" strokeWidth="2" strokeLinecap="round" />
               </svg>
               <input
-                type="text"
-                className="search-input-large"
-                placeholder="جستجو در نام، آدرس یا توضیحات..."
+                type="search"
+                placeholder="جستجو بر اساس نام یا آدرس..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="جستجوی مکان"
               />
-              <button type="submit" className="search-button-large">
-                جستجو
-              </button>
-            </div>
-          </form> */}
-        </div> }
+              <button type="submit">جستجو</button>
+            </label>
+          </form>
+        </section>
 
         {/* Filters Bar */}
         <div className="filters-container">
@@ -191,13 +201,13 @@ const Locations = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="error-message">{error}</div>
+          <div className="locations-error-message" role="alert">{error}</div>
         )}
 
         {/* Locations Grid */}
         {locations.length === 0 ? (
-          <div className="empty-state">
-            <svg className="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <div className="locations-empty-state">
+            <svg className="locations-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <circle cx="11" cy="11" r="8"></circle>
               <path d="m21 21-4.35-4.35"></path>
             </svg>
@@ -211,10 +221,18 @@ const Locations = () => {
                 key={location.id}
                 className="location-card"
                 onClick={() => handleLocationClick(location.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    handleLocationClick(location.id);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
               >
                 <div className="location-image-section">
-                  {location.image ? (
-                    <img src={location.image} alt={location.name} className="location-image" />
+                  {getLocationImage(location) ? (
+                    <img src={getLocationImage(location)} alt={location.name} className="location-image" />
                   ) : (
                     <div className="location-image-placeholder">
                       <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -255,7 +273,7 @@ const Locations = () => {
                   )}
 
                   <div className="location-meta">
-                    {location.satisfaction_rate && (
+                    {location.satisfaction_rate !== undefined && location.satisfaction_rate !== null && (
                       <div className="meta-item rating">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -293,6 +311,15 @@ const Locations = () => {
                           <polyline points="12 6 12 12 16 14"></polyline>
                         </svg>
                         <span>{location.distance} کیلومتر</span>
+                      </div>
+                    )}
+
+                    {location.review_count !== undefined && (
+                      <div className="meta-item reviews">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                          <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.7L4 20l1.7-3.7A7.4 7.4 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z" strokeWidth="1.8" />
+                        </svg>
+                        <span>{location.review_count} نظر</span>
                       </div>
                     )}
                   </div>

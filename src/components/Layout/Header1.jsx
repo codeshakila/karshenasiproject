@@ -26,7 +26,7 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       await authService.logout();
-      navigate("/landing");
+      navigate("/home");
     } catch (error) {
       alert(getFriendlyErrorMessage(error, "خروج از حساب انجام نشد؛ نشست محلی شما پاک شد."));
       console.error("خطا در خروج:", error);

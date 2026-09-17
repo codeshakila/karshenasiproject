@@ -1,11 +1,10 @@
 // src/pages/NotFound.jsx
 import React from "react";
 import { Link } from "react-router-dom";
-import authService from "../services/authService";
 import "../styles/notfound.css";
 
 const NotFound = () => {
-  const homePath = authService.isAuthenticated() ? "/home" : "/landing";
+  const homePath = "/home";
 
   return (
     <div className="notfound-container">

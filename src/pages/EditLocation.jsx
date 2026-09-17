@@ -47,11 +47,11 @@ const EditLocation = () => {
           navigate("/home");
           return;
         } else if (user_type !== "serviceprovider") {
-          navigate("/landing");
+          navigate("/home");
         }
       } catch (error) {
         setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-        navigate("/landing");
+        navigate("/home");
       } finally {
         setLoading(false);
       }

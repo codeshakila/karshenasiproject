@@ -90,7 +90,7 @@ const Login = () => {
       } else if (uiUserType === "serviceprovider") {
         navigate("/home1");
       } else {
-        navigate("/landing");
+        navigate("/home");
       }
     } catch (error) {
       setErrorMessage(

@@ -26,7 +26,7 @@ class ErrorBoundary extends React.Component {
 
   handleGoHome = () => {
     this.setState({ hasError: false, error: null });
-    window.location.href = "/landing";
+    window.location.href = "/home";
   };
 
   render() {

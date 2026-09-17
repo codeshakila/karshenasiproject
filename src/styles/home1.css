@@ -516,7 +516,7 @@ body {
    Locations Section
 ======================================== */
 .home1-locations-section {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .home1-btn-add-location {

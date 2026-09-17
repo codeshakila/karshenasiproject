@@ -27,14 +27,14 @@ const ContactUs = () => {
         const user_type = localStorage.getItem("user_type");
         if (user_type !== "serviceprovider" && user_type != "serviceuser") {
           setErrorMessage("شما دسترسی به این بخش ندارید");
-          navigate("/landing");
+          navigate("/home");
           return;
         }
 
         // اگر هر دو شرط برقرار بود، کاربر می‌تواند به صفحه دسترسی داشته باشد
       } catch (error) {
         setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-        navigate("/landing");
+        navigate("/home");
       } finally {
         setLoading(false);
       }

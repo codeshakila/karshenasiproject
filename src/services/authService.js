@@ -33,7 +33,7 @@ class AuthService {
   }
 
   async login(credentials) {
-    return apiRequest("/accounts/login/", {
+    const response = await apiRequest("/accounts/login/", {
       method: "POST",
       auth: false,
       body: {
@@ -42,6 +42,16 @@ class AuthService {
         user_type: normalizeUserType(credentials.user_type),
       },
     });
+
+    // The backend wraps successful responses in `data` and names the JWT
+    // fields access_token/refresh_token. Keep a small compatibility layer so
+    // the rest of the frontend can use one consistent shape.
+    const data = response?.data || response || {};
+    return {
+      ...data,
+      access: data.access || data.access_token,
+      refresh: data.refresh || data.refresh_token,
+    };
   }
 
   async logout() {

@@ -11,7 +11,6 @@ const Home1 = () => {
   const [loading, setLoading] = useState(true);
   const [myLocations, setMyLocations] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
-  const [currentUser, setCurrentUser] = useState(null);
   const [media, setMediaItems] = useState([]);
   
   const [stats, setStats] = useState({
@@ -20,59 +19,7 @@ const Home1 = () => {
     totalReviews: 0,
   });
 
-  const [rankings, setRankings] = useState([
-    {
-      rank: 1,
-      name: "رستوران سنتی کوهسار",
-      rating: 4.8,
-      locations: 5,
-      reviews: 234,
-    },
-    { rank: 2, name: "کافه رویال", rating: 4.7, locations: 3, reviews: 189 },
-    {
-      rank: 3,
-      name: "پارک بازی کودکان",
-      rating: 4.6,
-      locations: 2,
-      reviews: 156,
-    },
-    {
-      rank: 4,
-      name: "باشگاه ورزشی المپیا",
-      rating: 4.5,
-      locations: 4,
-      reviews: 142,
-      isCurrentUser: true,
-    },
-    { rank: 5, name: "سینما آزادی", rating: 4.4, locations: 1, reviews: 128 },
-  ]);
-
-  const [suggestions, setSuggestions] = useState([
-    {
-      id: 1,
-      title: "افزودن تصاویر بیشتر",
-      description: "با افزودن تصاویر با کیفیت، رتبه‌بندی شما بهبود می‌یابد",
-      priority: "high",
-      impact: "+0.3 امتیاز",
-      estimatedTime: "10 دقیقه",
-    },
-    {
-      id: 2,
-      title: "تکمیل اطلاعات تماس",
-      description: "شماره تماس و آدرس دقیق برای همه لوکیشن‌ها را وارد کنید",
-      priority: "medium",
-      impact: "+40٪ بازدید",
-      estimatedTime: "5 دقیقه",
-    },
-    {
-      id: 3,
-      title: "پاسخ به نظرات کاربران",
-      description: "پاسخگویی به نظرات باعث افزایش اعتماد می‌شود",
-      priority: "low",
-      impact: "+0.1 امتیاز",
-      estimatedTime: "15 دقیقه",
-    },
-  ]);
+  const [rankings, setRankings] = useState([]);
 
   useEffect(() => {
     fetchData();
@@ -81,9 +28,13 @@ const Home1 = () => {
 
   async function fetchRankings() {
     try {
-      const locationTable = await locationService.getLocationTable();
-      setRankings(locationTable);
+      const providerRankings = await locationService.getProviderRankings();
+      setRankings(providerRankings);
     } catch (error) {
+      if (error?.status === 401) {
+        navigate("/login?next=%2Fhome1", { replace: true });
+        return;
+      }
       setErrorMessage(getFriendlyErrorMessage(error, "دریافت رتبه‌بندی انجام نشد. لطفاً دوباره تلاش کنید."));
       console.error(error);
     }
@@ -104,6 +55,8 @@ const Home1 = () => {
           locationId: location.id,
           locationName: location.name,
           locationAddress: location.address,
+          locationCategory: location.category,
+          status: location.status,
           likes: item.likes,
           views: item.views,
           rating: location.satisfaction_rate,
@@ -133,6 +86,10 @@ const Home1 = () => {
         totalReviews: totalRevs,
       });
     } catch (error) {
+      if (error?.status === 401) {
+        navigate("/login?next=%2Fhome1", { replace: true });
+        return;
+      }
       setErrorMessage(getFriendlyErrorMessage(error, "دریافت اطلاعات داشبورد انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."));
       console.error("خطا در دریافت اطلاعات:", error);
     } finally {
@@ -176,24 +133,6 @@ const Home1 = () => {
 
   const getStatusClass = (status) => {
     return status === "open" ? "active" : "inactive";
-  };
-
-  const getPriorityColor = (priority) => {
-    const colors = {
-      high: "#f56565",
-      medium: "#ed8936",
-      low: "#48bb78",
-    };
-    return colors[priority] || "#718096";
-  };
-
-  const getPriorityLabel = (priority) => {
-    const labels = {
-      high: "اولویت بالا",
-      medium: "اولویت متوسط",
-      low: "اولویت پایین",
-    };
-    return labels[priority] || priority;
   };
 
   if (loading) {
@@ -321,113 +260,55 @@ const Home1 = () => {
               </div>
 
               <div className="home1-rankings-list">
-                {rankings.map((item) => (
-                  <div
-                    key={item.rank}
-                    className={`home1-ranking-item ${
-                      item.isCurrentUser ? "home1-current-user" : ""
-                    } ${item.rank <= 3 ? `home1-top-${item.rank}` : ""}`}
-                  >
-                    <div className="home1-rank-badge">
-                      {item.rank <= 3 ? (
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                        </svg>
-                      ) : (
-                        <span>{item.rank}</span>
-                      )}
-                    </div>
-
-                    <div className="home1-provider-info">
-                      <h4 className="home1-provider-name">
-                        {item.name}
-                        {item.isCurrentUser && (
-                          <span className="home1-you-badge">شما</span>
+                {rankings.length === 0 ? (
+                  <div className="home1-empty-locations">
+                    <h3>اطلاعات رتبه‌بندی موجود نیست</h3>
+                    <p>هنوز داده‌ای برای نمایش رتبه‌بندی ارائه‌دهندگان دریافت نشده است.</p>
+                  </div>
+                ) : (
+                  rankings.map((item) => (
+                    <div
+                      key={item.rank}
+                      className={`home1-ranking-item ${
+                        item.isCurrentUser ? "home1-current-user" : ""
+                      } ${item.rank <= 3 ? `home1-top-${item.rank}` : ""}`}
+                    >
+                      <div className="home1-rank-badge">
+                        {item.rank <= 3 ? (
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                          </svg>
+                        ) : (
+                          <span>{item.rank}</span>
                         )}
-                      </h4>
-                      <div className="home1-provider-meta">
-                        <span className="home1-rating">⭐ {item.rating}</span>
-                        <span className="home1-separator">•</span>
-                        <span className="home1-locations-count">
-                          📍 {item.locations} لوکیشن
-                        </span>
-                        <span className="home1-separator">•</span>
-                        <span className="home1-reviews-count">
-                          💬 {item.reviews} نظر
-                        </span>
+                      </div>
+
+                      <div className="home1-provider-info">
+                        <h4 className="home1-provider-name">
+                          {item.name}
+                          {item.isCurrentUser && (
+                            <span className="home1-you-badge">شما</span>
+                          )}
+                        </h4>
+                        <div className="home1-provider-meta">
+                          <span className="home1-rating">⭐ {item.rating}</span>
+                          <span className="home1-separator">•</span>
+                          <span className="home1-locations-count">
+                            📍 {item.locations} لوکیشن
+                          </span>
+                          <span className="home1-separator">•</span>
+                          <span className="home1-reviews-count">
+                            💬 {item.reviews} نظر
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </section>
-
-            {/* Suggestions Section */}
-            <section className="home1-section-card home1-suggestions-section">
-              <div className="home1-section-header">
-                <div className="home1-section-title-wrapper">
-                  <svg
-                    className="home1-section-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <div>
-                    <h2>پیشنهادات بهبود</h2>
-                    <p className="home1-section-subtitle">
-                      راهکارهایی برای افزایش کیفیت
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="home1-suggestions-list">
-                {suggestions.map((suggestion) => (
-                  <div key={suggestion.id} className="home1-suggestion-card">
-                    <div className="home1-suggestion-header">
-                      <div className="home1-suggestion-title-row">
-                        <h4>{suggestion.title}</h4>
-                        <span
-                          className="home1-priority-badge"
-                          style={{
-                            backgroundColor: getPriorityColor(
-                              suggestion.priority
-                            ),
-                          }}
-                        >
-                          {getPriorityLabel(suggestion.priority)}
-                        </span>
-                      </div>
-                      <p className="home1-suggestion-description">
-                        {suggestion.description}
-                      </p>
-                    </div>
-
-                    <div className="home1-suggestion-footer">
-                      <div className="home1-suggestion-meta">
-                        <span className="home1-impact-badge">
-                          {suggestion.impact}
-                        </span>
-                        <span className="home1-time-badge">
-                          ⏱ {suggestion.estimatedTime}
-                        </span>
-                      </div>
-                      <button className="home1-btn-apply">اعمال</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          {/* My Locations Section */}
-          <section className="home1-section-card home1-locations-section">
+            {/* My Locations Section */}
+            <section className="home1-section-card home1-locations-section">
             <div className="home1-section-header">
               <div className="home1-section-title-wrapper">
                 <svg
@@ -577,7 +458,8 @@ const Home1 = () => {
                 ))}
               </div>
             )}
-          </section>
+            </section>
+          </div>
         </div>
       </main>
 

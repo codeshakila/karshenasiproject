@@ -9,6 +9,7 @@ import {
 import authService from "./services/authService";
 import Login from "./components/Auth/Login";
 import Home1 from "./pages/Home1";
+import RankingTable from "./pages/RankingTable";
 import SignUp from "./components/Auth/SignUp";
 import ForgotPassword from "./components/Auth/ForgotPassword";
 import ResetPassword from "./components/Auth/ResetPassword";
@@ -23,7 +24,6 @@ import CustomerProfile from "./components/Profile/CustomerProfile";
 import CreateLocation from "./pages/CreateLocation";
 import MyLocations from "./pages/MyLocations";
 import EditLocation from "./pages/EditLocation";
-import LandingPage from "./pages/LandingPage";
 import Home from "./pages/Home";
 // import Home from './pages/AboutUs';
 import AboutUs from "./pages/AboutUs";
@@ -63,7 +63,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/home" element={<Home />} />
-        <Route path="/landing" element={<LandingPage />} />
+        <Route path="/landing" element={<Navigate to="/home" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -71,10 +71,11 @@ function App() {
         <Route path="/activate/:code" element={<ActivateAccount />} />
         <Route path="/profile/customer" element={<ProtectedRoute><CustomerProfile /></ProtectedRoute>} />
         <Route path="/profile/provider" element={<ProtectedRoute><ProviderProfile /></ProtectedRoute>} />
-        <Route path="/" element={<Navigate to="/landing" replace />} />
+        <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/aboutus" element={<AboutUs />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/home1" element={<ProtectedRoute><Home1 /></ProtectedRoute>} />
+        <Route path="/table" element={<ProtectedRoute><RankingTable /></ProtectedRoute>} />
         <Route path="/locations" element={<Locations />} />
         <Route path="/locations/:id" element={<Location />} />
         <Route path="/explore" element={<Explore />} />

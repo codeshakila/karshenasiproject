@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
 
 /* Define Light Travel theme colors */
-:root {
+.auth-container {
   --color-primary: #2D9CDB; /* Main blue */
   --color-primary-light: #87CEEB; /* Lighter blue */
   --color-bg-primary: #f9f9f9; /* Light background */
@@ -23,7 +23,7 @@
 ======================================== */
 .auth-container {
   min-height: 100vh;
-  max-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,7 +31,8 @@
   padding: 1.5rem;
   font-family: 'Vazirmatn', sans-serif;
   direction: rtl;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   position: relative; /* For potential background elements */
 }
 
@@ -70,14 +71,14 @@
 .auth-box {
   width: 100%;
   max-width: 500px;
-  max-height: 95vh;
+  max-height: none;
   background: var(--color-bg-secondary); /* White background */
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(10px); /* Softer blur for light theme */
   border: 1px solid var(--glass-border-light); /* Light border */
   border-radius: 16px;
   padding: 2rem 2.25rem;
-  overflow-y: auto;
+  overflow: visible;
   animation: fadeIn 0.5s ease-out;
   position: relative; /* For z-index if needed */
   z-index: 1; /* Ensure it's above background */
@@ -216,7 +217,7 @@
   gap: 1.25rem;
 }
 
-.form-group {
+.auth-container .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -472,7 +473,7 @@
 /* ========================================
    Loading Spinner
 ======================================== */
-.loading-spinner {
+.auth-container .loading-spinner {
   width: 16px;
   height: 16px;
   border: 2px solid rgba(45, 156, 219, 0.2); /* Light blue border */

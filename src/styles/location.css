@@ -1542,12 +1542,11 @@
 .location-page .links-rating {
   display: block;
   grid-column: 2;
-  position: -webkit-sticky;
-  position: sticky !important;
-  top: 102px !important;
+  position: static !important;
+  top: auto !important;
   align-self: start;
   height: fit-content;
-  z-index: 5;
+  z-index: auto;
   padding: 1.35rem;
   box-shadow: 0 16px 38px rgba(51, 86, 108, 0.11);
 }
@@ -1967,9 +1966,8 @@
   }
 
   .location-page .links-rating {
-    position: -webkit-sticky;
-    position: sticky !important;
-    top: 88px !important;
+    position: static !important;
+    top: auto !important;
   }
 }
 
@@ -1996,10 +1994,6 @@
   .location-page .location-header-badges {
     width: 100% !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .location-page .links-rating {
-    top: 72px !important;
   }
 
   .location-page .location-address {

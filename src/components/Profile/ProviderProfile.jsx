@@ -120,7 +120,7 @@ const ProviderProfile = () => {
 
   if (loading) {
     return (
-      <div className="profile-page">
+      <div className="profile-page provider-profile-page">
         <Header1 />
         <div className="loading-container">
           <div className="spinner"></div>
@@ -132,7 +132,7 @@ const ProviderProfile = () => {
   }
 
   return (
-    <div className="profile-page">
+    <div className="profile-page provider-profile-page">
       <Header1 />
 
       <div className="profile-container">

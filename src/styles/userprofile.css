@@ -1,7 +1,7 @@
 /* ========================================
    Profile Page (User) — Themed for Light Travel
 ======================================== */
-.profile-page {
+.customer-profile-page {
   min-height: 100vh;
   background: var(--color-bg-primary); /* Light background */
   font-family: 'Vazirmatn', sans-serif;
@@ -171,7 +171,7 @@
   gap: 1rem;
 }
 
-.stat-item {
+.customer-profile-page .stat-item {
   display: flex;
   justify-content: space-between;
   padding: 0.6rem 0.8rem;
@@ -240,12 +240,12 @@
   gap: 1.5rem;
 }
 
-.form-row {
+.customer-profile-page .form-row {
   display: flex;
   gap: 1rem;
 }
 
-.form-group {
+.customer-profile-page .form-group {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -318,7 +318,7 @@
   border-color: var(--color-primary); /* Primary blue border on hover */
 }
 
-.loading-spinner {
+.customer-profile-page .loading-spinner {
   display: inline-block;
   width: 16px;
   height: 16px;
@@ -397,7 +397,7 @@
 }
 
 @media (max-width: 768px) {
-  .profile-page {
+  .customer-profile-page {
     padding: 2rem 1rem;
   }
 
@@ -468,7 +468,7 @@
    Theming consistency hooks (optional)
    Use these to quickly tweak palette site-wide
 ======================================== */
-:root {
+.customer-profile-page {
   --color-primary: #2D9CDB; /* Main blue */
   --color-primary-light: #87CEEB; /* Lighter blue */
   --color-bg-primary: #f9f9f9; /* Light background */
@@ -539,7 +539,7 @@
 /* ========================================
    Refined customer profile dashboard
 ======================================== */
-.profile-page {
+.customer-profile-page {
   position: relative;
   min-height: 100vh;
   padding: 0 1.25rem 4rem;
@@ -550,8 +550,8 @@
     linear-gradient(180deg, #f8fcff 0%, #eef7fb 100%);
 }
 
-.profile-page::before,
-.profile-page::after {
+.customer-profile-page::before,
+.customer-profile-page::after {
   position: absolute;
   z-index: 0;
   width: 18rem;
@@ -562,13 +562,13 @@
   pointer-events: none;
 }
 
-.profile-page::before {
+.customer-profile-page::before {
   top: 17rem;
   left: -11rem;
   transform: rotate(26deg);
 }
 
-.profile-page::after {
+.customer-profile-page::after {
   right: -12rem;
   bottom: 12rem;
   transform: rotate(-30deg);
@@ -821,7 +821,7 @@
   border-top: 1px solid rgba(45, 156, 219, 0.12);
 }
 
-.stat-item {
+.customer-profile-page .stat-item {
   align-items: center;
   justify-content: flex-start;
   gap: 0.7rem;
@@ -1009,7 +1009,7 @@
 }
 
 @media (max-width: 600px) {
-  .profile-page {
+  .customer-profile-page {
     padding: 0 0.75rem 2.5rem;
   }
 
@@ -1065,13 +1065,13 @@
 }
 
 /* Minimal profile variant: the account is represented by its information, not a photo. */
-.profile-page {
+.customer-profile-page {
   padding-bottom: 3rem;
   background: #f5f9fc;
 }
 
-.profile-page::before,
-.profile-page::after {
+.customer-profile-page::before,
+.customer-profile-page::after {
   display: none;
 }
 
@@ -1221,8 +1221,8 @@
   box-shadow: none;
 }
 
-.profile-page .btn,
-.profile-page .profile-back-button {
+.customer-profile-page .btn,
+.customer-profile-page .profile-back-button {
   font-family: inherit;
 }
 
@@ -1248,8 +1248,8 @@
 }
 
 /* providerprofile.css has a generic .btn-primary margin; it must not affect this row. */
-.profile-page .profile-form .btn-primary,
-.profile-page .profile-form .btn-secondary {
+.customer-profile-page .profile-form .btn-primary,
+.customer-profile-page .profile-form .btn-secondary {
   margin-top: 0 !important;
 }
 

@@ -103,7 +103,7 @@ const CustomerProfile = () => {
     : 'ثبت نشده';
 
   return (
-    <div className="profile-page">
+    <div className="profile-page customer-profile-page">
       <div className="profile-container">
         <div className="profile-page-topbar">
           <button

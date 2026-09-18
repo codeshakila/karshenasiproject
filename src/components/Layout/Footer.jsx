@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../../styles/footer.css";
 
 const Footer = () => {
@@ -12,7 +12,12 @@ const Footer = () => {
         <div className="footer-main">
           {/* لوگو و توضیحات */}
           <div className="footer-brand">
-            <div className="footer-logo" onClick={() => navigate("/home")}>
+            <button
+              type="button"
+              className="footer-logo"
+              onClick={() => navigate("/home")}
+              aria-label="رفتن به صفحه اصلی"
+            >
               <svg
                 className="footer-logo-icon"
                 viewBox="0 0 24 24"
@@ -21,37 +26,12 @@ const Footer = () => {
                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
               </svg>
               <span className="footer-logo-text">کجا برم؟</span>
-            </div>
+            </button>
             <p className="footer-description">
               راهنمای جامع مکان‌های تفریحی و گردشگری ایران
               <br />
               بهترین تجربه سفر را با ما بسازید
             </p>
-            {/* شبکه‌های اجتماعی */}
-            <div className="footer-social">
-              <a href="#" className="social-link" aria-label="اینستاگرام">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <path
-                    d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  />
-                  <circle cx="17.5" cy="6.5" r="1.5" />
-                </svg>
-              </a>
-              <a href="#" className="social-link" aria-label="تلگرام">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
-                </svg>
-              </a>
-              <a href="#" className="social-link" aria-label="توییتر">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
-                </svg>
-              </a>
-            </div>
           </div>
 
           {/* لینک‌های سریع */}
@@ -81,19 +61,10 @@ const Footer = () => {
             <h4 className="footer-title">اطلاعات</h4>
             <ul className="footer-list">
               <li>
-                <a href="/aboutus">درباره ما</a>
+                <Link to="/aboutus">درباره ما</Link>
               </li>
               <li>
-                <a href="/contact">تماس با ما</a>
-              </li>
-              <li>
-                <a href="/terms">قوانین و مقررات</a>
-              </li>
-              <li>
-                <a href="/privacy">حریم خصوصی</a>
-              </li>
-              <li>
-                <a href="/faq">سوالات متداول</a>
+                <Link to="/contact">تماس با ما</Link>
               </li>
             </ul>
           </div>
@@ -157,15 +128,8 @@ const Footer = () => {
         {/* پایین فوتر */}
         <div className="footer-bottom">
           <p className="footer-copyright">
-            © 2025 کجا برم؟ - تمامی حقوق محفوظ است
+            © {new Date().getFullYear()} کجا برم؟ - تمامی حقوق محفوظ است
           </p>
-          <div className="footer-bottom-links">
-            <a href="/terms">شرایط استفاده</a>
-            <span className="separator">•</span>
-            <a href="/privacy">حریم خصوصی</a>
-            <span className="separator">•</span>
-            <a href="/sitemap">نقشه سایت</a>
-          </div>
         </div>
       </div>
 

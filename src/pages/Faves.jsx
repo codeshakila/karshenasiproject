@@ -1,11 +1,13 @@
 // src/pages/Faves.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
 import { getFriendlyErrorMessage } from "../services/apiClient";
 import "../styles/faves.css";
+
+const formatFavesNumber = (value) =>
+  new Intl.NumberFormat("fa-IR").format(Number(value) || 0);
 
 const Faves = () => {
   const navigate = useNavigate();
@@ -129,17 +131,34 @@ const Faves = () => {
     Boolean
   );
 
+  const renderBackButton = () => (
+    <div className="faves-page-topbar">
+      <button
+        type="button"
+        className="faves-back-button"
+        onClick={() => navigate(-1)}
+        aria-label="بازگشت به صفحه قبل"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+    </div>
+  );
+
   if (loading) {
     return (
       <div className="faves-page">
-        <Header />
-        <div className="faves-loading">
-          <div className="heart-loader">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-            </svg>
+        <div className="faves-container faves-loading-container">
+          {renderBackButton()}
+          <div className="faves-loading">
+            <div className="heart-loader">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+            </div>
+            <p>در حال بارگذاری...</p>
           </div>
-          <p>در حال بارگذاری...</p>
         </div>
         <Footer />
       </div>
@@ -148,13 +167,14 @@ const Faves = () => {
 
   return (
     <div className="faves-page">
-      <Header />
-
       <div className="faves-container">
+        {renderBackButton()}
+
         {/* Header Section */}
         <div className="faves-header">
           <div className="header-content">
             <div className="header-title-section">
+              <span className="faves-eyebrow">انتخاب‌های ذخیره‌شده</span>
               <h1 className="faves-title">
                 <svg
                   className="heart-icon"
@@ -166,8 +186,12 @@ const Faves = () => {
                 علاقه‌مندی‌های من
               </h1>
               <p className="faves-subtitle">
-                {favorites.length} پست محبوب شما
+                مکان‌هایی که دوست داشتی، همیشه همین‌جا در دسترس‌اند.
               </p>
+            </div>
+            <div className="faves-count-badge" aria-label={`${favorites.length} علاقه‌مندی`}>
+              <strong>{formatFavesNumber(favorites.length)}</strong>
+              <span>علاقه‌مندی</span>
             </div>
           </div>
 
@@ -201,6 +225,8 @@ const Faves = () => {
                   <button
                     className="clear-search"
                     onClick={() => setSearchQuery("")}
+                    type="button"
+                    aria-label="پاک کردن جستجو"
                   >
                     <svg
                       width="16"
@@ -221,6 +247,7 @@ const Faves = () => {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="filter-select"
+                  aria-label="مرتب‌سازی علاقه‌مندی‌ها"
                 >
                   <option value="recent">جدیدترین</option>
                   <option value="name">نام</option>
@@ -232,6 +259,7 @@ const Faves = () => {
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
                     className="filter-select"
+                    aria-label="فیلتر دسته‌بندی"
                   >
                     <option value="all">همه دسته‌ها</option>
                     {categories.map((cat) => (
@@ -347,6 +375,8 @@ const Faves = () => {
                     className="favorite-toggle active"
                     onClick={() => handleRemoveFavorite(location.id)}
                     title="حذف از علاقه‌مندی‌ها"
+                    type="button"
+                    aria-label={`حذف ${location.name || "پست"} از علاقه‌مندی‌ها`}
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -416,12 +446,19 @@ const Faves = () => {
                     )}
                     {location.likes !== undefined && (
                       <div className="stat-item cost">
-                        <span>❤️ {location.likes}</span>
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                        </svg>
+                        <span>{formatFavesNumber(location.likes)}</span>
                       </div>
                     )}
                     {location.views !== undefined && (
                       <div className="stat-item cost">
-                        <span>👁️ {location.views}</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" strokeWidth="2" />
+                          <circle cx="12" cy="12" r="3" strokeWidth="2" />
+                        </svg>
+                        <span>{formatFavesNumber(location.views)}</span>
                       </div>
                     )}
                   </div>

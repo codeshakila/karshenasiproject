@@ -34,16 +34,16 @@
 ======================================== */
 .aboutus-hero {
   position: relative;
-  min-height: 50vh;
+  min-height: 360px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6rem 2rem 4rem;
+  padding: 7rem 2rem 3.5rem;
   background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(238,244,248,0.95) 100%);
   border-bottom: 1px solid rgba(45, 156, 219, 0.18);
 }
 
-.hero-content {
+.aboutus-page .hero-content {
   max-width: 800px;
   text-align: center;
   animation: fadeInUp 0.8s ease-out;
@@ -60,7 +60,7 @@
   }
 }
 
-.hero-title {
+.aboutus-page .hero-title {
   font-size: clamp(2.5rem, 5vw, 3.5rem);
   font-weight: 800;
   color: #2D9CDB;
@@ -68,7 +68,7 @@
   letter-spacing: -0.02em;
 }
 
-.hero-subtitle {
+.aboutus-page .hero-subtitle {
   font-size: clamp(1.1rem, 2vw, 1.4rem);
   color: rgba(31, 41, 55, 0.75);
   line-height: 1.8;
@@ -88,7 +88,7 @@
   margin: 0 auto;
 }
 
-.section-heading {
+.aboutus-page .section-heading {
   font-size: clamp(1.8rem, 4vw, 2.5rem);
   font-weight: 700;
   color: #1F2937;
@@ -98,7 +98,7 @@
   padding-bottom: 1rem;
 }
 
-.section-heading::after {
+.aboutus-page .section-heading::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -212,7 +212,7 @@
   gap: 2rem;
 }
 
-.stat-card {
+.aboutus-page .stat-card {
   text-align: center;
   padding: 2.5rem 1.5rem;
   background: rgba(255, 255, 255, 0.92);
@@ -224,12 +224,12 @@
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
 }
 
-.stat-card:hover {
+.aboutus-page .stat-card:hover {
   border-color: rgba(45, 156, 219, 0.35);
   transform: scale(1.05);
 }
 
-.stat-number {
+.aboutus-page .stat-number {
   font-size: clamp(2.5rem, 4vw, 3.5rem);
   font-weight: 800;
   color: #2D9CDB;
@@ -237,7 +237,7 @@
   line-height: 1;
 }
 
-.stat-label {
+.aboutus-page .stat-label {
   font-size: 1rem;
   color: rgba(31, 41, 55, 0.8);
   font-weight: 500;
@@ -329,8 +329,8 @@
 ======================================== */
 @media (max-width: 768px) {
   .aboutus-hero {
-    min-height: 40vh;
-    padding: 4rem 1.5rem 3rem;
+    min-height: 300px;
+    padding: 6rem 1.5rem 2.5rem;
   }
 
   .story-section,
@@ -340,7 +340,7 @@
     padding: 3.5rem 1.5rem;
   }
 
-  .section-heading {
+  .aboutus-page .section-heading {
     margin-bottom: 2.5rem;
   }
 
@@ -355,7 +355,7 @@
   }
 
   .value-card,
-  .stat-card,
+  .aboutus-page .stat-card,
   .team-member {
     padding: 2rem 1.5rem;
   }
@@ -363,7 +363,8 @@
 
 @media (max-width: 480px) {
   .aboutus-hero {
-    padding: 3rem 1rem 2.5rem;
+    min-height: 280px;
+    padding: 5.5rem 1rem 2rem;
   }
 
   .story-section,
@@ -389,7 +390,7 @@
     height: 40px;
   }
 
-  .stat-number {
+  .aboutus-page .stat-number {
     font-size: 2.5rem;
   }
 }

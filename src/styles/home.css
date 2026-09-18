@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap");
 
 /* CSS Variables */
-:root {
+.home-container {
   --color-bg-primary: #f8fafc;
   --color-bg-secondary: rgba(241, 245, 249, 0.8);
   --color-bg-tertiary: rgba(255, 255, 255, 0.9);
@@ -104,7 +104,7 @@ body {
   box-shadow: var(--shadow-lg);
 } */
 
-.hero-content {
+.home-container .hero-content {
   position: relative;
   z-index: 2;
   width: 100%;
@@ -129,7 +129,7 @@ body {
 /* ========================================
    Search Box - Glass Effect
 ======================================== */
-.search-container {
+.home-container .search-container {
   position: relative;
   width: 100%;
   max-width: 680px;
@@ -137,7 +137,7 @@ body {
   animation: floatUp 0.6s ease-out 0.2s backwards;
 }
 
-.search-box {
+.home-container .search-box {
   display: flex;
   align-items: center;
   gap: 1.25rem;
@@ -156,7 +156,7 @@ body {
   overflow: hidden;
 }
 
-.search-box::before {
+.home-container .search-box::before {
   content: "";
   position: absolute;
   top: -50%;
@@ -173,11 +173,11 @@ body {
   transition: all 0.6s ease;
 }
 
-.search-box:hover::before {
+.home-container .search-box:hover::before {
   left: 100%;
 }
 
-.search-box:hover {
+.home-container .search-box:hover {
   border-color: rgba(45, 156, 219, 0.5);
   transform: translateY(-2px);
   box-shadow:
@@ -186,7 +186,7 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-.search-box:focus-within {
+.home-container .search-box:focus-within {
   border-color: var(--color-primary);
   transform: translateY(-3px) scale(1.01);
   box-shadow:
@@ -206,17 +206,17 @@ body {
   filter: drop-shadow(0 2px 4px rgba(45, 156, 219, 0.2));
 }
 
-.search-box:hover .search-icon {
+.home-container .search-box:hover .search-icon {
   transform: scale(1.1);
   stroke: var(--color-primary-dark);
 }
 
-.search-box:focus-within .search-icon {
+.home-container .search-box:focus-within .search-icon {
   transform: scale(1.15) rotate(-10deg);
   stroke: var(--color-primary);
 }
 
-.search-input {
+.home-container .search-input {
   flex: 1;
   background: transparent;
   border: none;
@@ -229,18 +229,18 @@ body {
   padding: 0.5rem 0;
 }
 
-.search-input::placeholder {
+.home-container .search-input::placeholder {
   color: rgba(31, 41, 55, 0.4);
   font-weight: 400;
   transition: all 0.3s ease;
 }
 
-.search-input:focus::placeholder {
+.home-container .search-input:focus::placeholder {
   color: rgba(31, 41, 55, 0.3);
   transform: translateX(-5px);
 }
 
-.search-submit-btn {
+.home-container .search-submit-btn {
   width: 54px;
   height: 54px;
   display: flex;
@@ -263,7 +263,7 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-.search-submit-btn::before {
+.home-container .search-submit-btn::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -278,12 +278,12 @@ body {
     height 0.6s ease;
 }
 
-.search-submit-btn:hover::before {
+.home-container .search-submit-btn:hover::before {
   width: 100%;
   height: 100%;
 }
 
-.search-submit-btn svg {
+.home-container .search-submit-btn svg {
   width: 22px;
   height: 22px;
   stroke: white;
@@ -294,7 +294,7 @@ body {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
 }
 
-.search-submit-btn:hover {
+.home-container .search-submit-btn:hover {
   transform: scale(1.12) rotate(5deg);
   box-shadow:
     0 12px 30px rgba(45, 156, 219, 0.5),
@@ -302,7 +302,7 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-.search-submit-btn:active {
+.home-container .search-submit-btn:active {
   transform: scale(0.98) rotate(0deg);
   box-shadow:
     0 4px 12px rgba(45, 156, 219, 0.4),
@@ -408,6 +408,81 @@ body {
 .suggestion-item:hover .suggestion-icon {
   transform: scale(1.2);
   stroke: var(--color-primary-dark);
+}
+
+/* AI recommendation returned by the semantic home search */
+.ai-recommendation-card {
+  position: relative;
+  z-index: 2;
+  max-height: 280px;
+  margin-top: 1rem;
+  padding: 1rem 1.15rem;
+  overflow-y: auto;
+  border: 1px solid rgba(45, 156, 219, 0.24);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 45px rgba(10, 42, 63, 0.18);
+  color: #1e293b;
+  direction: rtl;
+  text-align: right;
+  animation: fadeInDown 0.35s ease-out;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(45, 156, 219, 0.45) transparent;
+}
+
+.ai-recommendation-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(45, 156, 219, 0.14);
+}
+
+.ai-recommendation-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eaf8ff, #d4effb);
+  color: #218dc5;
+  font-size: 1.25rem;
+}
+
+.ai-recommendation-header div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ai-recommendation-header span:not(.ai-recommendation-icon) {
+  color: #218dc5;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.ai-recommendation-header strong {
+  color: #26364a;
+  font-size: 0.86rem;
+}
+
+.ai-recommendation-card p {
+  margin: 0.85rem 0 0;
+  color: #526477;
+  font-size: 0.86rem;
+  line-height: 2;
+  white-space: pre-line;
+}
+
+.ai-recommendation-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-recommendation-card::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(45, 156, 219, 0.45);
 }
 
 .suggestion-text {
@@ -1129,20 +1204,20 @@ body {
     margin-bottom: 2rem;
   }
 
-  .search-container {
+  .home-container .search-container {
     max-width: 100%;
   }
 
-  .search-box {
+  .home-container .search-box {
     padding: 1rem 1.5rem;
     gap: 1rem;
   }
 
-  .search-input {
+  .home-container .search-input {
     font-size: 1rem;
   }
 
-  .search-submit-btn {
+  .home-container .search-submit-btn {
     width: 42px;
     height: 42px;
   }
@@ -1196,7 +1271,7 @@ body {
     margin-bottom: 2rem;
   }
 
-  .search-box {
+  .home-container .search-box {
     flex-direction: column;
     padding: 1.25rem;
     border-radius: 28px;
@@ -1207,20 +1282,20 @@ body {
     display: none;
   }
 
-  .search-input {
+  .home-container .search-input {
     width: 100%;
     text-align: center;
     font-size: 1rem;
     padding: 0.75rem 0;
   }
 
-  .search-submit-btn {
+  .home-container .search-submit-btn {
     width: 100%;
     border-radius: 20px;
     height: 52px;
   }
 
-  .search-submit-btn svg {
+  .home-container .search-submit-btn svg {
     transform: rotate(90deg);
   }
 
@@ -1279,7 +1354,7 @@ body {
 }
 
 /* Loading & Error States */
-.loading-container {
+.home-container .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1296,7 +1371,7 @@ body {
   animation: fadeInScale 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.loading-spinner {
+.home-container .loading-spinner {
   width: 50px;
   height: 50px;
   border: 4px solid rgba(45, 156, 219, 0.15);
@@ -1306,7 +1381,7 @@ body {
   position: relative;
 }
 
-.loading-spinner::after {
+.home-container .loading-spinner::after {
   content: "";
   position: absolute;
   inset: 8px;
@@ -1316,7 +1391,7 @@ body {
   animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite reverse;
 }
 
-.loading-label {
+.home-container .loading-label {
   margin-top: 1.25rem;
   font-size: 1rem;
   font-weight: 600;
@@ -1325,7 +1400,7 @@ body {
   animation: pulse 2s ease-in-out infinite;
 }
 
-.error-message {
+.home-container .error-message {
   margin-top: 20px;
   padding: 1.25rem 1.75rem;
   background: linear-gradient(
@@ -1349,7 +1424,7 @@ body {
   gap: 0.75rem;
 }
 
-.error-message::before {
+.home-container .error-message::before {
   content: "⚠️";
   font-size: 1.25rem;
 }
@@ -1393,147 +1468,6 @@ body {
   }
 }
 
-/* =========================
-   Discount Section
-========================= */
-
-.discount-section {
-  padding: 5rem 2rem;
-}
-
-.discount-header {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-.discount-header h2 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-}
-
-.discount-header p {
-  color: var(--color-text-secondary);
-}
-
-.discount-slider {
-  display: flex;
-  gap: 1.5rem;
-  overflow-x: auto;
-  padding-bottom: 1rem;
-}
-
-.discount-card {
-  min-width: 320px;
-  flex-shrink: 0;
-
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-
-  border-radius: 24px;
-  overflow: hidden;
-
-  transition: 0.35s;
-  box-shadow: var(--shadow-md);
-}
-
-.discount-card:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--shadow-lg);
-}
-
-.discount-image {
-  position: relative;
-  height: 220px;
-}
-
-.discount-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.discount-badge {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-
-  background: linear-gradient(135deg, #ff6b6b, #ff3d3d);
-
-  color: white;
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  font-weight: 700;
-}
-
-.discount-content {
-  padding: 1.2rem;
-}
-
-.discount-content h3 {
-  margin-bottom: 0.5rem;
-}
-
-.discount-content p {
-  color: var(--color-text-secondary);
-}
-
-.discount-footer {
-  margin-top: 1rem;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.discount-footer button {
-  border: none;
-  cursor: pointer;
-
-  background: linear-gradient(
-    135deg,
-    var(--color-primary),
-    var(--color-primary-dark)
-  );
-
-  color: white;
-  padding: 0.6rem 1rem;
-  border-radius: 12px;
-}
-
-.discount-image {
-  height: 220px;
-  overflow: hidden;
-}
-
-.discount-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.discount-footer button {
-  background: linear-gradient(135deg, #4f9fe6, #2f80c8);
-
-  color: white;
-  border: none;
-
-  padding: 12px 22px;
-  border-radius: 14px;
-
-  font-size: 0.9rem;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.discount-footer button:hover {
-  transform: translateY(-2px);
-
-  box-shadow: 0 4px 12px rgba(79, 159, 230, 0.18);
-}
-
 /* ========================================
    Landing content merged into Home
 ======================================== */
@@ -1551,7 +1485,7 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-.hero-content .home-hero-description {
+.home-container .hero-content .home-hero-description {
   max-width: 620px;
   margin: -1.8rem auto 2rem;
   color: rgba(255, 255, 255, 0.92);
@@ -1923,11 +1857,16 @@ body {
   height: 54px;
   margin-bottom: 1.15rem;
   border-radius: 17px;
+  color: var(--color-primary-dark);
   background: rgba(45, 156, 219, 0.1);
-  font-size: 1.7rem;
+}
+
+.home-category-icon svg {
+  font-size: 1.85rem;
 }
 
 .home-category-card:hover .home-category-icon {
+  color: #fff;
   background: rgba(255, 255, 255, 0.17);
 }
 
@@ -2149,7 +2088,7 @@ body {
     font-size: clamp(2.25rem, 12vw, 3.2rem);
   }
 
-  .hero-content .home-hero-description {
+  .home-container .hero-content .home-hero-description {
     margin-top: -0.8rem;
     font-size: 0.95rem;
   }

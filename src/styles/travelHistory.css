@@ -9,7 +9,7 @@
 /* ========================================
    Loading State
 ======================================== */
-.loading-state {
+.travel-history-page .loading-state {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -55,7 +55,7 @@
   }
 }
 
-.loading-state p {
+.travel-history-page .loading-state p {
   font-size: 1rem;
   color: var(--color-text-secondary); /* Medium text color */
 }
@@ -199,7 +199,7 @@
 /* ========================================
    Empty State
 ======================================== */
-.empty-state {
+.travel-history-page .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -208,7 +208,7 @@
   text-align: center;
 }
 
-.empty-state p {
+.travel-history-page .empty-state p {
   font-size: 1.1rem;
   color: var(--color-text-secondary); /* Medium text */
   background: var(--color-bg-secondary); /* White background */
@@ -254,14 +254,14 @@
   }
 }
 
-.hero-content {
+.travel-history-page .hero-content {
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
   text-align: center;
 }
 
-.hero-title {
+.travel-history-page .hero-title {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -279,7 +279,7 @@
   stroke-width: 2;
 }
 
-.hero-subtitle {
+.travel-history-page .hero-subtitle {
   font-size: 1rem;
   color: var(--color-text-secondary); /* Medium text */
   margin-bottom: 3rem;
@@ -293,7 +293,7 @@
   margin-top: 2rem;
 }
 
-.stat-card {
+.travel-history-page .stat-card {
   background: var(--color-bg-primary); /* Light background */
   border: 1px solid var(--glass-border-light); /* Light border */
   border-radius: 12px;
@@ -304,12 +304,12 @@
   transition: var(--transition);
 }
 
-.stat-card:hover {
+.travel-history-page .stat-card:hover {
   border-color: var(--color-border);
   transform: translateY(-2px);
 }
 
-.stat-icon {
+.travel-history-page .stat-icon {
   width: 48px;
   height: 48px;
   display: flex;
@@ -321,26 +321,26 @@
   flex-shrink: 0;
 }
 
-.stat-icon svg {
+.travel-history-page .stat-icon svg {
   width: 24px;
   height: 24px;
   stroke: var(--color-primary); /* Primary blue */
   stroke-width: 2;
 }
 
-.stat-info {
+.travel-history-page .stat-info {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.stat-value {
+.travel-history-page .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--color-text-primary); /* Dark text */
 }
 
-.stat-label {
+.travel-history-page .stat-label {
   font-size: 0.85rem;
   color: var(--color-text-secondary); /* Medium text */
 }
@@ -386,7 +386,7 @@
   pointer-events: none;
 }
 
-.search-input {
+.travel-history-page .search-input {
   width: 100%;
   padding: 0.75rem 1rem 0.75rem 3rem;
   background: var(--color-bg-primary); /* Light input background */
@@ -399,13 +399,13 @@
   transition: var(--transition);
 }
 
-.search-input:focus {
+.travel-history-page .search-input:focus {
   outline: none;
   border-color: var(--color-primary); /* Primary blue border on focus */
   box-shadow: 0 0 0 2px rgba(45, 156, 219, 0.2); /* Subtle blue glow */
 }
 
-.search-input::placeholder {
+.travel-history-page .search-input::placeholder {
   color: var(--color-text-tertiary); /* Light placeholder text */
 }
 
@@ -583,7 +583,7 @@
     padding: 3rem 1.5rem;
   }
 
-  .hero-title {
+  .travel-history-page .hero-title {
     flex-direction: column;
     gap: 0.5rem;
   }

@@ -176,7 +176,7 @@ const EditLocation = () => {
 
   if (loading) {
     return (
-      <div className="page-container">
+      <div className="page-container location-form-page">
         <Header />
         <div className="loading-container">
           <div className="loading-spinner"></div>
@@ -188,7 +188,7 @@ const EditLocation = () => {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container location-form-page">
       <Header />
 
       <div className="form-page-wrapper">

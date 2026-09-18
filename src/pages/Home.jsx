@@ -6,6 +6,10 @@ import "../styles/home.css";
 import locationService from "../services/locationService";
 import authService from "../services/authService";
 import { getFriendlyErrorMessage } from "../services/apiClient";
+import RestaurantOutlinedIcon from "@mui/icons-material/RestaurantOutlined";
+import LocalCafeOutlinedIcon from "@mui/icons-material/LocalCafeOutlined";
+import AttractionsOutlinedIcon from "@mui/icons-material/AttractionsOutlined";
+import TravelExploreOutlinedIcon from "@mui/icons-material/TravelExploreOutlined";
 
 const homeValueProps = [
   {
@@ -31,10 +35,10 @@ const homeValueProps = [
 ];
 
 const homeCategories = [
-  { name: "رستوران‌ها", search: "رستوران", icon: "🍽️" },
-  { name: "کافه‌ها", search: "کافه", icon: "☕" },
-  { name: "تفریحی", search: "تفریحی", icon: "🎡" },
-  { name: "گردشگری", search: "گردشگری", icon: "🧭" },
+  { name: "رستوران‌ها", search: "رستوران", icon: RestaurantOutlinedIcon },
+  { name: "کافه‌ها", search: "کافه", icon: LocalCafeOutlinedIcon },
+  { name: "تفریحی", search: "تفریحی", icon: AttractionsOutlinedIcon },
+  { name: "گردشگری", search: "گردشگری", icon: TravelExploreOutlinedIcon },
 ];
 
 const homeServiceItems = [
@@ -45,8 +49,11 @@ const homeServiceItems = [
 ];
 
 const getHomeLocationImage = (location) => {
-  if (location.image || location.image_url) return location.image || location.image_url;
-  const imageMedia = (location.media || []).find((item) => item.type === "image");
+  if (location.image || location.image_url)
+    return location.image || location.image_url;
+  const imageMedia = (location.media || []).find(
+    (item) => item.type === "image",
+  );
   return imageMedia?.thumbnail || imageMedia?.url || null;
 };
 
@@ -58,6 +65,7 @@ const Home = () => {
   const isAuthenticated = authService.isAuthenticated();
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResponse, setSearchResponse] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [recentLocations, setRecentLocations] = useState([]);
@@ -68,9 +76,6 @@ const Home = () => {
   const [historyError, setHistoryError] = useState("");
   const [events, setEvents] = useState([]);
 
-  const [discountedPlaces, setDiscountedPlaces] = useState([]);
-  const [loadingDiscounts, setLoadingDiscounts] = useState(true);
-  const [discountError, setDiscountError] = useState(null);
   const [homeLocations, setHomeLocations] = useState([]);
   const [loadingLocations, setLoadingLocations] = useState(true);
 
@@ -91,32 +96,12 @@ const Home = () => {
       setHistoryError(
         getFriendlyErrorMessage(
           err,
-          "دریافت رویدادهای مکان‌های بازدیدشده انجام نشد. اتصال به سرور را بررسی کنید."
-        )
+          "دریافت رویدادهای مکان‌های بازدیدشده انجام نشد. اتصال به سرور را بررسی کنید.",
+        ),
       );
       console.error("خطا در دریافت لوکیشن‌های بازدید شده", err);
     } finally {
       setLoadingHistory(false);
-    }
-  };
-
-  const fetchDiscountedPlaces = async () => {
-    setLoadingDiscounts(true);
-    try {
-      const data = await locationService.getDiscountedPlaces();
-      setDiscountedPlaces(data);
-      setDiscountError(null);
-    } catch (err) {
-      console.error("خطا در دریافت مکان‌های تخفیف‌دار:", err);
-      setDiscountError(
-        getFriendlyErrorMessage(
-          err,
-          "دریافت اطلاعات تخفیف‌ها انجام نشد. اتصال به سرور را بررسی کنید."
-        )
-      );
-      setDiscountedPlaces([]);
-    } finally {
-      setLoadingDiscounts(false);
     }
   };
 
@@ -140,7 +125,6 @@ const Home = () => {
     } else {
       setLoadingHistory(false);
     }
-    fetchDiscountedPlaces();
     fetchHomeLocations();
   }, [navigate, isAuthenticated]);
 
@@ -153,14 +137,31 @@ const Home = () => {
   // Handle search submit
   const handleSearch = async (e) => {
     e.preventDefault();
+
+    const userPrompt = searchQuery.trim();
+    if (!userPrompt) {
+      setError("برای جستجو، حال‌وهوای جای موردنظرت را بنویس.");
+      setSearchResponse(null);
+      return;
+    }
+
     setLoading(true);
+    setError(null);
+    setSearchResponse(null);
     try {
-      const results = await locationService.getSearchResult(searchQuery);
-      setSuggestions(results); // fill suggestions with backend response
+      const response = await locationService.getSearchResult(userPrompt);
+      setSearchResponse(response);
+      // شناسه‌های place_* متعلق به موتور پیشنهاد هستند و مسیر مستقیم مکان نیستند؛
+      // بنابراین فعلاً متن نهایی هوش مصنوعی را نمایش می‌دهیم، نه لینک‌های نامعتبر.
+      setSuggestions([]);
       setShowSuggestions(true);
-      setError(null);
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, "جستجو انجام نشد. عبارت جستجو و اتصال به سرور را بررسی کنید."));
+      setError(
+        getFriendlyErrorMessage(
+          err,
+          "جستجو انجام نشد. عبارت جستجو و اتصال به سرور را بررسی کنید.",
+        ),
+      );
       setSuggestions([]);
     } finally {
       setLoading(false); // stop loading
@@ -175,8 +176,10 @@ const Home = () => {
         <section className="hero-section">
           <div className="hero-overlay"></div>
           <div className="hero-content">
-            <span className="home-hero-overline">کجا برم؟؛ راهنمای انتخاب جای بعدی تو</span>
-            <h1 className="hero-question">دغدغه‌ی جای تفریح نداری!</h1>
+            <span className="home-hero-overline">
+              کجا برم؟ راهنمای انتخاب جای بعدی تو
+            </span>
+            <h1 className="hero-question">دیگر دغدغه‌ی جای تفریح نداری!</h1>
             <p className="home-hero-description">
               بهترین مکان‌های تفریحی، رستوران‌ها، کافه‌ها و تجربه‌های تازه را
               پیدا کن و قبل از رفتن با خیال راحت انتخاب کن.
@@ -199,7 +202,10 @@ const Home = () => {
                     className="search-input"
                     placeholder="چی تو حالته؟!"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (searchResponse) setSearchResponse(null);
+                    }}
                     onFocus={() => setShowSuggestions(true)}
                     onBlur={() =>
                       setTimeout(() => setShowSuggestions(false), 200)
@@ -223,6 +229,21 @@ const Home = () => {
                   <div className="loading-spinner"></div>
                   <div className="loading-label">در حال جست و جو</div>
                 </div>
+              )}
+
+              {!loading && searchResponse?.final_recommendation && (
+                <article className="ai-recommendation-card" aria-live="polite">
+                  <div className="ai-recommendation-header">
+                    <span className="ai-recommendation-icon" aria-hidden="true">
+                      ✦
+                    </span>
+                    <div>
+                      <span>پیشنهاد هوشمند برای تو</span>
+                      <strong>بر اساس چیزی که گفتی</strong>
+                    </div>
+                  </div>
+                  <p>{searchResponse.final_recommendation}</p>
+                </article>
               )}
 
               {!loading &&
@@ -285,8 +306,8 @@ const Home = () => {
                   {formatHomeNumber(
                     homeLocations.reduce(
                       (sum, location) => sum + (location.review_count || 0),
-                      0
-                    )
+                      0,
+                    ),
                   )}
                 </strong>
                 <span>نظر ثبت‌شده</span>
@@ -316,12 +337,20 @@ const Home = () => {
 
                 {!isAuthenticated ? (
                   <div className="guest-feature-card">
-                    <div className="guest-feature-icon" aria-hidden="true">🔐</div>
+                    <div className="guest-feature-icon" aria-hidden="true">
+                      🔐
+                    </div>
                     <p>تاریخچه‌ی سفرهایت را اینجا ببین</p>
-                    <span>برای ثبت مکان‌های بازدیدشده، ابتدا وارد حساب کاربری شو.</span>
+                    <span>
+                      برای ثبت مکان‌های بازدیدشده، ابتدا وارد حساب کاربری شو.
+                    </span>
                     <button
                       type="button"
-                      onClick={() => goToLoginForPersonalizedFeature("برای ثبت مکان‌های بازدیدشده ابتدا وارد حساب کاربری خود شوید.")}
+                      onClick={() =>
+                        goToLoginForPersonalizedFeature(
+                          "برای ثبت مکان‌های بازدیدشده ابتدا وارد حساب کاربری خود شوید.",
+                        )
+                      }
                     >
                       ورود به حساب
                     </button>
@@ -403,12 +432,21 @@ const Home = () => {
 
                 {!isAuthenticated ? (
                   <div className="guest-feature-card">
-                    <div className="guest-feature-icon" aria-hidden="true">✨</div>
+                    <div className="guest-feature-icon" aria-hidden="true">
+                      ✨
+                    </div>
                     <p>پیشنهادهای مخصوص تو</p>
-                    <span>بعد از ورود، پیشنهادها بر اساس سلیقه و سابقه‌ی سفرت شخصی‌سازی می‌شوند.</span>
+                    <span>
+                      بعد از ورود، پیشنهادها بر اساس سلیقه و سابقه‌ی سفرت
+                      شخصی‌سازی می‌شوند.
+                    </span>
                     <button
                       type="button"
-                      onClick={() => goToLoginForPersonalizedFeature("برای دیدن پیشنهادهای شخصی‌سازی‌شده ابتدا وارد حساب کاربری خود شوید.")}
+                      onClick={() =>
+                        goToLoginForPersonalizedFeature(
+                          "برای دیدن پیشنهادهای شخصی‌سازی‌شده ابتدا وارد حساب کاربری خود شوید.",
+                        )
+                      }
                     >
                       ورود و دریافت پیشنهادها
                     </button>
@@ -459,85 +497,22 @@ const Home = () => {
           </div>
         </section>
 
-        <section className="discount-section">
-          <div className="section-container">
-            <div className="discount-header">
-              <h2>مکان‌ها و رویدادهای تخفیف‌دار</h2>
-              <p>پیشنهادهای ویژه‌ای که ممکنه دوست داشته باشی</p>
-            </div>
-
-            {loadingDiscounts && (
-              <div className="loading-container">
-                <div className="loading-spinner"></div>
-                <div className="loading-label">در حال دریافت تخفیف‌ها</div>
-              </div>
-            )}
-
-            {!loadingDiscounts && discountError && (
-              <div className="error-message">{discountError}</div>
-            )}
-
-            {!loadingDiscounts &&
-              !discountError &&
-              (discountedPlaces.length > 0 ? (
-                <div className="discount-slider">
-                  {discountedPlaces.map((item) => (
-                    <div key={item.id} className="discount-card">
-                      <div className="discount-image">
-                        <img
-                          src={
-                            item.image_url ||
-                            item.image ||
-                            `https://api.dicebear.com/7.x/shapes/svg?seed=${item.id}`
-                          }
-                          alt={item.title}
-                          loading="lazy"
-                        />
-
-                        <span className="discount-badge">
-                          {item.discount} تخفیف
-                        </span>
-                      </div>
-
-                      <div className="discount-content">
-                        <h3>{item.title}</h3>
-
-                        <p>{item.location}</p>
-
-                        <div className="discount-footer">
-                          <span>⏳ {item.expires}</span>
-
-                          <button
-                            onClick={() =>
-                              navigate(`/locations/${item.id}`)
-                            }
-                          >
-                            مشاهده
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty-state">
-                  <p>در حال حاضر تخفیفی فعال نیست!</p>
-                </div>
-              ))}
-          </div>
-        </section>
-
         <section className="home-value-section" id="home-features">
           <div className="home-section-container">
             <div className="home-section-heading">
               <span>چرا کجا برم؟</span>
               <h2>انتخاب بهتر، قبل از بیرون رفتن</h2>
-              <p>همه‌چیز را ساده کرده‌ایم تا پیدا کردن جای مناسب، خودش یک تجربه‌ی خوب باشد.</p>
+              <p>
+                همه‌چیز را ساده کرده‌ایم تا پیدا کردن جای مناسب، خودش یک تجربه‌ی
+                خوب باشد.
+              </p>
             </div>
             <div className="home-value-grid">
               {homeValueProps.map((item) => (
                 <article className="home-value-card" key={item.title}>
-                  <div className="home-value-icon" aria-hidden="true">{item.icon}</div>
+                  <div className="home-value-icon" aria-hidden="true">
+                    {item.icon}
+                  </div>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
                 </article>
@@ -583,17 +558,30 @@ const Home = () => {
                         {image ? (
                           <img src={image} alt={location.name} loading="lazy" />
                         ) : (
-                          <div className="home-featured-placeholder" aria-hidden="true">⌖</div>
+                          <div
+                            className="home-featured-placeholder"
+                            aria-hidden="true"
+                          >
+                            ⌖
+                          </div>
                         )}
                         {location.status && (
-                          <span className={`home-featured-status home-status-${location.status}`}>
-                            {location.status === "open" ? "باز" : location.status === "closed" ? "بسته" : location.status}
+                          <span
+                            className={`home-featured-status home-status-${location.status}`}
+                          >
+                            {location.status === "open"
+                              ? "باز"
+                              : location.status === "closed"
+                                ? "بسته"
+                                : location.status}
                           </span>
                         )}
                       </div>
                       <div className="home-featured-content">
                         <h3>{location.name}</h3>
-                        <p className="home-featured-address">⌖ {location.address}</p>
+                        <p className="home-featured-address">
+                          ⌖ {location.address}
+                        </p>
                         <div className="home-featured-meta">
                           <span>★ {location.satisfaction_rate ?? 0}</span>
                           <span>◌ {location.review_count ?? 0} نظر</span>
@@ -604,7 +592,9 @@ const Home = () => {
                 })}
               </div>
             ) : (
-              <div className="home-empty-panel">هنوز مکانی برای نمایش ثبت نشده است.</div>
+              <div className="home-empty-panel">
+                هنوز مکانی برای نمایش ثبت نشده است.
+              </div>
             )}
           </div>
         </section>
@@ -617,18 +607,28 @@ const Home = () => {
               <p>مسیر کشف را با حال‌وهوای امروزت شروع کن.</p>
             </div>
             <div className="home-category-grid">
-              {homeCategories.map((category) => (
-                <button
-                  type="button"
-                  className="home-category-card"
-                  key={category.name}
-                  onClick={() => navigate(`/locations?search=${encodeURIComponent(category.search)}`)}
-                >
-                  <span className="home-category-icon" aria-hidden="true">{category.icon}</span>
-                  <span className="home-category-name">{category.name}</span>
-                  <span className="home-category-link">مشاهده مکان‌ها ←</span>
-                </button>
-              ))}
+              {homeCategories.map((category) => {
+                const CategoryIcon = category.icon;
+
+                return (
+                  <button
+                    type="button"
+                    className="home-category-card"
+                    key={category.name}
+                    onClick={() =>
+                      navigate(
+                        `/locations?search=${encodeURIComponent(category.search)}`,
+                      )
+                    }
+                  >
+                    <span className="home-category-icon" aria-hidden="true">
+                      <CategoryIcon />
+                    </span>
+                    <span className="home-category-name">{category.name}</span>
+                    <span className="home-category-link">مشاهده مکان‌ها</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>

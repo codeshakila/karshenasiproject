@@ -142,7 +142,7 @@ const CreateLocation = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container location-form-page">
       <Header />
 
       <div className="form-page-wrapper">

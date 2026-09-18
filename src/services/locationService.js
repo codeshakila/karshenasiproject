@@ -312,20 +312,18 @@ class LocationService {
     return asList(data);
   }
 
-  async getSearchResult(query) {
-    const data = await apiRequest("/recommendations/recommend/", {
+  async getSearchResult(userPrompt) {
+    const data = await apiRequest("/recommendation/", {
       method: "POST",
-      body: { query },
+      body: { user_prompt: String(userPrompt || "").trim() },
     });
-    return asList(data);
-  }
 
-  async getDiscountedPlaces() {
-    const data = await apiRequest(
-      `/locations/${toQueryString({ discounted: true })}`,
-      { method: "GET" }
-    );
-    return asList(data);
+    const payload = data?.data ?? data ?? {};
+    return {
+      ...payload,
+      results: Array.isArray(payload.results) ? payload.results : asList(payload),
+      final_recommendation: String(payload.final_recommendation || "").trim(),
+    };
   }
 
   async createEvent(location, text) {

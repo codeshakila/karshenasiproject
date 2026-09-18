@@ -1,5 +1,5 @@
 /* Define Light Travel theme colors */
-:root {
+.provider-profile-page {
   --color-primary: #2D9CDB; /* Main blue */
   --color-primary-light: #87CEEB; /* Lighter blue */
   --color-bg-primary: #f9f9f9; /* Light background */
@@ -19,7 +19,7 @@
 /* ========================================
    Profile Page
 ======================================== */
-.profile-page {
+.provider-profile-page {
   min-height: 100vh;
   background: var(--color-bg-primary); /* Light background */
   padding: 3rem 1.5rem;
@@ -29,7 +29,7 @@
 
 /* Optional subtle background pattern for light theme */
 /*
-.profile-page::before {
+.provider-profile-page::before {
   content: '';
   position: absolute;
   top: 0;
@@ -175,7 +175,7 @@
   gap: 1rem;
 }
 
-.stat-item {
+.provider-profile-page .stat-item {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -185,7 +185,7 @@
   transition: background var(--transition);
 }
 
-.stat-item:hover {
+.provider-profile-page .stat-item:hover {
   background: rgba(45, 156, 219, 0.1); /* Light blue background on hover */
 }
 
@@ -273,26 +273,26 @@
   margin-bottom: 0.5rem;
 }
 
-.form-row {
+.provider-profile-page .form-row {
   display: flex;
   gap: 1rem;
 }
 
-.form-group {
+.provider-profile-page .form-group {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.form-group label {
+.provider-profile-page .form-group label {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-text-primary); /* Dark text */
   margin-bottom: 0.4rem;
 }
 
-.form-group input,
-.form-group textarea {
+.provider-profile-page .form-group input,
+.provider-profile-page .form-group textarea {
   padding: 0.75rem 1rem;
   border-radius: 8px;
   border: 1px solid var(--color-border); /* Light border */
@@ -302,8 +302,8 @@
   transition: border-color var(--transition), background var(--transition);
 }
 
-.form-group input:focus,
-.form-group textarea:focus {
+.provider-profile-page .form-group input:focus,
+.provider-profile-page .form-group textarea:focus {
   border-color: var(--color-primary); /* Primary blue border on focus */
   background: var(--color-bg-primary); /* Light background on focus */
   outline: none;

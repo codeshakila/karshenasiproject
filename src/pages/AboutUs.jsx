@@ -1,38 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React from "react";
 import Footer from "../components/Layout/Footer";
 import "../styles/aboutus.css";
-import locationService from "../services/locationService";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
 
 const AboutUs = () => {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  
-  /* Front-end access is intentionally unrestricted.
-  useEffect(() => {
-    const checkProviderAccess = async () => {
-      try {
-        await locationService.validateUser();
-        setLoading(true);
-
-        const user_type = localStorage.getItem("user_type");
-        if (user_type != "serviceuser" && user_type != "serviceprovider") {
-          navigate("/home");
-          return;
-        }
-      } catch (error) {
-        setErrorMessage(error.message || "شما دسترسی به این بخش ندارید");
-        navigate("/home");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkProviderAccess();
-  }, [navigate]); */
   const usertype = localStorage.getItem("user_type");
 
   return (

@@ -17,7 +17,7 @@
 /* src/styles/locationForm.css - Updated for Light Travel Theme */
 
 /* ===== Variables ===== */
-:root {
+.location-form-page {
   --color-bg-primary: #f9f9f9; /* Light background */
   --color-bg-form: rgba(255, 255, 255, 0.9); /* Light form background */
   --color-bg-section: #ffffff; /* White section background */
@@ -201,22 +201,22 @@
 }
 
 /* ===== Form Row ===== */
-.form-row {
+.location-form-page .form-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
 
 /* ===== Form Group ===== */
-.form-group {
+.location-form-page .form-group {
   margin-bottom: 24px;
 }
 
-.form-group:last-child {
+.location-form-page .form-group:last-child {
   margin-bottom: 0;
 }
 
-.form-group label {
+.location-form-page .form-group label {
   display: block;
   font-size: 15px;
   font-weight: 600;
@@ -224,18 +224,18 @@
   margin-bottom: 10px;
 }
 
-.form-group label .required {
+.location-form-page .form-group label .required {
   color: var(--color-error); /* Red for required */
   margin-right: 4px;
 }
 
 /* ===== Form Inputs ===== */
-.form-group input[type="text"],
-.form-group input[type="url"],
-.form-group input[type="number"],
-.form-group input[type="time"],
-.form-group select,
-.form-group textarea {
+.location-form-page .form-group input[type="text"],
+.location-form-page .form-group input[type="url"],
+.location-form-page .form-group input[type="number"],
+.location-form-page .form-group input[type="time"],
+.location-form-page .form-group select,
+.location-form-page .form-group textarea {
   width: 100%;
   padding: 14px 18px;
   font-size: 15px;
@@ -248,43 +248,43 @@
   outline: none;
 }
 
-.form-group input[type="text"]:focus,
-.form-group input[type="url"]:focus,
-.form-group input[type="number"]:focus,
-.form-group input[type="time"]:focus,
-.form-group select:focus,
-.form-group textarea:focus {
+.location-form-page .form-group input[type="text"]:focus,
+.location-form-page .form-group input[type="url"]:focus,
+.location-form-page .form-group input[type="number"]:focus,
+.location-form-page .form-group input[type="time"]:focus,
+.location-form-page .form-group select:focus,
+.location-form-page .form-group textarea:focus {
   border-color: var(--color-silver); /* Primary blue border */
   background: #ffffff; /* White background */
   box-shadow: 0 0 0 3px rgba(45, 156, 219, 0.1); /* Light blue focus shadow */
 }
 
-.form-group input[type="text"]::placeholder,
-.form-group input[type="url"]::placeholder,
-.form-group input[type="number"]::placeholder,
-.form-group textarea::placeholder {
+.location-form-page .form-group input[type="text"]::placeholder,
+.location-form-page .form-group input[type="url"]::placeholder,
+.location-form-page .form-group input[type="number"]::placeholder,
+.location-form-page .form-group textarea::placeholder {
   color: var(--color-text-tertiary); /* Tertiary text color */
 }
 
-.form-group input[type="text"]:disabled,
-.form-group input[type="url"]:disabled,
-.form-group input[type="number"]:disabled,
-.form-group input[type="time"]:disabled,
-.form-group select:disabled,
-.form-group textarea:disabled {
+.location-form-page .form-group input[type="text"]:disabled,
+.location-form-page .form-group input[type="url"]:disabled,
+.location-form-page .form-group input[type="number"]:disabled,
+.location-form-page .form-group input[type="time"]:disabled,
+.location-form-page .form-group select:disabled,
+.location-form-page .form-group textarea:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.form-group input.error,
-.form-group select.error,
-.form-group textarea.error {
+.location-form-page .form-group input.error,
+.location-form-page .form-group select.error,
+.location-form-page .form-group textarea.error {
   border-color: var(--color-error-border); /* Red error border */
   background: var(--color-error-bg); /* Light red background */
 }
 
 /* ===== Select Styling ===== */
-.form-group select {
+.location-form-page .form-group select {
   cursor: pointer;
   appearance: none;
   /* Updated SVG for a lighter color */
@@ -295,7 +295,7 @@
 }
 
 /* ===== Textarea ===== */
-.form-group textarea {
+.location-form-page .form-group textarea {
   resize: vertical;
   min-height: 120px;
   line-height: 1.6;
@@ -388,7 +388,7 @@
 }
 
 /* ===== Buttons ===== */
-.btn {
+.location-form-page .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -404,51 +404,51 @@
   white-space: nowrap;
 }
 
-.btn svg {
+.location-form-page .btn svg {
   width: 18px;
   height: 18px;
   stroke-width: 2;
 }
 
-.btn:disabled {
+.location-form-page .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.btn-primary {
+.location-form-page .btn-primary {
   /* Changed to use primary blue and lighter shadow */
   background: linear-gradient(135deg, var(--color-silver) 0%, #2185c5 100%); /* Gradient of blues */
   color: #ffffff; /* White text */
   box-shadow: var(--shadow-md); /* Medium light shadow */
 }
 
-.btn-primary:hover:not(:disabled) {
+.location-form-page .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(45, 156, 219, 0.3); /* Blue shadow on hover */
 }
 
-.btn-primary:active:not(:disabled) {
+.location-form-page .btn-primary:active:not(:disabled) {
   transform: translateY(0);
 }
 
-.btn-secondary {
+.location-form-page .btn-secondary {
   background: rgba(45, 156, 219, 0.08); /* Light blue background */
   color: var(--color-text-primary); /* Primary dark text */
   border: 1px solid var(--color-border); /* Light blue border */
 }
 
-.btn-secondary:hover:not(:disabled) {
+.location-form-page .btn-secondary:hover:not(:disabled) {
   background: rgba(45, 156, 219, 0.15); /* Slightly darker blue hover */
   border-color: rgba(45, 156, 219, 0.3);
   transform: translateY(-2px);
 }
 
-.btn-secondary:active:not(:disabled) {
+.location-form-page .btn-secondary:active:not(:disabled) {
   transform: translateY(0);
 }
 
 /* ===== Loading Spinner ===== */
-.loading-spinner {
+.location-form-page .loading-spinner {
   width: 16px;
   height: 16px;
   border: 2px solid rgba(45, 156, 219, 0.3); /* Light blue border */
@@ -556,14 +556,14 @@
 }
 
 /* ===== Focus States for Accessibility ===== */
-.btn:focus-visible {
+.location-form-page .btn:focus-visible {
   outline: 2px solid var(--color-silver);
   outline-offset: 2px;
 }
 
-.form-group input:focus-visible,
-.form-group select:focus-visible,
-.form-group textarea:focus-visible {
+.location-form-page .form-group input:focus-visible,
+.location-form-page .form-group select:focus-visible,
+.location-form-page .form-group textarea:focus-visible {
   outline: none;
 }
 

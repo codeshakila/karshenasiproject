@@ -41,15 +41,15 @@
   gap: 1.5rem;
 }
 
-.form-group label {
+.event-page .form-group label {
   display: block;
   font-weight: 600;
   color: #1F2937;
   margin-bottom: 0.5rem;
 }
 
-.form-group select,
-.form-group textarea {
+.event-page .form-group select,
+.event-page .form-group textarea {
   width: 100%;
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -60,19 +60,19 @@
   transition: border-color 0.3s ease, background 0.3s ease;
 }
 
-.form-group select:focus,
-.form-group textarea:focus {
+.event-page .form-group select:focus,
+.event-page .form-group textarea:focus {
   border-color: #2D9CDB;
   background: #F1F5F9;
   outline: none;
 }
 
-textarea {
+.event-page textarea {
   min-height: 120px;
   resize: vertical;
 }
 
-.submit-btn {
+.event-page .submit-btn {
   background: linear-gradient(90deg, #2D9CDB 0%, #56CCF2 100%);
   color: #ffffff;
   font-weight: 700;
@@ -83,12 +83,12 @@ textarea {
   transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
-.submit-btn:hover:not(:disabled) {
+.event-page .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(45, 156, 219, 0.35);
 }
 
-.submit-btn:disabled {
+.event-page .submit-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

@@ -1,7 +1,6 @@
 // src/pages/Explore.jsx
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "../components/Layout/Header";
 import Footer from "../components/Layout/Footer";
 import locationService from "../services/locationService";
 import authService from "../services/authService";
@@ -80,11 +79,8 @@ const Explore = () => {
   const [loading, setLoading] = useState(true);
   const [selectedMediaId, setSelectedMediaId] = useState(null);
   const [filter, setFilter] = useState("all");
-  const [hoveredItem, setHoveredItem] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [visitedIds, setVisitedIds] = useState(new Set());
-  const [activeMediaType, setActiveMediaType] = useState("all"); // 'all' | 'image' | 'video'
-  const filterBarRef = useRef(null);
 
   const selectedMedia = allMedia.find((item) => item.id === selectedMediaId);
 
@@ -150,10 +146,6 @@ const Explore = () => {
   useEffect(() => {
     let result = [...allMedia];
 
-    // media type filter
-    if (activeMediaType === "image") result = result.filter((i) => i.type === "image");
-    if (activeMediaType === "video") result = result.filter((i) => i.type === "video");
-
     // category sort/filter
     switch (filter) {
       case "nearest":
@@ -176,7 +168,7 @@ const Explore = () => {
     }
 
     setMediaItems(result);
-  }, [filter, activeMediaType, allMedia]);
+  }, [filter, allMedia]);
 
   // ─── Handlers ───────────────────────────────────────────────────────────────
   const requireAuthForAction = (actionName) => {
@@ -248,8 +240,19 @@ const Explore = () => {
   // ─── Loading ────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="page-container">
-        <Header />
+      <div className="page-container explore-page">
+        <div className="explore-topbar">
+          <button
+            type="button"
+            className="explore-back-button"
+            onClick={() => navigate(-1)}
+            aria-label="بازگشت به صفحه قبل"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+        </div>
         <div className="explore-loading">
           <div className="spinner-ring">
             <div></div><div></div><div></div><div></div>
@@ -263,8 +266,19 @@ const Explore = () => {
 
   // ─── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div className="page-container">
-      <Header />
+    <div className="page-container explore-page">
+      <div className="explore-topbar">
+        <button
+          type="button"
+          className="explore-back-button"
+          onClick={() => navigate(-1)}
+          aria-label="بازگشت به صفحه قبل"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
 
       {/* ── Hero Banner ── */}
       <div className="explore-hero">
@@ -272,29 +286,7 @@ const Explore = () => {
         <div className="hero-bg-orb orb-2"></div>
         <div className="hero-bg-orb orb-3"></div>
         <div className="hero-content">
-          <span className="hero-eyebrow">کشف کن</span>
-          <h1 className="hero-title">
-            بهترین مکان‌های
-            <span className="hero-accent"> مشهد</span>
-          </h1>
-          <p className="hero-subtitle">لحظات زیبا از تفریح‌گاه‌های شهر را کشف کن</p>
-
-          {/* Media type pills */}
-          <div className="media-type-pills">
-            {[
-              { key: "all", label: "همه محتوا" },
-              { key: "image", label: "📷 عکس‌ها" },
-              { key: "video", label: "🎬 ویدئوها" },
-            ].map((t) => (
-              <button
-                key={t.key}
-                className={`media-pill ${activeMediaType === t.key ? "active" : ""}`}
-                onClick={() => setActiveMediaType(t.key)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <h1 className="hero-title">بهترین مکان‌های مشهد</h1>
         </div>
       </div>
 
@@ -306,7 +298,7 @@ const Explore = () => {
 
       <div className="explore-container">
         {/* ── Category Filter Bar ── */}
-        <div className="filter-bar-wrapper" ref={filterBarRef}>
+        <div className="filter-bar-wrapper">
           <div className="explore-filters">
             {FILTERS.map((f) => (
               <button
@@ -328,7 +320,7 @@ const Explore = () => {
             <strong>{mediaItems.length}</strong> مورد یافت شد
           </span>
           {filter !== "all" && (
-            <button className="clear-filter-btn" onClick={() => { setFilter("all"); setActiveMediaType("all"); }}>
+            <button className="clear-filter-btn" onClick={() => setFilter("all")}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -346,8 +338,6 @@ const Explore = () => {
                 key={media.id}
                 className="media-card"
                 style={{ "--card-delay": `${idx * 40}ms` }}
-                onMouseEnter={() => setHoveredItem(media.id)}
-                onMouseLeave={() => setHoveredItem(null)}
               >
                 {/* Thumbnail */}
                 <div
@@ -386,41 +376,6 @@ const Explore = () => {
 
                   <img src={media.thumbnail} alt={media.locationName} loading="lazy" />
 
-                  {/* Hover overlay */}
-                  {hoveredItem === media.id && (
-                    <div className="media-overlay">
-                      <div className="overlay-stats">
-                        <div className="stat-item">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                          </svg>
-                          {media.likes}
-                        </div>
-                        <div className="stat-item">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                          </svg>
-                          {media.views}
-                        </div>
-                        {media.rating && (
-                          <div className="stat-item">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="gold">
-                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                            {media.rating}٪
-                          </div>
-                        )}
-                      </div>
-                      <div className="overlay-cta">
-                        <span>مشاهده جزئیات</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                          <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 {/* Card Info */}
@@ -445,14 +400,14 @@ const Explore = () => {
 
                   {/* Mini stats */}
                   <div className="card-mini-stats">
-                    <span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-primary)">
+                    <span className="likes-stat">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                       </svg>
                       {media.likes}
                     </span>
-                    <span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <span className="views-stat">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                         <circle cx="12" cy="12" r="3"></circle>
                       </svg>
@@ -510,7 +465,7 @@ const Explore = () => {
             </div>
             <h3>محتوایی پیدا نشد</h3>
             <p>با این فیلتر نتیجه‌ای وجود ندارد. فیلتر دیگری امتحان کن.</p>
-            <button className="action-btn primary empty-cta" onClick={() => { setFilter("all"); setActiveMediaType("all"); }}>
+            <button className="action-btn primary empty-cta" onClick={() => setFilter("all")}>
               نمایش همه
             </button>
           </div>

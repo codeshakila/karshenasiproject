@@ -68,7 +68,8 @@ body {
 ======================================== */
 .hero-section {
   position: relative;
-  min-height: 85vh;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1118,7 +1119,8 @@ body {
 
 @media (max-width: 768px) {
   .hero-section {
-    min-height: 70vh;
+    min-height: 100vh;
+    min-height: 100svh;
     padding: 4rem 1.5rem;
     background-attachment: scroll;
   }

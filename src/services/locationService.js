@@ -37,6 +37,44 @@ const asList = (data) => {
   );
 };
 
+const getLikedMediaStorageKey = () => {
+  if (typeof window === "undefined") return null;
+  const userId = localStorage.getItem("user_id") || "current";
+  return `liked_media_ids:${userId}`;
+};
+
+const getStoredLikedMediaIds = () => {
+  const storageKey = getLikedMediaStorageKey();
+  if (!storageKey) return new Set();
+
+  try {
+    const storedIds = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    return new Set(Array.isArray(storedIds) ? storedIds.map(String) : []);
+  } catch (_) {
+    return new Set();
+  }
+};
+
+const storeMediaLikeState = (mediaId, isLiked) => {
+  const storageKey = getLikedMediaStorageKey();
+  if (!storageKey) return;
+
+  try {
+    const likedMediaIds = getStoredLikedMediaIds();
+    const normalizedMediaId = String(mediaId);
+
+    if (isLiked) {
+      likedMediaIds.add(normalizedMediaId);
+    } else {
+      likedMediaIds.delete(normalizedMediaId);
+    }
+
+    localStorage.setItem(storageKey, JSON.stringify([...likedMediaIds]));
+  } catch (_) {
+    // The API like still succeeds even if browser storage is unavailable.
+  }
+};
+
 class LocationService {
   // دریافت لیست لوکیشن‌ها با فیلترها
   async getRecreationalLocations(filters = {}) {
@@ -58,7 +96,18 @@ class LocationService {
 
   async getAllLocation() {
     const data = await apiRequest("/locations/", { method: "GET" });
-    return asList(data);
+    const likedMediaIds = getStoredLikedMediaIds();
+
+    return asList(data).map((location) => ({
+      ...location,
+      media: (location.media || []).map((media) => ({
+        ...media,
+        is_liked:
+          typeof media.is_liked === "boolean"
+            ? media.is_liked
+            : likedMediaIds.has(String(media.id)),
+      })),
+    }));
   }
 
   async validateUser() {
@@ -211,7 +260,21 @@ class LocationService {
   }
 
   async toggleLike(mediaId) {
-    return apiRequest(`/locations/media/${mediaId}/like/`, { method: "POST" });
+    const result = await apiRequest(`/locations/media/${mediaId}/like/`, {
+      method: "POST",
+    });
+    const likeResult = result?.data || result || {};
+
+    storeMediaLikeState(mediaId, Boolean(likeResult.liked));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("mediaLikeToggled", {
+          detail: { mediaId, isLiked: Boolean(likeResult.liked) },
+        })
+      );
+    }
+
+    return likeResult;
   }
 
   async addToVisitedLocations(locationId) {

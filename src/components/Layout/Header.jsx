@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
-import { getFriendlyErrorMessage } from '../../services/apiClient';
 import '../../styles/header.css';
 
 const Header = () => {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isAuthenticated = authService.isAuthenticated();
+  const [isAuthenticated, setIsAuthenticated] = useState(() => authService.isAuthenticated());
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,10 +28,14 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       await authService.logout();
-      navigate('/home');
     } catch (error) {
-      alert(getFriendlyErrorMessage(error, 'خروج از حساب انجام نشد؛ نشست محلی شما پاک شد.'));
       console.error('خطا در خروج:', error);
+    } finally {
+      // حتی اگر بک‌اند توکن را قبلاً منقضی کرده باشد، نشست محلی هم باید بسته شود.
+      authService.clearLocalSession();
+      setIsAuthenticated(false);
+      setMobileMenuOpen(false);
+      navigate('/home', { replace: true });
     }
   };
 

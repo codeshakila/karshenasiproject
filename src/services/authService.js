@@ -56,7 +56,6 @@ class AuthService {
 
   async logout() {
     const refreshToken = localStorage.getItem("refresh_token");
-    const accessToken = localStorage.getItem("access_token");
 
     if (!refreshToken) {
       throw new ApiError("توکن یافت نشد", 401, null);
@@ -65,17 +64,18 @@ class AuthService {
     try {
       const data = await apiRequest("/accounts/logout/", {
         method: "POST",
-        body: { refresh: refreshToken, access: accessToken },
+        body: { refresh_token: refreshToken },
       });
       return data;
     } finally {
-      // حتی اگه درخواست خروج به هر دلیلی خطا بده، نشست محلی رو پاک می‌کنیم
-      // تا کاربر لاجیکالی از حالت لاگین خارج بمونه
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("user_id");
-      localStorage.removeItem("user_type");
+      this.clearLocalSession();
     }
+  }
+
+  clearLocalSession() {
+    ["access_token", "refresh_token", "user_id", "user_type"].forEach((key) =>
+      localStorage.removeItem(key)
+    );
   }
 
   // ========================================

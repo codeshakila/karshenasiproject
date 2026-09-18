@@ -375,7 +375,7 @@ const ContactUs = () => {
 
                 <button
                   type="submit"
-                  className="submit-btn"
+                  className="submit-btn loading-button"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (

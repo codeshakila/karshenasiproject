@@ -82,19 +82,26 @@ class AuthService {
   // 🔓 فراموشی رمز (بدون JWT - کاربر لاگین نیست)
   // ========================================
 
-  async sendForgotPasswordCode(username) {
+  async sendForgotPasswordCode(username, email) {
     return apiRequest("/accounts/forget-password/", {
       method: "POST",
       auth: false,
-      body: { username },
+      body: {
+        username: String(username || "").trim(),
+        email: String(email || "").trim(),
+      },
     });
   }
 
   async resetPasswordWithCode(username, code, newPassword) {
     return apiRequest("/accounts/reset-password/", {
-      method: "PUT",
+      method: "POST",
       auth: false,
-      body: { username, code, new_password: newPassword },
+      body: {
+        username: String(username || "").trim(),
+        reset_code: String(code || "").trim(),
+        new_password: newPassword,
+      },
     });
   }
 

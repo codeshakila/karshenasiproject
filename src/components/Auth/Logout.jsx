@@ -77,7 +77,7 @@ const Logout = () => {
 
         <button 
           onClick={handleLogout} 
-          className="btn btn-primary" 
+          className="btn btn-primary loading-button"
           disabled={loading}
           style={{ 
             marginBottom: '15px',

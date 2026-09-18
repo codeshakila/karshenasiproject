@@ -33,3 +33,43 @@ code {
   outline: none;
   box-shadow: none;
 }
+
+/* Consistent typography and stable dimensions for action buttons. */
+button {
+  font-family: inherit;
+}
+
+.loading-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 50px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.loading-button .loading-spinner,
+.loading-button .spinner {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.form-actions > .btn,
+.form-actions > .btn-save,
+.form-actions > .btn-cancel {
+  flex: 1 1 0;
+  min-height: 50px;
+  box-sizing: border-box;
+  line-height: 1.35;
+}
+
+.auth-box .loading-button {
+  width: 100%;
+}
+
+.event-page .loading-button,
+.contactus-page .loading-button {
+  width: 100%;
+}

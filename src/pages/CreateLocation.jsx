@@ -412,7 +412,7 @@ const CreateLocation = () => {
               </button>
               <button
                 type="submit"
-                className="btn btn-primary"
+                className="btn btn-primary loading-button"
                 disabled={loading}
               >
                 {loading ? (

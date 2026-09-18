@@ -242,7 +242,7 @@ const Login = () => {
             </a>
           </div>
 
-          <button type="submit" className="btn-submit" disabled={loading}>
+          <button type="submit" className="btn-submit loading-button" disabled={loading}>
             {loading ? (
               <>
                 در حال ورود...

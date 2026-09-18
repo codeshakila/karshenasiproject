@@ -11,6 +11,7 @@ const ForgotPassword = () => {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     username: '',
+    email: '',
     code: '',
     newPassword: '',
     confirmPassword: ''
@@ -36,6 +37,11 @@ const ForgotPassword = () => {
     const newErrors = {};
     if (!formData.username.trim()) {
       newErrors.username = 'نام کاربری الزامی است';
+    }
+    if (!formData.email.trim()) {
+      newErrors.email = 'ایمیل الزامی است';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      newErrors.email = 'ایمیل واردشده معتبر نیست';
     }
     return newErrors;
   };
@@ -77,10 +83,13 @@ const ForgotPassword = () => {
     setErrorMessage('');
     setSuccessMessage('');
 
-    console.log('🚀 ارسال درخواست با username:', formData.username);
+    console.log('🚀 ارسال درخواست بازیابی رمز');
 
     try {
-      const response = await authService.sendForgotPasswordCode(formData.username);
+      const response = await authService.sendForgotPasswordCode(
+        formData.username,
+        formData.email
+      );
       
       console.log('✅ Response از بک‌اند:', response);
       
@@ -149,7 +158,7 @@ const ForgotPassword = () => {
           <h2 className="auth-title">بازیابی رمز عبور</h2>
           <p className="auth-subtitle">
             {step === 1 
-              ? 'نام کاربری خود را وارد کنید تا کد بازیابی ارسال شود'
+              ? 'نام کاربری و ایمیل ثبت‌شده را وارد کنید تا کد بازیابی ارسال شود'
               : 'کد بازیابی و رمز عبور جدید را وارد کنید'
             }
           </p>
@@ -180,7 +189,24 @@ const ForgotPassword = () => {
               {errors.username && <span className="form-error">{errors.username}</span>}
             </div>
 
-            <button type="submit" className="btn btn-primary" disabled={loading}>
+            <div className="form-group">
+              <label htmlFor="email" className="form-label">ایمیل</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                className="form-input"
+                placeholder="example@email.com"
+                value={formData.email}
+                onChange={handleChange}
+                disabled={loading}
+                autoComplete="email"
+                dir="ltr"
+              />
+              {errors.email && <span className="form-error">{errors.email}</span>}
+            </div>
+
+            <button type="submit" className="btn btn-primary loading-button" disabled={loading}>
               {loading ? (
                 <>
                   در حال ارسال...
@@ -241,7 +267,7 @@ const ForgotPassword = () => {
               {errors.confirmPassword && <span className="form-error">{errors.confirmPassword}</span>}
             </div>
 
-            <button type="submit" className="btn btn-primary" disabled={loading}>
+            <button type="submit" className="btn btn-primary loading-button" disabled={loading}>
               {loading ? (
                 <>
                   در حال تغییر رمز...

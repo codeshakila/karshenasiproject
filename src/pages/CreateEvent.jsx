@@ -83,7 +83,7 @@ const CreateEvent = () => {
           />
         </div>
 
-        <button type="submit" className="submit-btn" disabled={loading}>
+        <button type="submit" className="submit-btn loading-button" disabled={loading}>
           {loading ? "در حال ارسال..." : "ایجاد رویداد"}
         </button>
       </form>

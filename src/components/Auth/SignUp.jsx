@@ -425,7 +425,7 @@ const SignUp = () => {
 
           <button
             type="submit"
-            className="btn-submit"
+            className="btn-submit loading-button"
             disabled={loading || !agreedToTerms}
             aria-disabled={loading || !agreedToTerms}
           >

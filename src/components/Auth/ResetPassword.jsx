@@ -186,7 +186,7 @@ const ResetPassword = () => {
               {errors.oldPassword && <span className="form-error">{errors.oldPassword}</span>}
             </div>
 
-            <button type="submit" className="btn btn-primary" disabled={verifying}>
+            <button type="submit" className="btn btn-primary loading-button" disabled={verifying}>
               {verifying ? (
                 <>
                   در حال بررسی...
@@ -229,7 +229,7 @@ const ResetPassword = () => {
               {errors.confirmPassword && <span className="form-error">{errors.confirmPassword}</span>}
             </div>
 
-            <button type="submit" className="btn btn-primary" disabled={loading}>
+            <button type="submit" className="btn btn-primary loading-button" disabled={loading}>
               {loading ? (
                 <>
                   در حال تغییر رمز عبور...

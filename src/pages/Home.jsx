@@ -197,7 +197,7 @@ const Home = () => {
                   <input
                     type="text"
                     className="search-input"
-                    placeholder="دنبال چه جایی می‌گردی؟"
+                    placeholder="چی تو حالته؟!"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setShowSuggestions(true)}

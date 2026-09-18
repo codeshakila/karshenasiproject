@@ -278,7 +278,7 @@ class LocationService {
   }
 
   async addToVisitedLocations(locationId) {
-    return apiRequest(`/users/visited-locations/add/${locationId}/`, {
+    return apiRequest(`/locations/${locationId}/visit/`, {
       method: "POST",
     });
   }
@@ -338,18 +338,21 @@ class LocationService {
   async addRateToLocation(locationId, rate) {
     return apiRequest("/rate/", {
       method: "POST",
-      body: { locationId, rate },
+      body: { location_id: locationId, rate: Number(rate) },
     });
   }
 
   async getRateOfLocationByUser(locationId) {
     const data = await apiRequest(
-      `/locations/ratings/${toQueryString({ location_id: locationId })}`,
+      `/rate/${toQueryString({
+        location_id: locationId,
+        user_rate: true,
+      })}`,
       { method: "GET" }
     );
 
-    if (Array.isArray(data)) return data[0] || { rate: "" };
-    return data?.ratings?.[0] || data || { rate: "" };
+    if (Array.isArray(data)) return data[0] || { rate: null };
+    return data?.data || data || { rate: null };
   }
 }
 

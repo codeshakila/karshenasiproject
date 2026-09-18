@@ -26,7 +26,7 @@ const TravelHistory = () => {
       setLoading(true);
       setError("");
 
-      const data = await locationService.getVisitedLocations();
+      const data = await locationService.getVisitedLocationSummaries();
       setTravels(data);
     } catch (err) {
       setError(getFriendlyErrorMessage(err, "دریافت تاریخچه سفرها انجام نشد. اتصال به سرور و وضعیت ورود را بررسی کنید."));

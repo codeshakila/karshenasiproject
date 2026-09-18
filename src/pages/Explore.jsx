@@ -91,6 +91,28 @@ const Explore = () => {
   }, []);
 
   useEffect(() => {
+    if (!authService.isAuthenticated()) return undefined;
+
+    let isMounted = true;
+    locationService
+      .getVisitedLocationSummaries()
+      .then((locations) => {
+        if (!isMounted) return;
+        setVisitedIds(
+          new Set((locations || []).map((location) => String(location.id)))
+        );
+      })
+      .catch((error) => {
+        // بازدیدهای قبلی اختیاری‌اند؛ خطای این درخواست نباید جلوی نمایش اکسپلور را بگیرد.
+        console.error("دریافت مکان‌های بازدیدشده انجام نشد", error);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (selectedMedia?.id) {
       if (!authService.isAuthenticated()) return;
       locationService.increaseMediaView(selectedMedia.id).catch((error) => {
@@ -188,7 +210,7 @@ const Explore = () => {
     try {
       setErrorMessage("");
       await locationService.addToVisitedLocations(locationId);
-      setVisitedIds((prev) => new Set([...prev, locationId]));
+      setVisitedIds((prev) => new Set([...prev, String(locationId)]));
     } catch (error) {
       setErrorMessage(
         getFriendlyErrorMessage(
@@ -439,12 +461,12 @@ const Explore = () => {
                     </svg>
                   </button>
                   <button
-                    className={`action-btn icon-btn ${visitedIds.has(media.locationId) ? "visited" : ""}`}
-                    disabled={visitedIds.has(media.locationId)}
+                    className={`action-btn icon-btn ${visitedIds.has(String(media.locationId)) ? "visited" : ""}`}
+                    disabled={visitedIds.has(String(media.locationId))}
                     onClick={() => handleAddToVisited(media.locationId)}
-                    title={visitedIds.has(media.locationId) ? "بازدید شده" : "افزودن به بازدیدها"}
+                    title={visitedIds.has(String(media.locationId)) ? "بازدید شده" : "افزودن به بازدیدها"}
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill={visitedIds.has(media.locationId) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill={visitedIds.has(String(media.locationId)) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
                       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path>
                     </svg>
                   </button>

@@ -7,6 +7,18 @@ import "../styles/location.css";
 import Header from "../components/Layout/Header";
 import Header1 from "../components/Layout/Header1";
 
+const STATUS_LABELS = {
+  open: "باز",
+  closed: "بسته",
+  busy: "شلوغ",
+  maintenance: "موقتاً تعطیل",
+};
+
+const RATING_LABELS = ["ضعیف", "معمولی", "خوب", "خیلی خوب", "عالی"];
+
+const formatPersianNumber = (value, options) =>
+  Number(value).toLocaleString("fa-IR", options);
+
 const LocationPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -14,21 +26,32 @@ const LocationPage = () => {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [locationError, setLocationError] = useState(null);
   const [actionError, setActionError] = useState("");
   const [newComment, setNewComment] = useState("");
   const [replyText, setReplyText] = useState({});
-  const [rate, setRate] = useState();
-  const [rateSubmit, setRateSubmit] = useState(false);
+  const [rate, setRate] = useState(null);
+  const [savedRate, setSavedRate] = useState(null);
+  const [ratingHover, setRatingHover] = useState(0);
+  const [ratingSubmitting, setRatingSubmitting] = useState(false);
+  const [ratingMessage, setRatingMessage] = useState("");
   const isAuthenticated = authService.isAuthenticated();
   const currentUserType = isAuthenticated ? localStorage.getItem("user_type") : null;
 
   const fetchLocation = async () => {
     try {
       if (currentUserType === "serviceuser") {
-        const rateL = await locationService.getRateOfLocationByUser(id);
-        setRate(rateL.rate);
-        setRateSubmit(rateL.rate === "");
+        try {
+          const rateData = await locationService.getRateOfLocationByUser(id);
+          const userRate = Number(rateData?.rate);
+          const normalizedRate =
+            Number.isInteger(userRate) && userRate >= 1 && userRate <= 5
+              ? userRate
+              : null;
+          setRate(normalizedRate);
+          setSavedRate(normalizedRate);
+        } catch (rateError) {
+          console.error("دریافت امتیاز کاربر انجام نشد", rateError);
+        }
       }
       var data;
       if(currentLocation == null){
@@ -56,18 +79,17 @@ const LocationPage = () => {
       },
       (error) => {
         console.error("Error getting location:", error);
-        setLocationError("دسترسی به موقعیت مکانی ممکن نیست؛ می‌توانید بدون آن ادامه دهید. مجوز مکان‌یابی مرورگر را بررسی کنید.");
       }
     );
   } else {
-    setLocationError("مرورگر شما از مکان‌یابی پشتیبانی نمی‌کند؛ می‌توانید بدون موقعیت فعلی ادامه دهید.");
+    console.info("مرورگر از مکان‌یابی پشتیبانی نمی‌کند.");
   }
 
 
     } catch (err) {
-      setLocationError(getFriendlyErrorMessage(err, "دریافت موقعیت مکانی انجام نشد. مجوز مکان‌یابی مرورگر را بررسی کنید."));
+      console.error("دریافت موقعیت مکانی انجام نشد", err);
     } finally {
-      setLoading(false);
+      // بارگذاری صفحه به دریافت موقعیت مرورگر وابسته نیست.
     }
   }
 
@@ -130,14 +152,38 @@ useEffect(() => {
   };
 
   const addRateToLocation = async () => {
+    const normalizedRate = Number(rate);
+
+    if (!Number.isInteger(normalizedRate) || normalizedRate < 1 || normalizedRate > 5) {
+      setActionError("لطفاً یکی از امتیازهای ۱ تا ۵ را انتخاب کنید.");
+      return;
+    }
+
     try {
       setActionError("");
-      await locationService.addRateToLocation(id, rate);
-      setRateSubmit(true);
-      fetchLocation();
+      setRatingMessage("");
+      setRatingSubmitting(true);
+      const response = await locationService.addRateToLocation(id, normalizedRate);
+      const submittedRate = Number(response?.rate ?? normalizedRate);
+
+      setRate(submittedRate);
+      setSavedRate(submittedRate);
+      setRatingMessage("امتیاز شما با موفقیت ثبت شد.");
+
+      if (response?.satisfaction_rate !== undefined) {
+        setLocation((previousLocation) => ({
+          ...previousLocation,
+          satisfaction_rate: response.satisfaction_rate,
+          satisfaction_rate_count:
+            response.satisfaction_rate_count ??
+            previousLocation.satisfaction_rate_count,
+        }));
+      }
     } catch (error) {
       setActionError(getFriendlyErrorMessage(error, "ثبت امتیاز انجام نشد. لطفاً امتیاز را انتخاب و وضعیت ورود خود را بررسی کنید."));
       console.error(error);
+    } finally {
+      setRatingSubmitting(false);
     }
   };
 
@@ -150,21 +196,70 @@ useEffect(() => {
       {currentUserType === "serviceprovider" ? <Header1 /> : <Header />}
       
       <div className="location-page">
-        {/* Header Section */}
-       <header className="location-page-header">
+        <header className="location-page-header">
           <div className="location-header-content">
-            <h1 className="location-title">{location.name}</h1>
+            <div className="location-heading-copy">
+              <span className="location-eyebrow">معرفی مکان</span>
+              <h1 className="location-title">{location.name}</h1>
+              <p className="location-address">
+                <span className="address-icon" aria-hidden="true"></span>
+                {location.address}
+              </p>
+            </div>
             <div className="location-header-badges">
               <div className="status-badge">
                 <span className={`status-indicator ${location.status}`}></span>
-                <span className="status-text">{location.status}</span>
+                <span className="status-text">
+                  {STATUS_LABELS[location.status] || location.status || "نامشخص"}
+                </span>
               </div>
+              {location.satisfaction_rate !== undefined &&
+                location.satisfaction_rate !== null && (
+                  <div
+                    className="location-score"
+                    aria-label={`امتیاز ${formatPersianNumber(location.satisfaction_rate, {
+                      maximumFractionDigits: 1,
+                    })} از ۵`}
+                  >
+                    <span className="location-score-star" aria-hidden="true">★</span>
+                    <strong>
+                      {formatPersianNumber(location.satisfaction_rate, {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                      })}
+                    </strong>
+                    <span>از ۵</span>
+                  </div>
+                )}
             </div>
           </div>
-          <p className="location-address">
-            <span className="address-icon"></span>
-            {location.address}
-          </p>
+
+          {(location.booking_link || location.navigation_link) && (
+            <div className="location-quick-actions">
+              {location.navigation_link && (
+                <a
+                  href={location.navigation_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="location-quick-action primary"
+                >
+                  <span aria-hidden="true">⌖</span>
+                  مسیریابی
+                </a>
+              )}
+              {location.booking_link && (
+                <a
+                  href={location.booking_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="location-quick-action"
+                >
+                  <span aria-hidden="true">◷</span>
+                  رزرو آنلاین
+                </a>
+              )}
+            </div>
+          )}
         </header>
         {actionError && (
           <div className="global-error-message" role="alert">
@@ -174,55 +269,37 @@ useEffect(() => {
 
         {/* Main Content Grid */}
         <div className="location-content">
-          {/* Left Column - Basic Information */}
           <section className="info-section basic-info">
-            <div className="current-location-info">
-              {currentLocation ? (
-                <p>
-                  <strong>موقعیت فعلی شما:</strong> 
-                  {currentLocation.latitude.toFixed(6)}, {currentLocation.longitude.toFixed(6)}
-                </p>
-              ) : locationError ? (
-                <p className="location-error">{locationError}</p>
-              ) : (
-                <p className="location-loading">در حال دریافت موقعیت...</p>
+            <div className="section-heading-row">
+              <div>
+                <span className="section-kicker">در یک نگاه</span>
+                <h2 className="section-title">اطلاعات اصلی</h2>
+              </div>
+              {location.distance !== undefined && location.distance !== null && (
+                <span className="distance-chip">{location.distance} کیلومتر فاصله</span>
               )}
             </div>
-
-            <h2 className="section-title">اطلاعات اصلی</h2>
             <div className="info-grid">
               <div className="info-item">
                 <span className="info-label">شماره تماس</span>
-                <span className="info-value">{location.phone_number}</span>
+                <span className="info-value" dir="ltr">
+                  {location.phone_number || "ثبت نشده"}
+                </span>
               </div>
               <div className="info-item">
                 <span className="info-label">ساعات خدمات</span>
-                <span className="info-value">{location.service_hours}</span>
+                <span className="info-value">{location.service_hours || "ثبت نشده"}</span>
               </div>
-              {location.capacity && (
+              {location.capacity !== undefined && location.capacity !== null && (
                 <div className="info-item">
                   <span className="info-label">ظرفیت</span>
-                  <span className="info-value">{location.capacity}</span>
+                  <span className="info-value">{location.capacity} نفر</span>
                 </div>
               )}
-              {location.average_cost && (
+              {location.average_cost !== undefined && location.average_cost !== null && (
                 <div className="info-item">
                   <span className="info-label">میانگین هزینه</span>
                   <span className="info-value">{location.average_cost}</span>
-                </div>
-              )}
-              {location.satisfaction_rate && (
-                <div className="info-item">
-                  <span className="info-label">رضایت</span>
-                  <span className="info-value rating-value">
-                    {location.satisfaction_rate}%
-                  </span>
-                </div>
-              )}
-              {location.distance && (
-                <div className="info-item">
-                  <span className="info-label">فاصله</span>
-                  <span className="info-value">{location.distance} کیلومتر</span>
                 </div>
               )}
               {location.coordinates && location.embedUrl && (
@@ -264,67 +341,99 @@ useEffect(() => {
             </div>
           </section>
 
-          {/* Right Column - Links & Rating */}
           <section className="info-section links-rating">
-            <div className="links-container">
-              <h3 className="subsection-title">لینک‌های مرتبط</h3>
-              <div className="link-buttons">
-                {location.booking_link && (
-                  <a
-                    href={location.booking_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-button booking-link"
-                  >
-                    <i className="booking-icon"></i>
-                    رزرو آنلاین
-                  </a>
-                )}
-                {location.navigation_link && (
-                  <a
-                    href={location.navigation_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-button navigation-link"
-                  >
-                    <i className="navigation-icon"></i>
-                    مسیریابی
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Rating Section */}
             <div className="rating-container">
-              <h3 className="subsection-title">امتیاز شما</h3>
-              {currentUserType === "serviceuser" ? (rateSubmit ? (
+              <div className="rating-heading">
+                <span className="rating-heading-icon" aria-hidden="true">★</span>
+                <div>
+                  <span className="section-kicker">تجربه شما</span>
+                  <h3 className="subsection-title">به این مکان امتیاز بده</h3>
+                </div>
+              </div>
+
+              {currentUserType === "serviceuser" ? (
                 <div className="rating-input-section">
-                  <div className="rate-input-group">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={rate || ""}
-                      onChange={(e) => setRate(e.target.value)}
-                      placeholder="0-100"
-                      className="rate-input"
-                    />
-                    <button 
-                      onClick={addRateToLocation}
-                      className="submit-rate-btn"
-                    >
-                      ثبت امتیاز
-                    </button>
+                  <div
+                    className="star-rating"
+                    role="radiogroup"
+                    aria-label="انتخاب امتیاز از ۱ تا ۵"
+                    onMouseLeave={() => setRatingHover(0)}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const activeRate = ratingHover || rate || 0;
+
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          role="radio"
+                          aria-checked={rate === star}
+                          aria-label={`${star} ستاره`}
+                          className={`rating-star ${star <= activeRate ? "active" : ""}`}
+                          onMouseEnter={() => setRatingHover(star)}
+                          onFocus={() => setRatingHover(star)}
+                          onBlur={() => setRatingHover(0)}
+                          onClick={() => {
+                            setRate(star);
+                            setRatingMessage("");
+                            setActionError("");
+                          }}
+                        >
+                          ★
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="rate-hint">لطفا امتیاز بین 0 تا 100 وارد کنید</p>
+
+                  <div className="rating-selection-copy" aria-live="polite">
+                    {rate ? (
+                      <>
+                        <strong>{RATING_LABELS[rate - 1]}</strong>
+                        <span className="rating-divider" aria-hidden="true">•</span>
+                        <span className="rating-value">
+                          امتیاز {formatPersianNumber(rate)} از ۵
+                        </span>
+                      </>
+                    ) : (
+                      <span>برای ثبت تجربه‌تان یک ستاره انتخاب کنید.</span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={addRateToLocation}
+                    className="submit-rate-btn"
+                    disabled={
+                      ratingSubmitting ||
+                      !rate ||
+                      Number(rate) === Number(savedRate)
+                    }
+                  >
+                    {ratingSubmitting ? (
+                      <>
+                        <span className="button-spinner" aria-hidden="true"></span>
+                        در حال ثبت
+                      </>
+                    ) : savedRate ? (
+                      "ثبت امتیاز جدید"
+                    ) : (
+                      "ثبت امتیاز"
+                    )}
+                  </button>
+
+                  {savedRate && !ratingMessage && (
+                    <p className="saved-rating-note">
+                      امتیاز فعلی شما {formatPersianNumber(savedRate)} از ۵ است؛ برای تغییر، ستاره دیگری انتخاب کنید.
+                    </p>
+                  )}
+                  {ratingMessage && (
+                    <p className="rating-success-message" role="status">
+                      <span aria-hidden="true">✓</span>
+                      {ratingMessage}
+                    </p>
+                  )}
                 </div>
-              ) : (
-                <div className="user-rating-display">
-                  <span className="rate-label">امتیاز شما:</span>
-                  <span className="user-rate-value">{rate}</span>
-                  <span className="rate-max">از 100</span>
-                </div>
-              )) : !isAuthenticated ? (
+              ) : !isAuthenticated ? (
                 <div className="guest-action-prompt">
                   <p>برای ثبت امتیاز و نظر، وارد حساب کاربری شوید.</p>
                   <button
@@ -368,44 +477,6 @@ useEffect(() => {
               </div>
             </section>
           )}
-
-          {/* Media Gallery */}
-          {location.media && location.media.length > 0 && (
-            <section className="media-section">
-              <h2 className="section-title">گالری تصاویر و ویدیو</h2>
-              <div className="media-gallery">
-                {location.media.map((m) => (
-                  <div key={m.id} className={`media-item ${m.type}`}>
-                    <div className="media-wrapper">
-                      {m.type === "image" ? (
-                        <img
-                          src={m.file}
-                          alt={location.name}
-                          className="media-content"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <video controls className="media-content">
-                          <source src={m.file} type="video/mp4" />
-                        </video>
-                      )}
-                      <div className="media-stats">
-                        <span className="stat likes">
-                          <i className="like-icon"></i>
-                          {m.likes}
-                        </span>
-                        <span className="stat views">
-                          <i className="view-icon"></i>
-                          {m.views}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-          
 
           {/* Comments Section */}
           <section className="comments-section">

@@ -163,7 +163,12 @@ const TravelHistory = () => {
                         alt={loc.name}
                       />
                       {loc.verified && (
-                        <span className="verified-badge">✔️ تایید شده</span>
+                        <span className="verified-badge" aria-label="مکان تأیید شده">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <path d="m7 12 3 3 7-7" />
+                          </svg>
+                          <span>تأیید شده</span>
+                        </span>
                       )}
                     </div>
                     <div className="travel-details">

@@ -4,7 +4,8 @@ import apiRequest from "./apiClient";
 class ProfileService {
   // دریافت اطلاعات پروفایل
   async getProfile() {
-    return apiRequest("/profile/", { method: "GET" });
+    const response = await apiRequest("/profile/", { method: "GET" });
+    return response?.data ?? response;
   }
 
   // ویرایش اطلاعات پروفایل

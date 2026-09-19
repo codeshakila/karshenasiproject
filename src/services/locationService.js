@@ -321,6 +321,7 @@ class LocationService {
     const payload = data?.data ?? data ?? {};
     return {
       ...payload,
+      locations: Array.isArray(payload.locations) ? payload.locations : [],
       results: Array.isArray(payload.results) ? payload.results : asList(payload),
       final_recommendation: String(payload.final_recommendation || "").trim(),
     };

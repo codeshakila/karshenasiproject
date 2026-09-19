@@ -205,7 +205,7 @@ const SignUp = () => {
               type="text"
               id="username"
               name="username"
-              className={`form-input ${errors.username ? "input-error" : ""}`}
+              className={`form-input username-input ${errors.username ? "input-error" : ""}`}
               placeholder="نام کاربری خود را وارد کنید"
               value={formData.username}
               onChange={handleChange}

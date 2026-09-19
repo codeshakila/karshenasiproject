@@ -694,3 +694,331 @@
     font-size: 1rem;
   }
 }
+
+/* ========================================
+   Compact contact page refinement
+======================================== */
+.contactus-page {
+  background:
+    radial-gradient(circle at 8% 14%, rgba(86, 204, 242, 0.15), transparent 24rem),
+    radial-gradient(circle at 92% 38%, rgba(39, 174, 96, 0.08), transparent 22rem),
+    #f5f9fc;
+}
+
+.contactus-page .contactus-hero {
+  min-height: 270px;
+  padding: 7.25rem 1.5rem 4rem;
+  background: transparent;
+}
+
+.contactus-page .contactus-hero::before {
+  top: -17rem;
+  right: 8%;
+  width: 32rem;
+  height: 32rem;
+  opacity: 0.65;
+}
+
+.contactus-page .contactus-hero::after {
+  bottom: -20rem;
+  left: 4%;
+  width: 28rem;
+  height: 28rem;
+  opacity: 0.55;
+}
+
+.contactus-page .hero-overlay1 {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(31, 41, 55, 0.025));
+}
+
+.contactus-page .hero-content {
+  animation-duration: 0.55s;
+}
+
+.contact-eyebrow {
+  display: inline-flex;
+  margin-bottom: 0.65rem;
+  padding: 0.38rem 0.8rem;
+  border: 1px solid rgba(45, 156, 219, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #1b7fc3;
+  font-size: 0.76rem;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+}
+
+.contactus-page .hero-title {
+  margin-bottom: 0.45rem;
+  font-size: clamp(2.15rem, 4vw, 3rem);
+  line-height: 1.35;
+}
+
+.contactus-page .hero-subtitle {
+  font-size: 0.98rem;
+}
+
+.contactus-page .contact-content-section {
+  z-index: 3;
+  margin-top: -2rem;
+  padding: 0 1.5rem 4rem;
+  background: transparent;
+}
+
+.contactus-page .contact-container {
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 1100px;
+}
+
+.contactus-page .contact-info,
+.contactus-page .contact-form-wrapper {
+  border: 1px solid rgba(45, 156, 219, 0.13);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.91);
+  box-shadow: 0 18px 45px rgba(44, 86, 110, 0.09);
+  backdrop-filter: blur(22px);
+}
+
+.contactus-page .contact-info {
+  top: 6.5rem;
+  padding: 1.75rem;
+}
+
+.contactus-page .contact-info:hover,
+.contactus-page .contact-form-wrapper:hover {
+  border-color: rgba(45, 156, 219, 0.22);
+  box-shadow: 0 20px 48px rgba(44, 86, 110, 0.11);
+}
+
+.contact-info-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #eaf7fd, #f7fcff);
+  color: var(--color-primary);
+}
+
+.contact-info-icon svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contactus-page .contact-info h2 {
+  margin-bottom: 0.45rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.contactus-page .info-description {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-color: rgba(45, 156, 219, 0.12);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+.contactus-page .info-items,
+.contactus-page .social-section {
+  display: none;
+}
+
+.contact-guidance {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.contact-guidance-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.contact-guidance-item > span {
+  display: grid;
+  flex: 0 0 29px;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgba(45, 156, 219, 0.16);
+  border-radius: 9px;
+  background: #f3f9fc;
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.contact-guidance-item p {
+  padding-top: 0.15rem;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.75;
+}
+
+.contactus-page .contact-form-wrapper {
+  padding: 2rem;
+}
+
+.contact-form-kicker {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.contactus-page .contact-form-wrapper h2 {
+  margin-bottom: 0.35rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.contactus-page .form-description {
+  margin-bottom: 1.35rem;
+  font-size: 0.82rem;
+}
+
+.contactus-page .contact-form {
+  gap: 1rem;
+}
+
+.contactus-page .form-row {
+  gap: 1rem;
+}
+
+.contactus-page .form-group {
+  gap: 0.4rem;
+}
+
+.contactus-page .form-group label {
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.contactus-page .form-group input,
+.contactus-page .form-group textarea {
+  border-color: rgba(45, 156, 219, 0.16);
+  border-radius: 13px;
+  background: #f7fafc;
+  font-size: 0.88rem;
+}
+
+.contactus-page .form-group input {
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+}
+
+.contactus-page .form-group textarea {
+  min-height: 118px;
+  padding: 0.8rem 1rem;
+  line-height: 1.8;
+}
+
+.contactus-page .form-group input:focus,
+.contactus-page .form-group textarea:focus {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(45, 156, 219, 0.09);
+}
+
+.contactus-page .error-text {
+  margin-top: 0;
+  font-size: 0.75rem;
+}
+
+.contactus-page .success-alert {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+}
+
+.contactus-page .submit-btn {
+  min-height: 50px;
+  margin-top: 0.25rem;
+  padding: 0 1rem;
+  border-radius: 13px;
+  font-size: 0.9rem;
+  font-weight: 750;
+  box-shadow: 0 11px 24px rgba(45, 156, 219, 0.2);
+}
+
+.contactus-page .app-footer {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .contactus-page .contactus-hero {
+    min-height: 245px;
+    padding: 6.5rem 1.25rem 3.5rem;
+  }
+
+  .contactus-page .contact-container {
+    grid-template-columns: 1fr;
+    width: min(650px, 100%);
+  }
+
+  .contactus-page .contact-form-wrapper {
+    order: 1;
+  }
+
+  .contactus-page .contact-info {
+    position: static;
+    order: 2;
+  }
+
+  .contact-guidance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .contactus-page .contactus-hero {
+    min-height: 220px;
+    padding: 6rem 1rem 3.2rem;
+  }
+
+  .contactus-page .hero-title {
+    font-size: 2rem;
+  }
+
+  .contactus-page .hero-subtitle {
+    font-size: 0.88rem;
+  }
+
+  .contactus-page .contact-content-section {
+    margin-top: -1.4rem;
+    padding: 0 0.85rem 3rem;
+  }
+
+  .contactus-page .contact-form-wrapper,
+  .contactus-page .contact-info {
+    padding: 1.25rem;
+    border-radius: 19px;
+  }
+
+  .contactus-page .form-row,
+  .contact-guidance {
+    grid-template-columns: 1fr;
+  }
+
+  .contactus-page .form-row {
+    gap: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contactus-page .contactus-hero::before,
+  .contactus-page .contactus-hero::after,
+  .contactus-page .hero-content,
+  .contactus-page .hero-title,
+  .contactus-page .success-alert,
+  .contactus-page .spinner {
+    animation: none;
+  }
+}

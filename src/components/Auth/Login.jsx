@@ -158,7 +158,7 @@ const Login = () => {
               type="text"
               id="username"
               name="username"
-              className="form-input"
+              className="form-input username-input"
               placeholder="نام کاربری خود را وارد کنید"
               value={formData.username}
               onChange={handleChange}
@@ -232,7 +232,7 @@ const Login = () => {
             )}
           </div>
 
-          <div style={{ textAlign: "left", marginBottom: "20px" }}>
+          <div className="forgot-password-wrapper">
             <a
               href="/forgot-password"
               className="auth-link"

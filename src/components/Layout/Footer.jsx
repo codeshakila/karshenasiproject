@@ -117,7 +117,7 @@ const Footer = () => {
                   strokeLinejoin="round"
                 />
               </svg>
-              <span>تهران، ایران</span>
+              <span>مشهد، ایران</span>
             </div>
           </div>
         </div>

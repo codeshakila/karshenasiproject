@@ -60,6 +60,35 @@ const getHomeLocationImage = (location) => {
 const formatHomeNumber = (value) =>
   new Intl.NumberFormat("fa-IR").format(Number(value) || 0);
 
+const getSearchLocationItems = (response) => {
+  if (Array.isArray(response?.locations) && response.locations.length > 0) {
+    return response.locations;
+  }
+
+  return Array.isArray(response?.results) ? response.results : [];
+};
+
+const getSearchLocationId = (location) =>
+  location?.location_id || location?.locationId || location?.id;
+
+const canOpenSearchLocation = (location) => {
+  const locationId = getSearchLocationId(location);
+  return locationId !== undefined && !String(locationId).startsWith("place_");
+};
+
+const getSearchMatchScore = (location) => {
+  const rawScore = location?.similarity ?? location?.match_percentage ??
+    (Number.isFinite(Number(location?.final_score))
+      ? Number(location.final_score) * 100
+      : null);
+
+  if (rawScore === null || rawScore === undefined || Number.isNaN(Number(rawScore))) {
+    return null;
+  }
+
+  return Math.round(Number(rawScore));
+};
+
 const Home = () => {
   const navigate = useNavigate();
   const isAuthenticated = authService.isAuthenticated();
@@ -87,22 +116,37 @@ const Home = () => {
     }
   };
 
-  const fetchEventofVisitedLocations = async () => {
-    try {
-      setHistoryError("");
-      const data = await locationService.getEventOfVisitedLocations();
-      setEvents(data);
-    } catch (err) {
+  const fetchHomeActivity = async () => {
+    setLoadingHistory(true);
+    setHistoryError("");
+
+    const [visitedResult, eventsResult] = await Promise.allSettled([
+      // این بخش باید فقط مکان‌های بازدیدشده را دریافت کند؛ رویدادها داده‌ی
+      // جداگانه‌ای هستند و نباید در کارت «آخرین جاهایی که رفتی» نمایش داده شوند.
+      locationService.getVisitedLocationSummaries(),
+      locationService.getEventOfVisitedLocations(),
+    ]);
+
+    if (visitedResult.status === "fulfilled") {
+      setRecentLocations(visitedResult.value);
+    } else {
+      setRecentLocations([]);
       setHistoryError(
         getFriendlyErrorMessage(
-          err,
-          "دریافت رویدادهای مکان‌های بازدیدشده انجام نشد. اتصال به سرور را بررسی کنید.",
+          visitedResult.reason,
+          "دریافت مکان‌های بازدیدشده انجام نشد. اتصال به سرور را بررسی کنید.",
         ),
       );
-      console.error("خطا در دریافت لوکیشن‌های بازدید شده", err);
-    } finally {
-      setLoadingHistory(false);
+      console.error("خطا در دریافت مکان‌های بازدیدشده", visitedResult.reason);
     }
+
+    // رویدادها فقط برای آمار صفحه استفاده می‌شوند، نه برای تاریخچه مکان‌ها.
+    setEvents(eventsResult.status === "fulfilled" ? eventsResult.value : []);
+    if (eventsResult.status === "rejected") {
+      console.error("خطا در دریافت رویدادها", eventsResult.reason);
+    }
+
+    setLoadingHistory(false);
   };
 
   const fetchHomeLocations = async () => {
@@ -121,8 +165,10 @@ const Home = () => {
   useEffect(() => {
     fetchUserHistory();
     if (isAuthenticated) {
-      fetchEventofVisitedLocations();
+      fetchHomeActivity();
     } else {
+      setRecentLocations([]);
+      setEvents([]);
       setLoadingHistory(false);
     }
     fetchHomeLocations();
@@ -133,6 +179,10 @@ const Home = () => {
       state: { authMessage: message },
     });
   };
+
+  const searchLocationItems = getSearchLocationItems(searchResponse);
+  const searchUsesDirectLocations =
+    Array.isArray(searchResponse?.locations) && searchResponse.locations.length > 0;
 
   // Handle search submit
   const handleSearch = async (e) => {
@@ -179,7 +229,7 @@ const Home = () => {
             <span className="home-hero-overline">
               کجا برم؟ راهنمای انتخاب جای بعدی تو
             </span>
-            <h1 className="hero-question">دیگر دغدغه‌ی جای تفریح نداری!</h1>
+            <h1 className="hero-question">دغدغه‌ی جای تفریح نداری!</h1>
             <p className="home-hero-description">
               بهترین مکان‌های تفریحی، رستوران‌ها، کافه‌ها و تجربه‌های تازه را
               پیدا کن و قبل از رفتن با خیال راحت انتخاب کن.
@@ -244,6 +294,96 @@ const Home = () => {
                   </div>
                   <p>{searchResponse.final_recommendation}</p>
                 </article>
+              )}
+
+              {!loading && searchLocationItems.length > 0 && (
+                <section className="search-results-panel" aria-live="polite">
+                  <div className="search-results-heading">
+                    <div>
+                      <span className="search-results-kicker">
+                        {searchUsesDirectLocations
+                          ? "مکان‌های مرتبط با جستجو"
+                          : "پیشنهادهای مرتبط با جستجو"}
+                      </span>
+                      <h2>انتخاب بعدی تو</h2>
+                    </div>
+                    <span className="search-results-count">
+                      {formatHomeNumber(searchLocationItems.length)} گزینه
+                    </span>
+                  </div>
+
+                  <div className="search-results-grid">
+                    {searchLocationItems.map((location, index) => {
+                      const locationId = getSearchLocationId(location);
+                      const image = getHomeLocationImage(location);
+                      const score = getSearchMatchScore(location);
+                      const title =
+                        location.name || location.location_name || "مکان پیشنهادی";
+                      const category = location.category || "مکان تفریحی";
+                      const district =
+                        location.district || location.address || location.location_address;
+
+                      return (
+                        <article className="search-result-card" key={locationId || index}>
+                          <div className="search-result-visual">
+                            {image ? (
+                              <img src={image} alt={title} loading="lazy" />
+                            ) : (
+                              <div className="search-result-placeholder" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                  <circle cx="12" cy="10" r="2.5" />
+                                </svg>
+                              </div>
+                            )}
+                            {score !== null && (
+                              <span className="search-result-score">
+                                {formatHomeNumber(score)}٪ تطابق
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="search-result-content">
+                            <div className="search-result-title-row">
+                              <h3>{title}</h3>
+                              <span>{category}</span>
+                            </div>
+                            {district && (
+                              <p className="search-result-location">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                  <circle cx="12" cy="10" r="2.5" />
+                                </svg>
+                                {district}
+                              </p>
+                            )}
+                            {location.vibe && (
+                              <p className="search-result-description">{location.vibe}</p>
+                            )}
+                            <div className="search-result-footer">
+                              {location.price_range && (
+                                <span>{location.price_range}</span>
+                              )}
+                              {canOpenSearchLocation(location) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => navigate(`/locations/${locationId}`)}
+                                >
+                                  مشاهده جزئیات
+                                  <span aria-hidden="true">←</span>
+                                </button>
+                              ) : (
+                                <span className="search-result-unavailable">
+                                  پیشنهاد هوشمند
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
               )}
 
               {!loading &&
@@ -355,33 +495,33 @@ const Home = () => {
                       ورود به حساب
                     </button>
                   </div>
+                ) : loadingHistory ? (
+                  <div className="empty-state">
+                    <p>در حال دریافت مکان‌های بازدیدشده...</p>
+                  </div>
                 ) : historyError ? (
                   <div className="global-error-message" role="alert">
                     {historyError}
                   </div>
-                ) : events.length > 0 ? (
+                ) : recentLocations.length > 0 ? (
                   <div className="locations-grid">
-                    {" "}
-                    {/* استفاده از کلاس جدید برای یکپارچگی */}
-                    {events.map((event) => (
+                    {recentLocations.map((location) => (
                       <div
-                        key={event.id}
+                        key={location.id}
                         className="location-card event-variant"
                       >
                         <div className="location-image">
-                          {/* اگر تصویر در API دارید جایگزین کنید، در غیر این صورت از تصویر پیش‌فرض استفاده می‌شود */}
                           <img
-                            src={
-                              event.image_url ||
-                              `https://api.dicebear.com/7.x/shapes/svg?seed=${event.id}`
-                            }
-                            alt={event.text}
+                            src={getHomeLocationImage(location) || "/placeholder.jpg"}
+                            alt={location.name || location.location_name || "مکان بازدیدشده"}
                             loading="lazy"
                           />
                         </div>
                         <div className="location-details">
                           <div>
-                            <h4 className="location-name">{event.text}</h4>
+                            <h4 className="location-name">
+                              {location.name || location.location_name || "مکان بازدیدشده"}
+                            </h4>
                             <div className="location-address">
                               <svg
                                 width="14"
@@ -394,17 +534,23 @@ const Home = () => {
                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                                 <circle cx="12" cy="10" r="3"></circle>
                               </svg>
-                              {event.location_name || event.location}
+                              {location.address ||
+                                location.location_address ||
+                                location.district ||
+                                "آدرس ثبت نشده"}
                             </div>
                           </div>
 
                           <div className="location-meta">
-                            <span>
-                              {new Date(event.created_at).toLocaleDateString(
-                                "fa-IR",
-                              )}
-                            </span>
-                            <span>{event.user_name || "کاربر"}</span>
+                            {(location.visited_at || location.visited_date) && (
+                              <span>
+                                تاریخ بازدید: {location.visited_date ||
+                                  new Date(location.visited_at).toLocaleDateString("fa-IR")}
+                              </span>
+                            )}
+                            {location.satisfaction_rate != null && (
+                              <span>رضایت: {location.satisfaction_rate}</span>
+                            )}
                           </div>
                         </div>
                       </div>

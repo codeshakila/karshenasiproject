@@ -98,9 +98,11 @@ const CustomerProfile = () => {
   }
 
   const displayName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || profile?.username || 'کاربر کجا برم؟';
-  const joinedDate = profile?.date_joined
-    ? new Date(profile.date_joined).toLocaleDateString('fa-IR')
+  const joinedDate = profile?.date_joined || profile?.created_at
+    ? new Date(profile.date_joined || profile.created_at).toLocaleDateString('fa-IR')
     : 'ثبت نشده';
+  const fullName = profile?.full_name ||
+    `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim();
 
   return (
     <div className="profile-page customer-profile-page">
@@ -283,17 +285,17 @@ const CustomerProfile = () => {
                 <div className="profile-info">
                   <div className="info-row">
                     <div className="info-item">
-                      <span className="info-icon" aria-hidden="true">✦</span>
+                      <span className="info-icon" aria-hidden="true">@</span>
                       <div className="info-copy">
-                        <span className="info-label">نام</span>
-                        <span className="info-value">{profile?.first_name || '-'}</span>
+                        <span className="info-label">نام کاربری</span>
+                        <span className="info-value">{profile?.username || '-'}</span>
                       </div>
                     </div>
                     <div className="info-item">
                       <span className="info-icon" aria-hidden="true">✦</span>
                       <div className="info-copy">
-                        <span className="info-label">نام خانوادگی</span>
-                        <span className="info-value">{profile?.last_name || '-'}</span>
+                        <span className="info-label">نام و نام خانوادگی</span>
+                        <span className="info-value">{fullName || '-'}</span>
                       </div>
                     </div>
                   </div>

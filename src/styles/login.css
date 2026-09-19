@@ -224,6 +224,19 @@
   color: var(--color-text-tertiary); /* Light placeholder text */
 }
 
+/* نام کاربری انگلیسی است و باید هنگام تایپ از چپ خوانده شود. */
+.auth-container .username-input {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+.auth-container .username-input::placeholder {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: plaintext;
+}
+
 /* متن واقعی رمز چپ‌چین است، اما placeholder فارسی راست‌چین نمایش داده می‌شود. */
 .form-input-ltr {
   direction: ltr !important;
@@ -377,6 +390,11 @@
 .auth-link:hover {
   color: var(--color-primary-light); /* Lighter blue on hover */
   border-bottom-color: var(--color-primary-light);
+}
+
+.forgot-password-wrapper {
+  margin-bottom: 20px;
+  text-align: right;
 }
 
 /* ========================================

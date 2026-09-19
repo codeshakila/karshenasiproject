@@ -124,9 +124,10 @@ const ContactUs = () => {
         <section className="contactus-hero">
           <div className="hero-overlay1"></div>
           <div className="hero-content">
+            <span className="contact-eyebrow">ارتباط با تیم کجا برم</span>
             <h1 className="hero-title">تماس با ما</h1>
             <p className="hero-subtitle">
-              ما همیشه آماده پاسخگویی به شما هستیم
+              سؤال یا پیشنهادی داری؟ پیام بفرست تا بررسی کنیم.
             </p>
           </div>
         </section>
@@ -136,10 +137,31 @@ const ContactUs = () => {
           <div className="contact-container">
             {/* Contact Info */}
             <div className="contact-info">
-              <h2>اطلاعات تماس</h2>
+              <div className="contact-info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
+                  <path d="M8 9h8M8 13h5" />
+                </svg>
+              </div>
+              <h2>قبل از ارسال پیام</h2>
               <p className="info-description">
-                برای ارتباط با ما می‌توانید از راه‌های زیر استفاده کنید
+                برای اینکه سریع‌تر راهنمایی‌ات کنیم، این موارد را در پیام بنویس.
               </p>
+
+              <div className="contact-guidance">
+                <div className="contact-guidance-item">
+                  <span>۱</span>
+                  <p>موضوع درخواست را دقیق و کوتاه انتخاب کن.</p>
+                </div>
+                <div className="contact-guidance-item">
+                  <span>۲</span>
+                  <p>اگر خطایی دیده‌ای، صفحه و کاری که انجام دادی را توضیح بده.</p>
+                </div>
+                <div className="contact-guidance-item">
+                  <span>۳</span>
+                  <p>ایمیلی وارد کن که به آن دسترسی داشته باشی.</p>
+                </div>
+              </div>
 
               <div className="info-items">
                 <div className="info-item">
@@ -282,13 +304,14 @@ const ContactUs = () => {
 
             {/* Contact Form */}
             <div className="contact-form-wrapper">
+              <span className="contact-form-kicker">ارسال پیام</span>
               <h2>فرم تماس</h2>
               <p className="form-description">
-                پیام خود را برای ما بفرستید و ما در اسرع وقت پاسخ می‌دهیم
+                اطلاعات زیر را کامل کن؛ پیام تو برای بررسی ثبت می‌شود.
               </p>
 
               {submitSuccess && (
-                <div className="success-alert">
+                <div className="success-alert" role="status" aria-live="polite">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
